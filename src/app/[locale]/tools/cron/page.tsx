@@ -75,7 +75,6 @@ export default async function CronToolPage({ params, searchParams }: CronPagePro
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="cron"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

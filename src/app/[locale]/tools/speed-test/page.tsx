@@ -62,7 +62,6 @@ export default async function SpeedTestToolPage({ params }: { params: LocalePara
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="speed-test"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

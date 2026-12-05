@@ -71,7 +71,6 @@ export default async function SecretToolPage({ params, searchParams }: SecretPag
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="secret"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

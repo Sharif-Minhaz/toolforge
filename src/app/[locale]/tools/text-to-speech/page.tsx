@@ -79,7 +79,6 @@ export default async function TextToSpeechToolPage({ params }: { params: LocaleP
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="text-to-speech"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

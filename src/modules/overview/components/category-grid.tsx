@@ -1,40 +1,14 @@
-import {
-    IconAdjustmentsHorizontal,
-    IconAi,
-    IconArrowsLeftRight,
-    IconCalculator,
-    IconCube,
-    IconDeviceDesktop,
-    IconPhoto,
-    IconShieldLock,
-    IconTypography,
-    IconWorld,
-    type Icon,
-} from "@tabler/icons-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { staggerDelay } from "@/components/motion/motion-tokens";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
+import { CATEGORY_ICON } from "@/modules/tools/components/category-icon";
 import { KEYCAP_ICON } from "@/modules/tools/components/tool-accent";
 import { needsNetwork } from "@/modules/tools/domain/network";
 import { localizeCategoryGroups } from "@/modules/tools/presenters/localize-tools";
-import type { ToolCategory } from "@/modules/tools/types";
 import { CategoryToolIcons } from "./category-tool-icons";
 import { SectionHeading } from "./section-heading";
-
-const CATEGORY_ICON: Record<ToolCategory, Icon> = {
-    generators: IconCube,
-    encoding: IconArrowsLeftRight,
-    formatting: IconAdjustmentsHorizontal,
-    security: IconShieldLock,
-    network: IconWorld,
-    text: IconTypography,
-    media: IconPhoto,
-    ai: IconAi,
-    hardware: IconDeviceDesktop,
-    calculators: IconCalculator,
-};
 
 export async function CategoryGrid() {
     const [t, tCommon, formatter, groups] = await Promise.all([

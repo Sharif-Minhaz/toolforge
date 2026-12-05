@@ -13,6 +13,7 @@
         "regenerate": "Regenerate",
         "generate": "Generate",
         "soon": "Soon",
+        "beta": "Beta — this tool is still changing",
         "new": "New",
         "live": "Live",
         "openTool": "Open tool",
@@ -111,45 +112,37 @@
         "mb": "{value} MB"
     },
     "categories": {
-        "generators": {
-            "name": "Generators",
-            "description": "Mint identifiers, keys, and sample data on demand."
-        },
-        "encoding": {
-            "name": "Encoding",
-            "description": "Translate between the wire formats your APIs speak."
-        },
-        "formatting": {
-            "name": "Formatting",
-            "description": "Reshape, prettify, and validate structured payloads."
-        },
-        "security": {
-            "name": "Security",
-            "description": "Inspect tokens and derive digests without leaking secrets."
-        },
-        "text": {
-            "name": "Text",
-            "description": "Slice, compare, and reshape strings at speed."
-        },
-        "media": {
-            "name": "Media",
-            "description": "Compress, convert, and clean up images without leaving the tab."
+        "images": {
+            "name": "Images & PDF",
+            "description": "Shrink, convert, resize and tidy up photos and PDFs."
         },
         "ai": {
             "name": "AI",
-            "description": "Check what a model made, and clean up what it left behind."
+            "description": "Let a model read, speak, cut out, clean up or build from what you give it."
         },
-        "network": {
-            "name": "Network",
-            "description": "Ask what a name resolves to, and who answers when you do."
-        },
-        "hardware": {
-            "name": "Hardware",
-            "description": "Put the devices on your desk through their paces, and find out what is failing."
+        "text": {
+            "name": "Text",
+            "description": "Change case, sort, compare, and clean up words and lines."
         },
         "calculators": {
             "name": "Calculators",
-            "description": "Work out what a figure comes to — in another unit, or in words."
+            "description": "Work out what a figure comes to — an age, a land area, zakat, or a number in words."
+        },
+        "internet": {
+            "name": "Internet & Network",
+            "description": "Check your connection, your IP, a website's records, and how a link will look when shared."
+        },
+        "security": {
+            "name": "Passwords & Security",
+            "description": "Make strong passwords and keys, hash and encrypt, and read tokens safely."
+        },
+        "devices": {
+            "name": "Device Tests",
+            "description": "Check that your keyboard, mouse, screen, camera and microphone work properly."
+        },
+        "developer": {
+            "name": "Developer",
+            "description": "Format, convert and decode the data and config files developers work with."
         }
     },
     "tools": {
@@ -560,7 +553,6 @@
             "description": "Generate RFC 9562 compliant UUIDs (v1, v4, v7) in bulk — up to 500 at a time. Copy or export as TXT, CSV, or JSON. Runs entirely in your browser, nothing is sent to a server."
         },
         "hero": {
-            "eyebrow": "Generators",
             "title": "UUID Generator",
             "subtitle": "Cryptographically random, RFC 9562 compliant identifiers — generated on your device the moment this page loads.",
             "badgeRfc": "RFC 9562",
@@ -646,7 +638,6 @@
             "description": "Encode text or files to Base64 and decode them back, with 19 character sets, a URL-safe alphabet, optional padding, MIME line wrapping, and data URI output. Runs entirely in your browser — nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Encoding",
             "title": "Base64 Encoder / Decoder",
             "subtitle": "Convert text and files to Base64 and back — standard or URL-safe, wrapped for MIME, or as a data URI.",
             "badgeRfc": "RFC 4648",
@@ -744,7 +735,6 @@
             "description": "Decode a JSON Web Token to read its header and claims, verify the signature against a secret or PEM key, and sign new tokens with HS, RS, PS, ES or EdDSA. Runs entirely in your browser — no token is ever uploaded."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "JWT Encoder / Decoder",
             "subtitle": "Read a JSON Web Token's header and claims, check its signature, and sign new tokens for testing.",
             "badgeRfc": "RFC 7519",
@@ -991,7 +981,6 @@
             "description": "Generate MD5, SHA-1, SHA-256 and SHA-512 digests, or hash a password with bcrypt or Argon2id and tune its cost. Paste a hash to check a password against it or compare two checksums. Runs entirely in your browser — nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "Hash Generator",
             "subtitle": "Digest text with MD5 or the SHA family, or hash a password properly with bcrypt or Argon2.",
             "badgeAlgorithms": "8 algorithms",
@@ -1136,7 +1125,6 @@
             "description": "Encrypt and decrypt text or a file with AES-128, AES-192 or AES-256 in CBC, GCM or CTR mode. Derive the key from a passphrase with PBKDF2-HMAC-SHA256, or paste a raw key, and see the salt and IV that produced the result. Runs entirely in your browser — nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "AES Encryption / Decryption",
             "subtitle": "Encrypt text or a file with AES in CBC, GCM or CTR mode, or read a ciphertext back.",
             "badgeModes": "CBC, GCM and CTR",
@@ -1337,7 +1325,6 @@
             "description": "Generate an RSA key pair at 1024, 2048, 3072 or 4096 bits and write it as PEM, base64 DER or JWK, in a PKCS#8 or PKCS#1 container, for signing or for encryption. Both halves are minted by your browser's own Web Crypto — the private key never leaves the tab."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "RSA Key Generator",
             "subtitle": "Generate an RSA key pair for signing, JWTs or encryption, as PEM, DER or JWK in PKCS#8 or PKCS#1.",
             "badgeFormats": "PEM, DER and JWK",
@@ -1466,7 +1453,6 @@
             "description": "Encrypt a short payload with an RSA public key and decrypt it with the private half, using RSA-OAEP with SHA-256, SHA-384 or SHA-512. Takes a key as PEM, base64 DER or JWK, in a PKCS#8 or PKCS#1 container. Runs entirely in your browser — no key and no message is uploaded."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "RSA Encrypt / Decrypt",
             "subtitle": "Seal a short payload against an RSA public key, or open one with the private half.",
             "badgePadding": "RSA-OAEP",
@@ -1618,7 +1604,6 @@
             "description": "Beautify, minify and validate JSON in your browser. Pick 2, 3 or 4 spaces or a tab, validate against RFC 8259, RFC 7159, RFC 4627 or ECMA-404, repair trailing commas, comments and bare keys, sort keys, and see every problem at its exact line and column. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Formatting",
             "title": "JSON Formatter / Validator",
             "subtitle": "Paste JSON or open a file, then format, minify or validate it — with the exact line and column of any error.",
             "badgeSpec": "RFC 8259",
@@ -1776,7 +1761,6 @@
             "description": "Percent-encode and decode URLs, query values, and form data in your browser. Three encoding profiles, 19 character sets, repeated decoding for doubly-encoded links, and line wrapping. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Encoding",
             "title": "URL Encoder / Decoder",
             "subtitle": "Percent-encode text for a query value, a path segment, or a whole address — and read it back.",
             "badgeRfc": "RFC 3986",
@@ -1880,7 +1864,6 @@
             "description": "Paste a URL and read it part by part: protocol, credentials, host, port, path, query and fragment. Edit, add or remove query parameters and the link rebuilds itself. Uses your browser's own WHATWG parser, and nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Encoding",
             "title": "URL Parser",
             "subtitle": "Paste a link and read it part by part, then edit its query parameters and copy the rebuilt URL.",
             "badgeStandard": "WHATWG URL",
@@ -1976,7 +1959,6 @@
             "description": "Paste a cURL command and get working fetch, axios or node:https — headers, query string, cookies, auth, JSON, form and multipart bodies, redirects, timeouts and TLS flags all carried across. Paste a fetch snippet to get the command back. Reads bash, Windows cmd and PowerShell, and says plainly what each language cannot express."
         },
         "hero": {
-            "eyebrow": "Encoding",
             "title": "cURL ↔ Fetch Converter",
             "subtitle": "Turn a cURL command into fetch, axios or node:https — or a snippet back into a command.",
             "badgeShells": "bash, cmd, PowerShell",
@@ -2193,7 +2175,6 @@
             "description": "Paste one or several docker run commands and get a compose.yaml: ports, volumes, --mount, environment, networks, healthchecks, limits and logging all carried across. Paste a compose file to get the docker run commands back. Reads bash, cmd and PowerShell, escapes $ for compose, and names every flag that has no equivalent."
         },
         "hero": {
-            "eyebrow": "Encoding",
             "title": "Docker Run ↔ Compose Converter",
             "subtitle": "Turn docker run commands into a compose.yaml — or a compose file back into commands.",
             "badgeShells": "bash, cmd, PowerShell",
@@ -2295,7 +2276,6 @@
             "description": "Write GitHub-flavoured markdown and watch it render as you type. Mermaid diagrams, KaTeX equations, GitHub alerts, tables and task lists, with export to Markdown, HTML, or PDF. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Formatting",
             "title": "Markdown Preview",
             "subtitle": "Write on the left and read the rendered document on the right — with Mermaid diagrams, LaTeX maths and tables.",
             "badgeOffline": "Works offline",
@@ -2417,7 +2397,6 @@
             "description": "Convert HTML into Markdown or Markdown back into HTML, with GitHub Flavored Markdown tables, task lists and strikethrough, and full control over how the Markdown is written. Runs entirely in your browser — nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Formatting",
             "title": "HTML to Markdown",
             "subtitle": "Paste a page and get Markdown back, or paste Markdown and get the markup.",
             "badgeGfm": "Tables and task lists",
@@ -2533,7 +2512,6 @@
             "description": "Format and beautify SQL for PostgreSQL, MySQL, SQL Server, Oracle PL/SQL, SQLite, BigQuery, Snowflake and 13 more dialects. Choose keyword case, indentation and blank lines between statements. Runs entirely in your browser — nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Formatting",
             "title": "SQL Formatter",
             "subtitle": "Paste a query or a whole script and get it back with every clause on its own line.",
             "badgeDialects": "20 dialects",
@@ -2613,7 +2591,6 @@
             "description": "Turn a .docx, .pptx, .xlsx, .txt, HTML, Markdown or MDX document into a PDF with real, selectable text. Choose the page size, margins, type size and page numbers. Runs entirely in your browser — nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Formatting",
             "title": "Document to PDF",
             "subtitle": "Turn Word, PowerPoint, Excel, plain text, Markdown, MDX or HTML into a PDF whose text stays searchable.",
             "badgeFormats": "Seven formats in",
@@ -2800,7 +2777,6 @@
             "description": "Test regular expressions with live match highlighting, a token-by-token explanation, capture-group detail, and substitution and list modes. Share the whole state as a link. Runs on the JavaScript engine, off the main thread, so a runaway pattern cannot freeze the tab. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Regex Tester",
             "subtitle": "Write a pattern and watch it match as you type, with every token explained and a live replace preview.",
             "badgeEngine": "JavaScript engine",
@@ -3017,7 +2993,6 @@
             "description": "Generate lorem ipsum, pangrams, emoji and multilingual placeholder text by word, character, sentence or paragraph. Exact counts, plain text or HTML, entirely in your browser."
         },
         "hero": {
-            "eyebrow": "Random Text Generator",
             "title": "Random Text Generator",
             "subtitle": "Placeholder text from twelve public-domain sources, cut to the exact number of words, characters, sentences or paragraphs.",
             "badgeSources": "12 sources",
@@ -3158,7 +3133,6 @@
             "description": "Convert any colour between HEX, RGB, HSL, HSV, CMYK and OKLCH, check WCAG contrast against black and white, generate a 50–950 scale, and browse the full Tailwind and CSS named palettes. Everything runs in your browser."
         },
         "hero": {
-            "eyebrow": "Color Converter",
             "title": "Color Converter",
             "subtitle": "Paste a colour in any notation or pick one, then read it as HEX, RGB, HSL, OKLCH and more, with WCAG contrast.",
             "badgeFormats": "6 formats",
@@ -3316,7 +3290,6 @@
             "description": "Paste a cron expression and read it back in plain English, column by column, with the next run times in any IANA time zone. Handles 5-field crontab, 6-field with seconds, 7-field Quartz with a year, the @daily family, and the L, W and # calendar syntax. Runs entirely in your browser."
         },
         "hero": {
-            "eyebrow": "Cron Parser",
             "title": "Cron Expression Parser",
             "subtitle": "Paste a schedule and see what it actually does — as a sentence, field by field, and as the next run times.",
             "badgeQuartz": "Crontab and Quartz",
@@ -3505,7 +3478,6 @@
             "description": "Convert Unix timestamps in seconds, milliseconds, microseconds or nanoseconds to a readable date in your own time zone and any other you pick. Reads ISO 8601, RFC 2822, human dates, UUIDs, MongoDB ObjectIds, Windows FILETIME, .NET ticks and Excel serials. Runs entirely in your browser."
         },
         "hero": {
-            "eyebrow": "Formatting",
             "title": "Timestamp Converter",
             "subtitle": "Paste a timestamp in almost any form — epoch, ISO 8601, RFC 2822, UUID, ObjectId — and read it in any time zone.",
             "badgeFormats": "12 input formats",
@@ -3659,7 +3631,6 @@
             "description": "Three ways to lose a watermark. Brush over one in a picture and have that area repainted out, drop in a Gemini image and have its sparkle subtracted by the arithmetic that put it there, or hand over a Gemini or Veo clip and have the corner rebuilt frame by frame. Only the brush tab uploads anything. For work you own or have the right to edit."
         },
         "hero": {
-            "eyebrow": "Watermark Remover",
             "title": "Watermark Remover",
             "subtitle": "Brush over a watermark and an AI model repaints what was underneath, or strip Gemini's sparkle from images and clips.",
             "badgeModel": "Pictures: FLUX.2 [klein]",
@@ -3875,7 +3846,6 @@
             "description": "Free text to speech in 322 neural voices across 75 languages, Bangla included. Add pauses, adjust rate, volume and pitch, take text out of PDF, Word and spreadsheet files, translate it in one press, and download the result as an MP3. Your text is sent to Microsoft's speech service to be spoken; this site stores nothing."
         },
         "hero": {
-            "eyebrow": "Text to Speech",
             "title": "Text to Speech",
             "subtitle": "Turn up to 10,000 characters into speech with one of 322 neural voices in 75 languages, and download the MP3.",
             "badgeVoices": "322 voices · 75 languages",
@@ -4022,7 +3992,6 @@
             "description": "Extract text from photos and screenshots — several at once — in English, Spanish, Hindi, Bangla, Arabic, Chinese or Japanese, and edit it before you copy. Pictures are read in your browser and never uploaded."
         },
         "hero": {
-            "eyebrow": "Image to Text",
             "title": "Image to Text (OCR)",
             "subtitle": "Get the text out of photos, scans and screenshots in eight languages, editable and read right in this tab.",
             "badgeLanguages": "8 languages · 6 scripts",
@@ -4138,7 +4107,6 @@
             "description": "Generate strong random passwords, memorable passphrases and PINs in your browser. Exact entropy, a crack-time estimate against an attacker you pick, and no password ever sent to a server."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "Password Generator",
             "subtitle": "Random passwords, memorable passphrases or PINs from the Web Crypto API, with their real entropy and time to crack.",
             "badgeLocal": "Never sent anywhere",
@@ -4303,7 +4271,6 @@
             "description": "Generate an AUTH_SECRET, a JWT signing key or an API key in your browser. Pick the byte count and the encoding, see the exact entropy, and copy the equivalent openssl rand pipeline. Nothing is sent anywhere."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "Secret Key Generator",
             "subtitle": "Generate the random value for AUTH_SECRET and similar keys, in whichever encoding your config accepts.",
             "badgeLocal": "Never sent anywhere",
@@ -4424,7 +4391,6 @@
             "description": "Generate QR codes for links, Wi-Fi, contacts, SMS, email and plain text. Add a logo, choose colours, dot and eye styles, download PNG or SVG, and read codes back with your camera. Every code is drawn in your browser."
         },
         "hero": {
-            "eyebrow": "Generators",
             "title": "QR Code Generator & Reader",
             "subtitle": "Make QR codes for seven kinds of payload, styled your way, and read codes back from the camera or a picture.",
             "badgeOffline": "Drawn in your browser",
@@ -4745,7 +4711,6 @@
             "description": "Turn a long URL into a short link you can re-point at any time. Pick your own name, put a password in front of it, or set the window it works in. No account needed."
         },
         "hero": {
-            "eyebrow": "URL Shortener",
             "title": "URL Shortener",
             "subtitle": "Shorten a link, then change where it goes without changing the link.",
             "badgeEditable": "Re-pointable",
@@ -4853,7 +4818,6 @@
             "description": "Turn a headline into a clean, URL-safe slug. Choose a dash, underscore, dot or tilde separator — or type your own — fold accents to plain letters, drop stop words and numbers, cap the length, and slugify a whole list in one pass. Runs entirely in your browser."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Slug Generator",
             "subtitle": "Turn a heading into a slug a URL can carry — one line or a whole list at once.",
             "badgeStandard": "RFC 3986 safe",
@@ -4945,7 +4909,6 @@
             "description": "Convert text between fourteen cases: Sentence case, lower, UPPER, Capitalized, Title Case, aLtErNaTiNg, InVeRsE, and the seven programmers use — camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case and path/case. Repairs a paragraph typed with the caps lock on, converts a pasted list a line at a time, and never leaves your browser."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Text Case Converter",
             "subtitle": "Paste text and convert it to any of fourteen cases, from Sentence case to path/case, as you type.",
             "badgeCases": "Fourteen cases",
@@ -5024,7 +4987,6 @@
             "description": "Sort pasted lines alphabetically, naturally, by length, in reverse or at random. Strip the duplicates, the blanks and the markers a list already carries, then write it back as plain text, a bulleted list or a numbered one. Smart line detection folds hard-wrapped text back into whole items, so a paragraph copied out of a PDF becomes one bullet rather than nine — and none of it leaves your browser."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Text Sorter",
             "subtitle": "Paste the lines, choose an order, and take the list back as plain rows, bullets or numbers.",
             "badgeOrders": "Five orders",
@@ -5177,7 +5139,6 @@
             "description": "Read the equations in a screenshot, or turn plain-text maths into clean LaTeX, and see it rendered as you edit. Reads implied powers, fractions, roots, Greek names and sigma notation, converts a whole list a line at a time, and copies as LaTeX, Markdown or MathML."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Equation to LaTeX Converter",
             "subtitle": "Turn a screenshot of an equation, or maths that lost its formatting, into LaTeX, Markdown or MathML.",
             "badgeKatex": "Rendered by KaTeX",
@@ -5315,7 +5276,6 @@
             "description": "Paste two versions and see exactly what changed: line by line, down to the word or the character. Split or unified view, ignore case or whitespace, fold away what did not move, and export a unified patch. Everything runs in your browser."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Diff Checker",
             "subtitle": "Paste two versions of anything — code, config, a contract — and see what changed. Line by line, down to the word, side by side or as a patch.",
             "badgeOffline": "Works offline",
@@ -5429,7 +5389,6 @@
             "description": "Compress and convert images with MozJPEG, libwebp, libaom and OxiPNG — the encoders Squoosh uses. Drag in a batch, pick a quality, download one file or the whole set as a ZIP. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Image Compressor",
             "title": "Image Compressor",
             "subtitle": "Drop in photographs or screenshots and get them back smaller, using Squoosh's codecs right in this tab.",
             "badgeCodecs": "MozJPEG · libwebp · libaom · OxiPNG",
@@ -5542,7 +5501,6 @@
             "description": "Type a letter, initials, Bangla or an emoji, pick colours and a shape, and download favicon.ico, every PNG size, a site.webmanifest and the head tags. Drawn in your browser — nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Favicon Generator",
             "title": "Favicon Generator",
             "subtitle": "A whole favicon pack from a letter, initials, Bangla or an emoji: favicon.ico, every PNG size, a manifest and the tags to paste.",
             "badgeOffline": "Drawn in your browser",
@@ -5631,7 +5589,6 @@
             "description": "Convert images between PNG, JPG, WebP and AVIF, trace a picture into an SVG, draw an SVG out at any size, or turn one picture into a favicon.ico and a full favicon pack. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Image Converter",
             "title": "Image Converter",
             "subtitle": "Drop in a picture and get it back as PNG, JPG, WebP, AVIF or a traced SVG — or as a favicon.ico and the whole set of icons a site needs.",
             "badgeCodecs": "MozJPEG · libwebp · libaom · OxiPNG",
@@ -5774,7 +5731,6 @@
             "description": "Drag out the part you want to keep, then size it in pixels, as a percentage, or in millimetres at a print resolution. Passport presets including Bangladesh's 45 × 55 mm, social and print sizes, and a crop that copies pixels instead of resampling them. Resizes a whole batch at once. Runs in your browser."
         },
         "hero": {
-            "eyebrow": "Image Resizer",
             "title": "Image Resizer & Cropper",
             "subtitle": "Drag out the part you want to keep, then give the result a size — in pixels, as a percentage, or in millimetres at a print resolution.",
             "badgeCodecs": "MozJPEG · libwebp · libaom · OxiPNG",
@@ -5988,7 +5944,6 @@
             "description": "Apply grayscale, sepia, invert, posterize, vignette, film grain and cinematic looks to a photo, at the strength you choose. Preview live, download full resolution as PNG, JPEG or WebP. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Image Filters",
             "title": "Image Filters",
             "subtitle": "Pick a look, set how strong it is, and download the picture at its original size — all in this tab.",
             "badgeLooks": "{count} looks",
@@ -6104,7 +6059,6 @@
             "description": "Extract the dominant colors of a picture as HEX, RGB or HSL, with each color's share of the image and a ready-to-paste CSS block. Click any pixel to sample it. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Color Extractor",
             "title": "Color Extractor",
             "subtitle": "Drop in a picture and get its palette — the dominant colors, how much of the image each covers, and the CSS to use them.",
             "badgeMethod": "Median cut",
@@ -6184,7 +6138,6 @@
             "description": "Split an image into a grid of equal tiles — 3 × 1 carousels, 3 × 3 profile grids, or any rows and columns up to 10 × 10. Tiles are cut without resampling and downloaded as one ZIP in PNG, JPEG or WebP. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Image Splitter",
             "title": "Image Splitter",
             "subtitle": "Pick a grid, see where the cuts fall, and download every tile — cut from the original pixels, never resampled.",
             "badgeLossless": "Cut, not resampled",
@@ -6267,7 +6220,6 @@
             "description": "Combine several images into one: side by side, stacked, or as a captioned contact sheet. Match heights, align, set the gap and background, reorder by dragging, and download PNG, JPEG or WebP. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Image Combiner",
             "title": "Image Combiner",
             "subtitle": "Drop in several pictures and join them into one — in a row, in a column, or as a contact sheet with their file names.",
             "badgeModes": "Row, column or sheet",
@@ -6383,7 +6335,6 @@
             "description": "Blur, pixelate or black out any part of a picture. Draw areas, move and resize them, undo and redo, then download PNG, JPEG or WebP. Black boxes replace pixels outright. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Blur & Redact",
             "title": "Blur & Redact",
             "subtitle": "Draw over what should not be seen — a face, a number, a name — and blur it, pixelate it or black it out, right in this tab.",
             "badgeKinds": "Blur · pixelate · black box",
@@ -6492,7 +6443,6 @@
             "description": "Translate text to International Morse code and back, then play it as sound, flash it as light or vibrate it on a phone — at your own speed and pitch. Save it as a WAV file or send it to a friend. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Encoding",
             "title": "Morse Code Translator",
             "subtitle": "Type text and read it as dots and dashes, or paste Morse and read the message back — then hear it, watch it flash, or feel it buzz, all in this tab.",
             "badgeBothWays": "Both directions",
@@ -6634,7 +6584,6 @@
             "description": "Pull every email address, Bangladeshi or international mobile number, and number out of pasted text or a PDF, Word, Excel or OpenDocument file. Bangla digits are read, duplicates counted, and the list copied or downloaded as CSV. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Extract Information",
             "subtitle": "Paste text or open a document and get every email address, mobile number and number in it — counted, de-duplicated and ready to copy.",
             "badgeKinds": "Emails · mobiles · numbers",
@@ -6728,7 +6677,6 @@
             "description": "Add a password to a PDF with AES-256 or AES-128 encryption, and choose what readers may do with it. The file and the password stay in your browser, and the result is re-opened with your password before you get it."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "Protect PDF",
             "subtitle": "Add a password to a PDF and choose what readers may do with it — all in this tab. The file and the password never leave it.",
             "badgeCipher": "AES-256 · AES-128",
@@ -6863,7 +6811,6 @@
             "description": "Remove the background from any picture without uploading it. Replace it with transparency, a solid colour, the original blurred, or a free Pexels photograph, and download a PNG, JPEG or WebP."
         },
         "hero": {
-            "eyebrow": "Background Remover",
             "title": "Background Remover",
             "subtitle": "Cut the subject out of a photograph and put anything behind it — nothing, a colour, a blur or a stock photo.",
             "badgeLocal": "Runs in your browser",
@@ -7044,7 +6991,6 @@
             "description": "Turn any picture into a BlurHash string and a base64 blurDataURL for next/image, react-blurhash or plain CSS. Decode a hash back into a preview. Runs entirely in your browser."
         },
         "hero": {
-            "eyebrow": "Image Blur Placeholder",
             "title": "Image Blur Placeholder Generator",
             "subtitle": "Drop in a picture and get its BlurHash, the blurDataURL next/image asks for, and the snippet to paste it into.",
             "badgeFormat": "BlurHash · base83",
@@ -7153,7 +7099,6 @@
             "description": "Turn a photo of an object into a real 3D model. A vision model describes it as named, coloured parts; the mesh is built in your browser and downloads as GLB, OBJ, STL or PLY for Blender, a game engine or a 3D printer."
         },
         "hero": {
-            "eyebrow": "Image to 3D Model",
             "title": "Image to 3D Model",
             "subtitle": "Drop in a photo of one object and get back a 3D model of it — built from named, coloured parts you can open in Blender, drop into a game or print.",
             "badgeFormats": "GLB · OBJ · STL · PLY",
@@ -7314,7 +7259,6 @@
             "description": "Look up a domain's DNS records, RDAP registration, hosting network, TLS certificate, security headers, and the technologies it runs — each with the licence it ships under."
         },
         "hero": {
-            "eyebrow": "Domain Inspector",
             "title": "DNS & Domain Inspector",
             "subtitle": "One name in: its DNS, registration, network, certificate, headers and the technology it is built from.",
             "badgeDns": "DNS over HTTPS",
@@ -7563,7 +7507,6 @@
             "description": "Convert BSON to JSON, JSON to TOON, and every pairing between the three. Canonical Extended JSON returns the exact bytes MongoDB stored — ObjectId, Decimal128, int64 and dates included — while TOON's tabular form cuts a uniform array down for an LLM prompt. Reads hex, base64 and .bson files, and says on your own document what the conversion cost. Runs in your browser; nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Encoding",
             "title": "BSON / JSON / TOON Converter",
             "subtitle": "Convert between BSON, JSON and TOON, and see exactly what the conversion cost your document.",
             "badgeLossless": "Byte-exact round trip",
@@ -7707,7 +7650,6 @@
             "description": "Check whether a TCP port is open on any public host or on your own address. A real connect scan reports three states, not two: open, closed, and filtered — a timeout is something dropping your packets, which is a different fact from a refusal. Nmap's most-scanned ports, plus web, mail, database and remote-access presets. Scans run from our servers, are rate limited, and never touch private or reserved ranges."
         },
         "hero": {
-            "eyebrow": "Network",
             "title": "Port Scanner",
             "subtitle": "Open a TCP connection to each port and report what happened.",
             "badgeStates": "Open, closed, filtered",
@@ -7831,7 +7773,6 @@
             "description": "Find the subdomains of any domain from certificate transparency logs and public zone data. Type an apex like example.com and get every name the index holds, with the date each one was first seen, a live filter, hierarchical ordering, and a download as plain text, CSV or JSON. Large answers are paged rather than truncated, so a domain with twenty thousand names is still readable. The lookup runs on our servers against the public crt.name index and is rate limited."
         },
         "hero": {
-            "eyebrow": "Network",
             "title": "Subdomain Lookup",
             "subtitle": "Every subdomain a public index has on file for one domain, with the date each name first appeared.",
             "badgeSource": "Certificate transparency",
@@ -7957,7 +7898,6 @@
             "description": "See where a network route goes on a spinning 3D globe. Paste an IP address, a list of hostnames, or the output of traceroute, tracert or mtr, and every hop is placed by the country its address block was allocated to, with the ASN, the network operator and the reverse name in a table beside it. The coordinates come from the routing registry's allocation record — RDAP and Team Cymru — never from a geo-IP database's guess at a city. Nothing is probed: no packet reaches the hosts on the map."
         },
         "hero": {
-            "eyebrow": "Network",
             "title": "IP & Route Globe",
             "subtitle": "Paste an address, a host list or a traceroute and see the route on a globe, with the network behind every hop named.",
             "badgeRegistry": "Registry data, not geo-IP",
@@ -8076,7 +8016,6 @@
             "description": "See your public IP address as the internet sees it, with its IPv4 or IPv6 family, reverse DNS name, ASN, network operator, announced prefix and registry country, plus the user agent, languages and client hints your browser sends. Works from a terminal with curl too."
         },
         "hero": {
-            "eyebrow": "Network",
             "title": "What Is My IP",
             "subtitle": "Your public address as this server sees it, the network behind it, and what your browser sends with every request.",
             "badgeRequest": "Read from your own request",
@@ -8158,7 +8097,6 @@
             "description": "Tick read, write and execute for owner, group and others, or type 755 or rwxr-xr-x, and get the octal mode, the ls -l string, the u=rwx,g=rx,o=rx form and the chmod command. Setuid, setgid and sticky included. Checked against GNU chmod; nothing leaves your browser."
         },
         "hero": {
-            "eyebrow": "Security",
             "title": "Chmod Calculator",
             "subtitle": "Tick the permissions or type a mode, then copy it as octal, as rwx, or as the chmod command.",
             "badgeGnu": "Matches GNU chmod",
@@ -8263,7 +8201,6 @@
             "description": "Convert Bangla typed in Bijoy and SutonnyMJ to Unicode that works on the web, in Word and on any phone — and Unicode back to Bijoy for print and design software that only draws Bijoy fonts. Puts vowel signs and rephs back in spoken order, reads every conjunct, and never leaves your browser."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Bijoy ↔ Unicode Converter",
             "subtitle": "Paste Bangla typed in SutonnyMJ or any other Bijoy font and get Unicode — or go the other way for software that only draws Bijoy.",
             "badgeBothWays": "Both directions",
@@ -8346,7 +8283,6 @@
             "description": "Write any number in words in English and Bangla at once: 1,25,000 is one lakh twenty-five thousand and এক লক্ষ পঁচিশ হাজার. Spells cheque and invoice amounts in taka, rupees, dollars, euros or pounds with the paisa and “only”, counts in lakhs and crores or in millions, and never leaves your browser."
         },
         "hero": {
-            "eyebrow": "Text",
             "title": "Number to Words",
             "subtitle": "Type a number and read it in English and Bangla words side by side — as a plain number, or as the amount on a cheque.",
             "badgeBilingual": "English and Bangla",
@@ -8444,7 +8380,6 @@
             "description": "Convert land between বিঘা, কাঠা, ছটাক, শতাংশ (decimal), কানি, গণ্ডা, অযুতাংশ, acres, hectares, square feet and square metres at once, with the district sizes of the বিঘা and কানি shown openly — and see how big the plot really is beside a bed, a parking space, a court or a football pitch. Runs in your browser."
         },
         "hero": {
-            "eyebrow": "Generators",
             "title": "Land Measurement",
             "subtitle": "Type an area in any unit and read it in every Bangladeshi and international unit at once — then see it beside a bed, a car, a court or a pitch.",
             "badgeRegional": "District sizes",
@@ -8661,7 +8596,6 @@
             "description": "Calculate your age on a circular's cut-off date in years, months and days, check it against the minimum and maximum age with the COVID-19 relaxation date, and convert any date to the revised 2019 Bangla calendar (বঙ্গাব্দ) and Hijri. See the heartbeats, breaths and hair those days add up to at published averages. Today is counted in Bangladesh, and nothing leaves your browser."
         },
         "hero": {
-            "eyebrow": "Calculators",
             "title": "Age & Bangla Date",
             "subtitle": "Find your exact age on a circular's cut-off date and whether it is inside the age limit — with every date named in English, বঙ্গাব্দ and Hijri.",
             "badgeCircular": "Circular age limits",
@@ -8859,7 +8793,6 @@
             "description": "Work out your zakat on cash, gold and silver jewellery, savings, DPS, FDR, Sanchayapatra, shares, crypto and business stock, at today’s gold and silver price or BAJUS rates. Weigh in vori, ana and rati, choose the Hanafi or majority view, see every rule that applied, and get your Hijri due dates. Nothing you enter is uploaded."
         },
         "hero": {
-            "eyebrow": "Calculators",
             "title": "Zakat Calculator",
             "subtitle": "Enter what you own and owe; the nisab, the rate and every rule that applied are shown beside the figure, at today’s gold and silver price.",
             "badgePrices": "Live gold, silver and BAJUS prices",
@@ -9412,7 +9345,6 @@
             "description": "See everything a photo says about you — GPS location, camera serial number, names, the date it was taken — then remove it without re-encoding, so the picture keeps every pixel. JPEG, PNG and WebP cleaned; HEIC, AVIF and TIFF read. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Media",
             "title": "Photo EXIF",
             "subtitle": "See what a photo gives away — where it was taken, on which camera, by whom — and download a clean copy with every pixel unchanged.",
             "badgeLossless": "No re-encoding",
@@ -9555,7 +9487,6 @@
             "description": "Measure download, upload, latency and jitter against Cloudflare's nearest server, then see what ordinary speed tests leave out: lag under load (bufferbloat) with a grade, whether the line can handle 4K, calls and gaming, how much of your plan you actually get, and which hours of the day it slows down. History stays in your browser."
         },
         "hero": {
-            "eyebrow": "Network",
             "title": "Internet Speed Test",
             "subtitle": "Measure your connection, then see what the number means: whether calls will freeze, how much of your plan you get, and when it slows down.",
             "badgeBloat": "Lag under load",
@@ -10271,7 +10202,6 @@
             "description": "Open a file in the browser and edit it byte by byte. Hex and ASCII columns, a data inspector for every integer, float and GUID at the caret, search by text or hex, Go To offset, and undo. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Hex Editor",
             "title": "Hex Editor",
             "subtitle": "Open a file and read it the way a machine does — sixteen bytes a row, a data inspector, and in-place editing.",
             "badgeLocal": "Never uploaded",
@@ -10931,7 +10861,6 @@
             "description": "Test every key on a full-size, tenkeyless, 75%, 65% or 60% board, ANSI or ISO, in any layout or language. Catch chattering switches that double letters, find the chords your matrix blocks, read 6KRO or NKRO, then take a typing speed test in English or Bangla with WPM, accuracy and consistency, mixing in capitals, camelCase, symbols and numbers if you like. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Hardware",
             "title": "Keyboard Tester",
             "subtitle": "Click the board, then press every key — or switch to the typing test for your words per minute. Works in any layout, English or Bangla.",
             "badgeLayouts": "Any layout, any language",
@@ -11144,7 +11073,6 @@
             "description": "Test every mouse button, the scroll and tilt wheel and the real polling rate in a capture area that blocks Back, Forward and the context menu. Catch double-click chatter, drag drops and a jumping wheel, then measure your aim — speed, accuracy, Fitts’s-law throughput and where your shots land. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Hardware",
             "title": "Mouse Tester",
             "subtitle": "Click, hold and scroll in the capture area to catch chatter, drops or a jumping wheel — or switch to the aim trainer.",
             "badgeCapture": "Back and Forward blocked",
@@ -11391,7 +11319,6 @@
             "description": "Fill your screen with black, white, red, green, blue, grey or any colour, a black-to-white gradient and a one-pixel checkerboard to find dead, stuck and hot pixels, backlight bleed and banding. Keyboard, mouse and touch. No flashing. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Hardware",
             "title": "Dead Pixel & Screen Tester",
             "subtitle": "Fill the screen with solid colours, a gradient and a pixel checkerboard to find dead, stuck and hot pixels, backlight bleed and banding.",
             "badgeFullscreen": "Full screen, keys and touch",
@@ -11492,7 +11419,6 @@
             "description": "Measure the refresh rate of the screen your browser is on — 60, 120, 144, 240 Hz or more — from real frame times, with the nearest common rate, dropped frames, jitter and a motion test at the speed you pick. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Hardware",
             "title": "Refresh Rate Tester",
             "subtitle": "Keep this tab in front for a few seconds to read your screen’s refresh rate, dropped frames and jitter, then check the motion by eye.",
             "badgeFrames": "Timed from real frames",
@@ -11611,7 +11537,6 @@
             "description": "Test your webcam in the browser: switch between cameras, mirror the preview, and see the resolution, frame rate and aspect ratio it really sends and the ranges it supports. Save a PNG snapshot. Nothing is recorded or uploaded."
         },
         "hero": {
-            "eyebrow": "Hardware",
             "title": "Webcam Tester",
             "subtitle": "Start your camera to see that it works, switch between cameras, and read the resolution and frame rate it really sends.",
             "badgeLocal": "Nothing leaves this device",
@@ -11696,7 +11621,6 @@
             "description": "Test your microphone in the browser: see its RMS and peak level in dBFS and a live spectrum, switch echo cancellation, noise suppression and automatic gain, read its sample rate and channels, and record a clip to hear yourself back. Nothing is uploaded."
         },
         "hero": {
-            "eyebrow": "Hardware",
             "title": "Microphone Tester",
             "subtitle": "Start your microphone to see that it hears you, watch its level, and record a short clip to hear how you sound.",
             "badgeLocal": "Nothing leaves this device",
@@ -11972,7 +11896,6 @@
             "description": "Check how a link previews before you share it. Paste a URL and see the card Facebook, X, LinkedIn, WhatsApp, Slack, Discord, Telegram and Google would draw — the title, description and picture each one picks, and from which tag. Every og:image is fetched and measured against each platform's published size and format rules, and every missing, duplicated or over-long Open Graph and Twitter Card tag is listed with a fix and a ready-to-paste head block. Or paste HTML and check it without fetching anything."
         },
         "hero": {
-            "eyebrow": "Network",
             "title": "Link Preview & Open Graph Checker",
             "subtitle": "How a link will look when it is shared on eight platforms, which tag each one reads, and what to fix before you post it.",
             "badgePlatforms": "Eight platforms side by side",

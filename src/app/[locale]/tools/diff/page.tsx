@@ -70,7 +70,6 @@ export default async function DiffToolPage({ params, searchParams }: DiffPagePro
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="diff"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

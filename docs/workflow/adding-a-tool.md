@@ -14,9 +14,14 @@ ships.
 - Pick an `accent` from the five brand hues and an `icon` from `ToolIconName`;
   add a new icon key to both the union and the map in `tool-icon.tsx` if none
   fits.
-- A new **category** needs `TOOL_CATEGORIES` widened _and_
-  `categories.<id>.name`/`.description` in both locales, or the sidebar renders a
-  heading with no words in it.
+- `beta: true` marks a shipped tool that is still changing; the sidebar shows a
+  flask on its row. Drop it once the tool settles.
+- Pick the category a non-developer would look under; prefer an existing one.
+  A new **category** needs `TOOL_CATEGORIES` widened, an icon in
+  `tools/components/category-icon.ts`, _and_
+  `categories.<id>.name`/`.description` in both locales. The page breadcrumb
+  reads the category from here — `ToolPageHeader` takes no category prop. See
+  [`../architecture.md`](../architecture.md#categories-are-a-literal-union).
 
 ## 2. Add copy to both locales
 

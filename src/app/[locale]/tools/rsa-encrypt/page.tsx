@@ -78,7 +78,6 @@ export default async function RsaEncryptToolPage({ params, searchParams }: RsaEn
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="rsa-encrypt"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

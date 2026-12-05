@@ -127,12 +127,12 @@ Server component. Mirror `src/app/[locale]/tools/base64/page.tsx`:
 - **The header is `ToolPageHeader`, never hand-written markup.** It draws the breadcrumb, title,
   subtitle, badges and the GitHub "Improve" menu (Report a problem → a prefilled issue; Edit on
   GitHub → the tool's module). Pass strings from `<tool>.hero`, an array of `{ label, Icon }`
-  badges, and the catalogue id:
+  badges, and the catalogue id. The breadcrumb's category comes from the catalog entry — there is
+  no `eyebrow` prop or `hero.eyebrow` key:
 
   ```tsx
   <ToolPageHeader
       toolId="<id>"
-      eyebrow={t("eyebrow")}
       title={t("title")}
       subtitle={t("subtitle")}
       badges={badges}

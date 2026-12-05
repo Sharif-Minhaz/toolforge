@@ -1,14 +1,12 @@
 export const TOOL_CATEGORIES = [
-    "generators",
-    "calculators",
-    "encoding",
-    "formatting",
-    "security",
-    "network",
-    "text",
-    "media",
+    "images",
     "ai",
-    "hardware",
+    "text",
+    "calculators",
+    "internet",
+    "security",
+    "devices",
+    "developer",
 ] as const;
 
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
@@ -213,6 +211,12 @@ export type Tool = {
      * from a link, for the phone with a mouse plugged in. See `device.ts`.
      */
     readonly desktopOnly?: boolean;
+    /**
+     * True for a tool that works but is still changing — output, options or
+     * behaviour may shift. The sidebar marks it with a flask. Distinct from
+     * `status: "planned"`, which is a tool that has not shipped at all.
+     */
+    readonly beta?: boolean;
     readonly status: ToolStatus;
     readonly runsOn: ToolRuntime;
     readonly accent: ToolAccent;

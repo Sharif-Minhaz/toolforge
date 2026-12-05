@@ -61,11 +61,23 @@ src/
 ### Categories are a literal union
 
 `TOOL_CATEGORIES` is a literal union, and the sidebar groups its list under one
-heading per category. A new category needs the union widened **and**
-`categories.<id>.name` / `.description` in both locales, or the rail renders a
-heading with no words in it.
+collapsible row per category, its tools hung off a connector line beneath it.
+**Recent** and **Studio** are groups in the same tree. One group is open at a
+time: the one holding the current page, or Recent on a page no group holds. A
+search drops the tree for flat ranked lists. A new
+category needs the union widened, `categories.<id>.name` / `.description` in
+both locales, **and** an icon in `tools/components/category-icon.ts`, or the
+rail renders a row with no words or no glyph in it.
 
-Above the categories, a **Recent** section lists the last tools this browser
+Categories are named for what a visitor wants done ("Images & PDF", "Device
+Tests"), not for the operation a developer would call it ("Encoding",
+"Formatting") — a visitor who does not know the jargon cannot guess which
+heading hides their tool. Developer-only utilities share one "Developer" group.
+
+A tool's breadcrumb is read from its catalog category by `ToolPageHeader`, so
+moving a tool between categories is a one-line catalog edit.
+
+The **Recent** group lists the last tools this browser
 visited (`toolforge.recent-tools` in `localStorage`, ids only, via
 `preferences/domain/recent-tools.ts`); `ShellFrame` records a visit on every
 route change, and each row's × drops it until the next visit. In the search box, Enter opens the first result and the arrow

@@ -70,7 +70,6 @@ export default async function SlugToolPage({ params, searchParams }: SlugPagePro
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="slug"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

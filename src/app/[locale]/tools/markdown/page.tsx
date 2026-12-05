@@ -73,7 +73,6 @@ export default async function MarkdownToolPage({ params, searchParams }: Markdow
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="markdown"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

@@ -77,7 +77,6 @@ export default async function PortScannerPage({ params, searchParams }: PortScan
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="port-scanner"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

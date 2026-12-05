@@ -20,14 +20,14 @@ const SEARCHABLE = [
         id: "uuid",
         name: "UUID Generator",
         description: "Generate v4 ids",
-        categoryLabel: "Generators",
+        categoryLabel: "Developer",
         keywords: ["guid", "unique id"],
     },
     {
         id: "json",
         name: "JSON Formatter",
         description: "Prettify payloads",
-        categoryLabel: "Formatting",
+        categoryLabel: "Developer",
     },
 ];
 
@@ -270,16 +270,18 @@ describe("getRelatedTools", () => {
     });
 
     test("leads with neighbours from the same category", () => {
-        // Base64 is the other shipped encoding tool, and less popular than
-        // several tools elsewhere in the catalog — so category has to win.
-        expect(getRelatedTools("url")[0]?.id).toBe("base64");
+        // The other calculators are all less popular than several tools
+        // elsewhere in the catalog — so category has to win.
+        const related = getRelatedTools("zakat-calculator", 4);
+
+        expect(related.map((tool) => tool.category)).toEqual(Array(4).fill("calculators"));
     });
 
     test("falls back to popularity once the category runs out", () => {
         // The limit has to exceed the category, or there is no fallback to
-        // observe — encoding has grown since this was first written.
-        const related = getRelatedTools("url", 8);
-        const beyondCategory = related.filter((tool) => tool.category !== "encoding");
+        // observe — check the category's size here if this starts failing.
+        const related = getRelatedTools("zakat-calculator", 8);
+        const beyondCategory = related.filter((tool) => tool.category !== "calculators");
         const popularity = beyondCategory.map((tool) => tool.popularity);
 
         expect(beyondCategory.length).toBeGreaterThan(0);
@@ -311,7 +313,7 @@ describe("matchesToolQuery", () => {
 
     test("matches on description and category too", () => {
         expect(matchesToolQuery(SEARCHABLE[0], "generate v4")).toBe(true);
-        expect(matchesToolQuery(SEARCHABLE[1], "formatting")).toBe(true);
+        expect(matchesToolQuery(SEARCHABLE[1], "developer")).toBe(true);
     });
 
     test("matches an alternate name the display strings never mention", () => {

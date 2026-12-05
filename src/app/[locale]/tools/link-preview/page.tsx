@@ -73,7 +73,6 @@ export default async function LinkPreviewPage({ params, searchParams }: LinkPrev
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="link-preview"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

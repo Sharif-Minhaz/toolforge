@@ -71,7 +71,6 @@ export default async function ChmodToolPage({ params, searchParams }: ChmodPageP
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="chmod"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

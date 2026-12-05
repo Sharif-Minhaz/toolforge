@@ -17,7 +17,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "uuid",
         href: "/tools/uuid",
-        category: "generators",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "violet",
@@ -39,7 +39,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "base64",
         href: "/tools/base64",
-        category: "encoding",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "cyan",
@@ -232,7 +232,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "json",
         href: "/tools/json",
-        category: "formatting",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "amber",
@@ -261,7 +261,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "url",
         href: "/tools/url",
-        category: "encoding",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "cyan",
@@ -288,7 +288,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "url-parser",
         href: "/tools/url-parser",
-        category: "encoding",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "violet",
@@ -319,7 +319,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "curl",
         href: "/tools/curl",
-        category: "encoding",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "rose",
@@ -353,7 +353,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "docker-compose",
         href: "/tools/docker-compose",
-        category: "encoding",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "cyan",
@@ -381,7 +381,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "markdown",
         href: "/tools/markdown",
-        category: "formatting",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "violet",
@@ -411,7 +411,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "html-markdown",
         href: "/tools/html-markdown",
-        category: "formatting",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "amber",
@@ -439,7 +439,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "sql-formatter",
         href: "/tools/sql-formatter",
-        category: "formatting",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "cyan",
@@ -479,7 +479,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "pdf-converter",
         href: "/tools/pdf-converter",
-        category: "formatting",
+        category: "images",
         status: "available",
         runsOn: "browser",
         accent: "rose",
@@ -568,7 +568,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "color",
         href: "/tools/color",
-        category: "formatting",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "rose",
@@ -602,7 +602,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "cron",
         href: "/tools/cron",
-        category: "formatting",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "emerald",
@@ -632,7 +632,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "timestamp",
         href: "/tools/timestamp",
-        category: "formatting",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "cyan",
@@ -721,7 +721,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "qr",
         href: "/tools/qr",
-        category: "generators",
+        category: "internet",
         status: "available",
         runsOn: "hybrid",
         accent: "amber",
@@ -748,7 +748,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "shortener",
         href: "/tools/shortener",
-        category: "generators",
+        category: "internet",
         status: "available",
         runsOn: "server",
         accent: "emerald",
@@ -908,7 +908,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "image-compressor",
         href: "/tools/image-compressor",
-        category: "media",
+        category: "images",
         status: "available",
         // Everything it does happens in the tab. Pulling a picture in by its
         // public address does not, because a cross-origin image taints the
@@ -943,7 +943,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "image-converter",
         href: "/tools/image-converter",
-        category: "media",
+        category: "images",
         status: "available",
         // Everything it does happens in the tab. Pulling a picture in by its
         // public address does not, because a cross-origin image taints the
@@ -988,7 +988,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "favicon-generator",
         href: "/tools/favicon-generator",
-        category: "media",
+        category: "images",
         status: "available",
         // Drawn on a canvas in the tab from the text typed; nothing is sent.
         runsOn: "browser",
@@ -1019,7 +1019,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "image-resizer",
         href: "/tools/image-resizer",
-        category: "media",
+        category: "images",
         status: "available",
         // Cropping and resizing never leave the tab. Pulling a picture in by
         // its public address does, because a cross-origin image taints the
@@ -1065,7 +1065,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "image-filters",
         href: "/tools/image-filters",
-        category: "media",
+        category: "images",
         status: "available",
         // Decoding, filtering and encoding all happen in the tab. Pulling a
         // picture in by its public address does not, because a cross-origin
@@ -1119,7 +1119,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "color-extractor",
         href: "/tools/color-extractor",
-        category: "media",
+        category: "images",
         status: "available",
         // Everything it does happens in the tab. Pulling a picture in by its
         // public address does not, because a cross-origin image taints the
@@ -1152,7 +1152,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "image-splitter",
         href: "/tools/image-splitter",
-        category: "media",
+        category: "images",
         status: "available",
         // Everything it does happens in the tab. Pulling a picture in by its
         // public address does not, because a cross-origin image taints the
@@ -1183,7 +1183,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "image-combiner",
         href: "/tools/image-combiner",
-        category: "media",
+        category: "images",
         status: "available",
         // Everything it does happens in the tab. Pulling a picture in by its
         // public address does not, because a cross-origin image taints the
@@ -1216,7 +1216,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "image-redact",
         href: "/tools/image-redact",
-        category: "media",
+        category: "images",
         status: "available",
         // Everything it does happens in the tab. Pulling a picture in by its
         // public address does not, because a cross-origin image taints the
@@ -1249,7 +1249,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "morse",
         href: "/tools/morse",
-        category: "encoding",
+        category: "text",
         status: "available",
         runsOn: "browser",
         accent: "violet",
@@ -1309,7 +1309,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "protect-pdf",
         href: "/tools/protect-pdf",
-        category: "security",
+        category: "images",
         status: "available",
         // The PDF is read and encrypted in the tab by QPDF compiled to
         // WebAssembly, which is served from this site. The file and the password
@@ -1342,7 +1342,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "background-remover",
         href: "/tools/background-remover",
-        category: "media",
+        category: "ai",
         status: "available",
         // The cut-out is a segmentation model compiled to WebAssembly running in
         // the reader's own tab, so no photograph ever leaves it. Two things do
@@ -1382,7 +1382,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "blur-placeholder",
         href: "/tools/blur-placeholder",
-        category: "media",
+        category: "images",
         status: "available",
         // Everything it does happens in the tab. Pulling a picture in by its
         // public address does not, because a cross-origin image taints the
@@ -1416,6 +1416,7 @@ const TOOLS: readonly Tool[] = [
         id: "watermark-remover",
         href: "/tools/watermark-remover",
         category: "ai",
+        beta: true,
         status: "available",
         runsOn: "server",
         accent: "amber",
@@ -1498,7 +1499,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "domain-inspector",
         href: "/tools/domain-inspector",
-        category: "network",
+        category: "internet",
         status: "available",
         runsOn: "server",
         accent: "emerald",
@@ -1536,7 +1537,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "bson",
         href: "/tools/bson",
-        category: "encoding",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "amber",
@@ -1572,7 +1573,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "port-scanner",
         href: "/tools/port-scanner",
-        category: "network",
+        category: "internet",
         status: "available",
         runsOn: "server",
         accent: "rose",
@@ -1604,7 +1605,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "subdomain-lookup",
         href: "/tools/subdomain-lookup",
-        category: "network",
+        category: "internet",
         status: "available",
         runsOn: "server",
         accent: "cyan",
@@ -1636,7 +1637,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "ip-globe",
         href: "/tools/ip-globe",
-        category: "network",
+        category: "internet",
         status: "available",
         runsOn: "server",
         accent: "violet",
@@ -1668,7 +1669,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "my-ip",
         href: "/tools/my-ip",
-        category: "network",
+        category: "internet",
         status: "available",
         runsOn: "server",
         accent: "amber",
@@ -1700,7 +1701,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "chmod",
         href: "/tools/chmod",
-        category: "security",
+        category: "calculators",
         status: "available",
         runsOn: "browser",
         accent: "cyan",
@@ -1819,7 +1820,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "photo-exif",
         href: "/tools/photo-exif",
-        category: "media",
+        category: "images",
         status: "available",
         runsOn: "browser",
         accent: "rose",
@@ -1848,7 +1849,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "speed-test",
         href: "/tools/speed-test",
-        category: "network",
+        category: "internet",
         status: "available",
         // Test traffic goes to Cloudflare, so the input leaves the machine by
         // design.
@@ -1917,6 +1918,7 @@ const TOOLS: readonly Tool[] = [
         id: "zakat-calculator",
         href: "/tools/zakat-calculator",
         category: "calculators",
+        beta: true,
         status: "available",
         // The arithmetic runs in the tab, and nothing entered leaves it. The
         // server only reads gold, silver and exchange-rate prices, on the page
@@ -1963,7 +1965,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "link-preview",
         href: "/tools/link-preview",
-        category: "network",
+        category: "internet",
         status: "available",
         // The fetch mode reads the page and its picture from this server; the
         // paste mode reads markup in the tab and touches nothing. The fetch
@@ -2013,7 +2015,7 @@ const TOOLS: readonly Tool[] = [
         // would read as a mistake.
         href: "/mock",
         isSection: true,
-        category: "network",
+        category: "developer",
         status: "available",
         runsOn: "server",
         accent: "cyan",
@@ -2041,7 +2043,7 @@ const TOOLS: readonly Tool[] = [
         // would read as a mistake.
         href: "/json",
         isSection: true,
-        category: "network",
+        category: "developer",
         status: "available",
         runsOn: "server",
         accent: "amber",
@@ -2067,7 +2069,7 @@ const TOOLS: readonly Tool[] = [
         // tree with its own navigation, not a page.
         href: "/graphql",
         isSection: true,
-        category: "network",
+        category: "developer",
         status: "available",
         runsOn: "server",
         accent: "rose",
@@ -2091,7 +2093,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "hex-editor",
         href: "/tools/hex-editor",
-        category: "encoding",
+        category: "developer",
         status: "available",
         runsOn: "browser",
         accent: "amber",
@@ -2117,7 +2119,8 @@ const TOOLS: readonly Tool[] = [
     {
         id: "image-to-3d",
         href: "/tools/image-to-3d",
-        category: "media",
+        category: "ai",
+        beta: true,
         status: "available",
         // The picture is the input and it leaves the tab: a downsized copy goes
         // through this server to a vision model on Cloudflare Workers AI, which
@@ -2158,7 +2161,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "keyboard-tester",
         href: "/tools/keyboard-tester",
-        category: "hardware",
+        category: "devices",
         desktopOnly: true,
         status: "available",
         // Every key is read and judged in the tab, and the report is written
@@ -2195,7 +2198,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "mouse-tester",
         href: "/tools/mouse-tester",
-        category: "hardware",
+        category: "devices",
         desktopOnly: true,
         status: "available",
         // Every event is read and judged in the tab; the report is written there
@@ -2232,7 +2235,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "screen-tester",
         href: "/tools/screen-tester",
-        category: "hardware",
+        category: "devices",
         status: "available",
         // The colours are painted in the tab; nothing about the screen is
         // measured or sent.
@@ -2268,7 +2271,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "refresh-rate-tester",
         href: "/tools/refresh-rate-tester",
-        category: "hardware",
+        category: "devices",
         status: "available",
         // Frames are timed in the tab; nothing about the screen is sent.
         runsOn: "browser",
@@ -2310,7 +2313,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "webcam-tester",
         href: "/tools/webcam-tester",
-        category: "hardware",
+        category: "devices",
         status: "available",
         // The video goes from the camera to the tab and no further; a snapshot
         // is drawn there and saved straight to the reader's downloads.
@@ -2347,7 +2350,7 @@ const TOOLS: readonly Tool[] = [
     {
         id: "mic-tester",
         href: "/tools/mic-tester",
-        category: "hardware",
+        category: "devices",
         status: "available",
         // The sound goes from the microphone to the tab and no further; a
         // recorded clip is held in the tab's memory and played back there.

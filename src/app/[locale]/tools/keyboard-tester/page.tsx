@@ -85,7 +85,6 @@ export default async function KeyboardTesterPage({
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="keyboard-tester"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

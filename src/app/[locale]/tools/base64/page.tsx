@@ -75,7 +75,6 @@ export default async function Base64ToolPage({ params, searchParams }: Base64Pag
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="base64"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

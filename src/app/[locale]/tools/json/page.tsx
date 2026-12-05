@@ -72,7 +72,6 @@ export default async function JsonToolPage({ params, searchParams }: JsonPagePro
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="json"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

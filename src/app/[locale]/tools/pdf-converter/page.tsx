@@ -81,7 +81,6 @@ export default async function PdfConverterToolPage({
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="pdf-converter"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

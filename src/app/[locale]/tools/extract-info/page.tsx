@@ -73,7 +73,6 @@ export default async function ExtractInfoToolPage({ params, searchParams }: Extr
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="extract-info"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

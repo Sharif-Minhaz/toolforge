@@ -72,7 +72,6 @@ export default async function LoremToolPage({ params, searchParams }: LoremPageP
             <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="lorem"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

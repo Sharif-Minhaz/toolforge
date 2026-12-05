@@ -77,7 +77,6 @@ export default async function ShortenerToolPage({ params, searchParams }: Shorte
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="shortener"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

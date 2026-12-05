@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { FadeIn } from "@/components/motion/reveal";
+import { getToolById } from "../domain/tool-catalog";
 import { toolSourceLinks } from "../domain/tool-source";
 import type { ToolId } from "../types";
 import { ToolSourceMenu } from "./tool-source-menu";
@@ -14,8 +15,6 @@ export type ToolHeaderBadge = {
 
 type ToolPageHeaderProps = {
     toolId: ToolId;
-    /** The breadcrumb's last step — the tool's category. */
-    eyebrow: string;
     title: string;
     subtitle: string;
     badges: readonly ToolHeaderBadge[];
@@ -26,14 +25,14 @@ type ToolPageHeaderProps = {
  * beside it, the title, the subtitle, and the badges. Static — it renders in
  * the prerendered shell, so nothing per-request may be passed in.
  */
-export async function ToolPageHeader({
-    toolId,
-    eyebrow,
-    title,
-    subtitle,
-    badges,
-}: ToolPageHeaderProps) {
-    const tNav = await getTranslations("nav");
+export async function ToolPageHeader({ toolId, title, subtitle, badges }: ToolPageHeaderProps) {
+    const [tNav, tCategories] = await Promise.all([
+        getTranslations("nav"),
+        getTranslations("categories"),
+    ]);
+    // The breadcrumb's last step is read from the catalog rather than passed
+    // in, so moving a tool to another category moves its breadcrumb with it.
+    const category = getToolById(toolId)?.category;
 
     return (
         <FadeIn className="flex flex-col gap-4">
@@ -48,10 +47,16 @@ export async function ToolPageHeader({
                                 {tNav("overview")}
                             </Link>
                         </li>
-                        <li aria-hidden="true">
-                            <IconChevronRight className="size-3.5" stroke={2} />
-                        </li>
-                        <li className="text-foreground">{eyebrow}</li>
+                        {category !== undefined && (
+                            <>
+                                <li aria-hidden="true">
+                                    <IconChevronRight className="size-3.5" stroke={2} />
+                                </li>
+                                <li className="text-foreground">
+                                    {tCategories(`${category}.name`)}
+                                </li>
+                            </>
+                        )}
                     </ol>
                 </nav>
                 <ToolSourceMenu links={toolSourceLinks(toolId)} />

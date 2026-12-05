@@ -76,7 +76,6 @@ export default async function ImageTo3dToolPage({ params, searchParams }: ImageT
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="image-to-3d"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

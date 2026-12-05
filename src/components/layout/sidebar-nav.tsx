@@ -1,16 +1,20 @@
 "use client";
 
 import {
+    IconChevronDown,
     IconDatabase,
+    IconFlask,
     IconHistory,
     IconLayoutDashboard,
     IconPlugConnected,
     IconSearch,
     IconServer2,
+    IconStack2,
     IconTopologyStar3,
     IconX,
+    type Icon,
 } from "@tabler/icons-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,6 +28,7 @@ import {
     type RefObject,
 } from "react";
 
+import { MOTION_DURATION, MOTION_EASE } from "@/components/motion/motion-tokens";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -34,14 +39,32 @@ import {
 import { useIsPhone } from "@/hooks/use-is-phone";
 import { useOnline } from "@/hooks/use-online";
 import { MAX_RECENT_TOOLS } from "@/modules/preferences/domain/recent-tools";
-import { TOOL_ACCENT_VARS, TOOL_ICON_TILE } from "@/modules/tools/components/tool-accent";
+import { CATEGORY_ICON } from "@/modules/tools/components/category-icon";
+import {
+    KEYCAP_ICON,
+    TOOL_ACCENT_VARS,
+    TOOL_ICON_TILE,
+} from "@/modules/tools/components/tool-accent";
 import { ToolIcon } from "@/modules/tools/components/tool-icon";
 import { MAX_TOOL_SEARCH_LENGTH, filterTools } from "@/modules/tools/domain/search";
 import { hiddenOnPhone } from "@/modules/tools/domain/device";
 import { needsNetwork } from "@/modules/tools/domain/network";
-import { TOOL_CATEGORIES, type LocalizedTool } from "@/modules/tools/types";
+import { TOOL_CATEGORIES, type LocalizedTool, type ToolCategory } from "@/modules/tools/types";
 
 const INDICATOR_SPRING = { type: "spring", stiffness: 460, damping: 38, mass: 0.7 } as const;
+
+/**
+ * The connector drawn beside a row inside an open category: a guide line down
+ * the left joined to each row by a short elbow, the first reaching up to the
+ * category's icon and the last turning a rounded corner instead of running on.
+ * `-bottom-0.5` bridges the list's `gap-0.5`, or the guide would be dashed.
+ */
+const TREE_BRANCH = cn(
+    "before:bg-border before:absolute before:top-0 before:-bottom-0.5 before:-left-3 before:w-px",
+    "after:bg-border after:absolute after:top-1/2 after:-left-3 after:h-px after:w-2.5",
+    "first:before:-top-2.5",
+    "last:before:bottom-1/2 last:before:w-2.5 last:before:rounded-bl-lg last:before:border-b last:before:border-l last:before:border-border last:before:bg-transparent last:after:hidden",
+);
 
 type NavRowProps = {
     label: string;
@@ -56,6 +79,12 @@ type NavRowProps = {
     /** Adds a hover-revealed × that calls this; `removeLabel` names it. */
     onRemove?: () => void;
     removeLabel?: string;
+    /**
+     * Sits inside an open category: a smaller row hung off the tree's guide
+     * line. The smaller label pays for the indent, so the names that fit the
+     * flat rail still fit here on one line.
+     */
+    nested?: boolean;
 };
 
 function NavRow({
@@ -70,16 +99,20 @@ function NavRow({
     onNavigate,
     onRemove,
     removeLabel,
+    nested = false,
 }: NavRowProps) {
     const interactive = href !== undefined;
     const removable = onRemove !== undefined && !collapsed;
+    // The icon-only rail has no room for an indent; there it stays flat.
+    const tree = nested && !collapsed;
 
     const content = (
         <>
             <span
                 className={cn(
                     TOOL_ICON_TILE,
-                    "size-7 transition-[transform,color,background-color] duration-200 group-hover/row:scale-[1.06]",
+                    "transition-[transform,color,background-color] duration-200 group-hover/row:scale-[1.06]",
+                    tree ? "size-6 rounded-[0.5rem]" : "size-7",
                     // The open page's icon carries the accent too, not only its row.
                     active && "bg-primary/15 text-primary ring-primary/30",
                 )}
@@ -88,7 +121,8 @@ function NavRow({
             </span>
             <span
                 className={cn(
-                    "min-w-0 flex-1 truncate text-left text-[0.8125rem] font-medium transition-opacity duration-200",
+                    "min-w-0 flex-1 truncate text-left font-medium transition-opacity duration-200",
+                    tree ? "text-xs" : "text-[0.8125rem]",
                     // Zero-width rather than faded: a flex-1 label still claims
                     // space at opacity 0 and shoves the icon off centre.
                     collapsed && "pointer-events-none w-0 flex-none opacity-0",
@@ -110,8 +144,9 @@ function NavRow({
     );
 
     const rowClassName = cn(
-        "group/row relative flex h-10 w-full items-center gap-2.5 rounded-xl px-1.5 outline-none",
+        "group/row relative flex w-full items-center px-1.5 outline-none",
         "transition-colors duration-200",
+        tree ? "h-8 gap-2 rounded-lg" : "h-10 gap-2.5 rounded-xl",
         accentClass,
         interactive
             ? "hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
@@ -138,18 +173,26 @@ function NavRow({
     );
 
     return (
-        <li className="group/item relative">
+        <li className={cn("group/item relative", tree && TREE_BRANCH)}>
             {active && (
                 <>
                     <motion.span
                         layoutId={`${layoutIdPrefix}-nav-pill`}
                         transition={INDICATOR_SPRING}
-                        className="bg-sidebar-accent ring-border/70 absolute inset-0 rounded-xl shadow-[0_1px_2px_oklch(0_0_0/0.07)] ring-1"
+                        className={cn(
+                            "bg-sidebar-accent ring-border/70 absolute inset-0 shadow-[0_1px_2px_oklch(0_0_0/0.07)] ring-1",
+                            tree ? "rounded-lg" : "rounded-xl",
+                        )}
                     />
                     <motion.span
                         layoutId={`${layoutIdPrefix}-nav-bar`}
                         transition={INDICATOR_SPRING}
-                        className="bg-primary absolute top-1/2 -left-2 h-4.5 w-0.75 -translate-y-1/2 rounded-full"
+                        className={cn(
+                            "bg-primary absolute top-1/2 w-0.75 -translate-y-1/2 rounded-full",
+                            // In a tree the bar lies on the guide line, over the
+                            // elbow that would otherwise cross it.
+                            tree ? "-left-[0.8125rem] z-10 h-4" : "-left-2 h-4.5",
+                        )}
                     />
                 </>
             )}
@@ -212,6 +255,137 @@ function SectionLabel({ children, trailing, ruleWhenCollapsed }: SectionLabelPro
                 />
             )}
         </>
+    );
+}
+
+/** A category, or one of the two groups that are not categories. */
+type NavGroupId = ToolCategory | "recent" | "studio";
+
+type NavGroupProps = {
+    label: string;
+    icon: Icon;
+    count: string;
+    open: boolean;
+    /** Holds the page being viewed — marked so a closed group still says so. */
+    current: boolean;
+    collapsed: boolean;
+    onToggle: () => void;
+    children: ReactNode;
+};
+
+/**
+ * One group of the rail's tree as a disclosure: a header row that opens its
+ * rows beneath it, hung off a guide line (`nested` rows, `TREE_BRANCH`).
+ *
+ * Built on `motion` rather than the shadcn accordion: that panel clips to its
+ * own box for good, which would cut the guide line short where it reaches up
+ * to the header's icon, and its content styles underline every link. Here the
+ * panel clips only while its height animates.
+ */
+function NavGroup({
+    label,
+    icon: GroupIcon,
+    count,
+    open,
+    current,
+    collapsed,
+    onToggle,
+    children,
+}: NavGroupProps) {
+    const panelId = useId();
+    const reduceMotion = useReducedMotion();
+
+    const trigger = (
+        <button
+            type="button"
+            data-nav-group=""
+            aria-expanded={open}
+            aria-controls={open ? panelId : undefined}
+            onClick={onToggle}
+            className={cn(
+                "group/row flex h-10 w-full items-center gap-2.5 rounded-xl px-1.5 outline-none",
+                "hover:bg-sidebar-accent/60 focus-visible:ring-ring transition-colors duration-200 focus-visible:ring-2",
+                collapsed && "justify-center gap-0",
+            )}
+        >
+            <span
+                className={cn(
+                    KEYCAP_ICON,
+                    "size-7 rounded-[0.6rem] transition-[transform,color] duration-200 group-hover/row:scale-[1.06]",
+                    current && !open && "text-primary",
+                )}
+            >
+                <GroupIcon className="size-4" stroke={1.75} aria-hidden="true" />
+            </span>
+            <span
+                className={cn(
+                    "min-w-0 flex-1 truncate text-left text-[0.8125rem] font-semibold transition-opacity duration-200",
+                    collapsed && "pointer-events-none w-0 flex-none opacity-0",
+                )}
+            >
+                {label}
+            </span>
+            {!collapsed && (
+                <>
+                    <span className="text-muted-foreground font-mono text-xs leading-none tabular-nums">
+                        {count}
+                    </span>
+                    <IconChevronDown
+                        className={cn(
+                            "text-muted-foreground size-4 shrink-0 transition-transform duration-200",
+                            open && "rotate-180",
+                        )}
+                        stroke={1.9}
+                        aria-hidden="true"
+                    />
+                </>
+            )}
+        </button>
+    );
+
+    return (
+        <div>
+            {collapsed ? (
+                <Tooltip>
+                    <TooltipTrigger render={trigger} />
+                    <TooltipContent side="right" sideOffset={14}>
+                        {label}
+                    </TooltipContent>
+                </Tooltip>
+            ) : (
+                trigger
+            )}
+            <AnimatePresence initial={false}>
+                {open && (
+                    <motion.div
+                        key="panel"
+                        id={panelId}
+                        initial={{ height: 0, opacity: 0, overflow: "hidden" }}
+                        animate={{
+                            height: "auto",
+                            opacity: 1,
+                            transitionEnd: { overflow: "visible" },
+                        }}
+                        exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+                        transition={{
+                            duration: reduceMotion === true ? 0 : MOTION_DURATION.control,
+                            ease: MOTION_EASE,
+                        }}
+                    >
+                        {/* `ml-5` puts the guide under the centre of the
+                            category's icon; `pl-3` is the elbow's run. */}
+                        <ul
+                            className={cn(
+                                "flex flex-col gap-0.5 pt-1 pb-2",
+                                !collapsed && "ml-5 pl-3",
+                            )}
+                        >
+                            {children}
+                        </ul>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
     );
 }
 
@@ -299,6 +473,37 @@ export function SidebarNav({
         [recentIds, pages, pathname],
     );
 
+    const overviewActive = pathname === "/";
+    const mcpActive = pathname === "/mcp";
+    // Each studio is a route tree rather than a page, so every path beneath its
+    // root belongs to it — `pathname === href` would drop the highlight the
+    // moment somebody opened a workspace.
+    const mockActive = pathname === "/mock" || pathname.startsWith("/mock/");
+    const jsonActive = pathname === "/json" || pathname.startsWith("/json/");
+    const graphqlActive = pathname === "/graphql" || pathname.startsWith("/graphql/");
+
+    // The group holding the page being viewed opens by itself; on a page no
+    // group holds — the overview, the MCP guide — Recent does. A toggle is
+    // remembered against the path it was made on, so navigating somewhere else
+    // hands control back to that default — derived, not synced in an effect.
+    const currentGroup: NavGroupId | null =
+        mockActive || jsonActive || graphqlActive
+            ? "studio"
+            : (pages.find((tool) => tool.href === pathname)?.category ?? null);
+    const [toggled, setToggled] = useState<{
+        path: string;
+        open: NavGroupId | null;
+    } | null>(null);
+    const openGroup =
+        toggled?.path === pathname
+            ? toggled.open
+            : (currentGroup ?? (recent.length > 0 ? "recent" : null));
+
+    function toggleGroup(group: NavGroupId) {
+        // One open at a time: opening a group closes whichever was open.
+        setToggled({ path: pathname, open: openGroup === group ? null : group });
+    }
+
     // Grouped only while browsing. A search is already a ranking, and slicing
     // three matches across five headings buries them.
     const groups = useMemo(
@@ -310,15 +515,6 @@ export function SidebarNav({
             })).filter((group) => group.tools.length > 0),
         [filtered],
     );
-
-    const overviewActive = pathname === "/";
-    const mcpActive = pathname === "/mcp";
-    // Each studio is a route tree rather than a page, so every path beneath its
-    // root belongs to it — `pathname === href` would drop the highlight the
-    // moment somebody opened a workspace.
-    const mockActive = pathname === "/mock" || pathname.startsWith("/mock/");
-    const jsonActive = pathname === "/json" || pathname.startsWith("/json/");
-    const graphqlActive = pathname === "/graphql" || pathname.startsWith("/graphql/");
 
     // While a query is typed the first link in the list is the top result —
     // read from the DOM so Enter always opens exactly what is shown first.
@@ -351,7 +547,10 @@ export function SidebarNav({
             return;
         }
 
-        const links = Array.from(event.currentTarget.querySelectorAll("a"));
+        // Group headers are stops too, or a closed group could not be reached.
+        const links = Array.from(
+            event.currentTarget.querySelectorAll<HTMLElement>("a, [data-nav-group]"),
+        );
         const index = links.findIndex((link) => link === document.activeElement);
 
         if (index === -1) {
@@ -369,7 +568,10 @@ export function SidebarNav({
         }
     }
 
-    function renderRow(tool: LocalizedTool, onRemove?: () => void) {
+    function renderRow(
+        tool: LocalizedTool,
+        { onRemove, nested = false }: { onRemove?: () => void; nested?: boolean } = {},
+    ) {
         const available = tool.status === "available";
 
         return (
@@ -384,15 +586,97 @@ export function SidebarNav({
                 accentClass={TOOL_ACCENT_VARS[tool.accent]}
                 onRemove={onRemove}
                 removeLabel={onRemove ? t("recentRemove", { name: tool.name }) : undefined}
-                icon={<ToolIcon name={tool.icon} className="size-4" />}
+                nested={nested}
+                icon={
+                    <ToolIcon
+                        name={tool.icon}
+                        className={nested && !collapsed ? "size-3.5" : "size-4"}
+                    />
+                }
                 badge={
-                    available ? undefined : (
+                    !available ? (
                         <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-1 text-[0.625rem] leading-[1.3] font-medium">
                             {tCommon("soon")}
                         </span>
-                    )
+                    ) : tool.beta === true ? (
+                        // A flask, the usual mark for "experimental". The label is
+                        // for a screen reader and the tooltip for a pointer — the
+                        // icon alone says nothing to either.
+                        <Tooltip>
+                            <TooltipTrigger
+                                render={
+                                    <span
+                                        role="img"
+                                        aria-label={tCommon("beta")}
+                                        className="text-muted-foreground grid size-5 place-items-center"
+                                    />
+                                }
+                            >
+                                <IconFlask className="size-3.5" stroke={1.9} aria-hidden="true" />
+                            </TooltipTrigger>
+                            <TooltipContent side="right" sideOffset={10}>
+                                {tCommon("beta")}
+                            </TooltipContent>
+                        </Tooltip>
+                    ) : undefined
                 }
             />
+        );
+    }
+
+    function renderStudioRows(nested: boolean) {
+        const iconSize = nested && !collapsed ? "size-3.5" : "size-4";
+
+        return (
+            <>
+                {matchedSectionIds.has("mock-server") && (
+                    <NavRow
+                        label={t("mockServers")}
+                        href="/mock"
+                        active={mockActive}
+                        collapsed={collapsed}
+                        nested={nested}
+                        layoutIdPrefix={layoutIdPrefix}
+                        onNavigate={onNavigate}
+                        accentClass={TOOL_ACCENT_VARS.cyan}
+                        icon={<IconServer2 className={iconSize} stroke={1.75} aria-hidden="true" />}
+                    />
+                )}
+                {matchedSectionIds.has("json-server") && (
+                    <NavRow
+                        label={t("jsonServers")}
+                        href="/json"
+                        active={jsonActive}
+                        collapsed={collapsed}
+                        nested={nested}
+                        layoutIdPrefix={layoutIdPrefix}
+                        onNavigate={onNavigate}
+                        accentClass={TOOL_ACCENT_VARS.amber}
+                        icon={
+                            <IconDatabase className={iconSize} stroke={1.75} aria-hidden="true" />
+                        }
+                    />
+                )}
+                {matchedSectionIds.has("graphql-server") && (
+                    <NavRow
+                        label={t("graphqlServers")}
+                        href="/graphql"
+                        active={graphqlActive}
+                        collapsed={collapsed}
+                        nested={nested}
+                        layoutIdPrefix={layoutIdPrefix}
+                        onNavigate={onNavigate}
+                        accentClass={TOOL_ACCENT_VARS.rose}
+                        icon={
+                            <IconTopologyStar3
+                                className={iconSize}
+                                stroke={1.75}
+                                aria-hidden="true"
+                            />
+                        }
+                    />
+                )}
+            </>
         );
     }
 
@@ -510,19 +794,7 @@ export function SidebarNav({
                     </>
                 )}
 
-                {query.length === 0 && recent.length > 0 && (
-                    <>
-                        <SectionLabel ruleWhenCollapsed>
-                            <IconHistory className="size-3" stroke={2} aria-hidden="true" />
-                            {t("sectionRecent")}
-                        </SectionLabel>
-                        <ul className="flex flex-col gap-0.5">
-                            {recent.map((tool) => renderRow(tool, () => removeRecentTool(tool.id)))}
-                        </ul>
-                    </>
-                )}
-
-                {matchedSectionIds.size > 0 && (
+                {query.length > 0 && matchedSectionIds.size > 0 && (
                     <>
                         <SectionLabel
                             ruleWhenCollapsed
@@ -534,62 +806,7 @@ export function SidebarNav({
                         >
                             {t("sectionStudio")}
                         </SectionLabel>
-                        <ul className="flex flex-col gap-0.5">
-                            {matchedSectionIds.has("mock-server") && (
-                                <NavRow
-                                    label={t("mockServers")}
-                                    href="/mock"
-                                    active={mockActive}
-                                    collapsed={collapsed}
-                                    layoutIdPrefix={layoutIdPrefix}
-                                    onNavigate={onNavigate}
-                                    accentClass={TOOL_ACCENT_VARS.cyan}
-                                    icon={
-                                        <IconServer2
-                                            className="size-4"
-                                            stroke={1.75}
-                                            aria-hidden="true"
-                                        />
-                                    }
-                                />
-                            )}
-                            {matchedSectionIds.has("json-server") && (
-                                <NavRow
-                                    label={t("jsonServers")}
-                                    href="/json"
-                                    active={jsonActive}
-                                    collapsed={collapsed}
-                                    layoutIdPrefix={layoutIdPrefix}
-                                    onNavigate={onNavigate}
-                                    accentClass={TOOL_ACCENT_VARS.amber}
-                                    icon={
-                                        <IconDatabase
-                                            className="size-4"
-                                            stroke={1.75}
-                                            aria-hidden="true"
-                                        />
-                                    }
-                                />
-                            )}
-                            {matchedSectionIds.has("graphql-server") && (
-                                <NavRow
-                                    label={t("graphqlServers")}
-                                    href="/graphql"
-                                    active={graphqlActive}
-                                    collapsed={collapsed}
-                                    layoutIdPrefix={layoutIdPrefix}
-                                    onNavigate={onNavigate}
-                                    accentClass={TOOL_ACCENT_VARS.rose}
-                                    icon={
-                                        <IconTopologyStar3
-                                            className="size-4"
-                                            stroke={1.75}
-                                            aria-hidden="true"
-                                        />
-                                    }
-                                />
-                            )}
-                        </ul>
+                        <ul className="flex flex-col gap-0.5">{renderStudioRows(false)}</ul>
                     </>
                 )}
 
@@ -629,23 +846,56 @@ export function SidebarNav({
                         )
                     )
                 ) : (
-                    groups.map((group) => (
-                        <div key={group.category}>
-                            <SectionLabel
-                                ruleWhenCollapsed
-                                trailing={
-                                    <span className="text-muted-foreground font-mono text-xs leading-none tabular-nums">
-                                        {format.number(group.tools.length)}
-                                    </span>
-                                }
-                            >
-                                {group.label}
-                            </SectionLabel>
-                            <ul className="flex flex-col gap-0.5">
-                                {group.tools.map((tool) => renderRow(tool))}
-                            </ul>
+                    <>
+                        <SectionLabel ruleWhenCollapsed>{t("sectionTools")}</SectionLabel>
+                        <div className="flex flex-col gap-0.5">
+                            {recent.length > 0 && (
+                                <NavGroup
+                                    label={t("sectionRecent")}
+                                    icon={IconHistory}
+                                    count={format.number(recent.length)}
+                                    open={openGroup === "recent"}
+                                    current={false}
+                                    collapsed={collapsed}
+                                    onToggle={() => toggleGroup("recent")}
+                                >
+                                    {recent.map((tool) =>
+                                        renderRow(tool, {
+                                            nested: true,
+                                            onRemove: () => removeRecentTool(tool.id),
+                                        }),
+                                    )}
+                                </NavGroup>
+                            )}
+                            {matchedSectionIds.size > 0 && (
+                                <NavGroup
+                                    label={t("sectionStudio")}
+                                    icon={IconStack2}
+                                    count={format.number(matchedSectionIds.size)}
+                                    open={openGroup === "studio"}
+                                    current={currentGroup === "studio"}
+                                    collapsed={collapsed}
+                                    onToggle={() => toggleGroup("studio")}
+                                >
+                                    {renderStudioRows(true)}
+                                </NavGroup>
+                            )}
+                            {groups.map((group) => (
+                                <NavGroup
+                                    key={group.category}
+                                    label={group.label}
+                                    icon={CATEGORY_ICON[group.category]}
+                                    count={format.number(group.tools.length)}
+                                    open={openGroup === group.category}
+                                    current={currentGroup === group.category}
+                                    collapsed={collapsed}
+                                    onToggle={() => toggleGroup(group.category)}
+                                >
+                                    {group.tools.map((tool) => renderRow(tool, { nested: true }))}
+                                </NavGroup>
+                            ))}
                         </div>
-                    ))
+                    </>
                 )}
             </nav>
         </div>

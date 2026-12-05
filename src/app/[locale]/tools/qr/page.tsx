@@ -77,7 +77,6 @@ export default async function QrToolPage({ params, searchParams }: QrPageProps) 
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="qr"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}

@@ -77,7 +77,6 @@ export default async function ColorExtractorToolPage({
             <div className="flex flex-col gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="color-extractor"
-                    eyebrow={t("eyebrow")}
                     title={t("title")}
                     subtitle={t("subtitle")}
                     badges={badges}
