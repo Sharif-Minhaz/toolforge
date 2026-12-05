@@ -398,6 +398,38 @@
             "name": "Image Resizer & Cropper",
             "description": "Crop to any ratio by dragging, then resize in pixels, percent, inches or millimetres — passport, print and social presets included."
         },
+        "image-filters": {
+            "name": "Image Filters",
+            "description": "Grayscale, sepia, invert, posterize, vignette, film grain and cinematic looks — pick one, set the strength, download at full resolution."
+        },
+        "color-extractor": {
+            "name": "Color Extractor",
+            "description": "Pull the dominant colors out of any picture as HEX, RGB or HSL, with each color's share and a ready-to-paste CSS block. Click a pixel to sample it."
+        },
+        "image-splitter": {
+            "name": "Image Splitter",
+            "description": "Cut a picture into a grid of equal tiles — 3 × 1 carousels, 3 × 3 profile grids or up to 10 × 10 — without resampling, and download them as one ZIP."
+        },
+        "image-combiner": {
+            "name": "Image Combiner",
+            "description": "Join several pictures into one — side by side, stacked, or as a captioned contact sheet — with matched sizes, alignment, gap and background, then download PNG, JPEG or WebP."
+        },
+        "image-redact": {
+            "name": "Blur & Redact",
+            "description": "Blur, pixelate or black out faces, text and numbers in a picture — draw areas, move and resize them, undo and redo, and download. Black boxes replace pixels outright."
+        },
+        "morse": {
+            "name": "Morse Code Translator",
+            "description": "Translate text to International Morse code and back — dots, dashes, spaces and slashes, with unknown characters named."
+        },
+        "extract-info": {
+            "name": "Extract Information",
+            "description": "Pull emails, Bangladeshi and international mobile numbers, and numbers out of text or a PDF, Word or Excel file — de-duplicated, counted, and ready to copy or download as CSV."
+        },
+        "protect-pdf": {
+            "name": "Protect PDF",
+            "description": "Password-protect a PDF with AES-256 or AES-128 and choose what readers may do with it — in your browser, with the result checked before you get it."
+        },
         "hex-editor": {
             "name": "Hex Editor",
             "description": "Open a file and read or edit it byte by byte — hex and ASCII columns side by side, a data inspector that decodes every integer, float and GUID at the caret, search by text or hex, and undo."
@@ -5947,6 +5979,881 @@
                 "a7": "Only if you paste a picture's address, and only that address. Everything else — the file you choose, the crop, the resize, the encode — happens in this tab.",
                 "q8": "Can I resize several pictures at once?",
                 "a8": "Yes. Pick or drop up to {count, number} at once; a paste or a fetched address adds one more each time. Every setting applies to all of them, the shape lock cuts each to the largest centred box of that shape, and Download all saves one ZIP. Cropping by hand, turning and mirroring are for one picture at a time, so remove the others to reach them."
+            }
+        }
+    },
+    "imageFilters": {
+        "meta": {
+            "title": "Image Filters — grayscale, sepia, invert and film looks in your browser",
+            "description": "Apply grayscale, sepia, invert, posterize, vignette, film grain and cinematic looks to a photo, at the strength you choose. Preview live, download full resolution as PNG, JPEG or WebP. Nothing is uploaded."
+        },
+        "hero": {
+            "eyebrow": "Image Filters",
+            "title": "Image Filters",
+            "subtitle": "Pick a look, set how strong it is, and download the picture at its original size — all in this tab.",
+            "badgeLooks": "{count} looks",
+            "badgeOffline": "Runs offline",
+            "badgeFullSize": "Full resolution"
+        },
+        "workbench": {
+            "pictureLabel": "Picture",
+            "lookLabel": "Look",
+            "dropTitle": "Drop a picture here",
+            "dropHint": "JPG, PNG, WebP, AVIF, GIF or BMP · up to {limit} · one picture at a time",
+            "chooseAnother": "Choose another picture",
+            "showOriginal": "Hold to see the original",
+            "previewAlt": "{name} with the chosen look applied",
+            "strengthLabel": "Strength",
+            "strengthHint": "100% is the full look; 0% is your original. Anything between blends the two.",
+            "strengthHintNone": "Pick a look first — the original has nothing to adjust.",
+            "formatLabel": "Save as",
+            "qualityLabel": "Quality",
+            "qualityHint": "Higher keeps more detail; lower makes a smaller file.",
+            "qualityHintLossless": "PNG is lossless, so quality changes nothing. Choose JPEG or WebP for a smaller file.",
+            "download": "Download",
+            "exporting": "Preparing…",
+            "statusIdle": "Nothing picked yet. Drop a picture above, paste one, or use the file picker.",
+            "statusLoading": "Reading your picture…",
+            "statusReady": "Pick a look. The download is filtered at the picture's full size.",
+            "statusExporting": "Filtering at full size and encoding. Leave this tab open.",
+            "statusSaved": "Saved {filename}.",
+            "previewNote": "The preview and the tiles are reduced copies so the controls stay quick. The download applies the same maths to every pixel of the original. Metadata such as EXIF and GPS is not kept.",
+            "amountLabel": "Amount",
+            "strengthHintAmount": "0 leaves the picture alone; higher is stronger. It scales with the picture's size, so the preview matches the download.",
+            "strengthHintBipolar": "0 leaves the picture alone. Slide right for more, left for the opposite — darker, cooler, or the other way round the colour wheel.",
+            "shadowColorLabel": "Shadow colour",
+            "highlightColorLabel": "Highlight colour",
+            "tintColorLabel": "Tint colour"
+        },
+        "filters": {
+            "none": "Original",
+            "grayscale": "Grayscale",
+            "sepia": "Sepia",
+            "invert": "Invert",
+            "duotone": "Duotone",
+            "colorize": "Colorize",
+            "threshold": "Black & white",
+            "posterize": "Posterize",
+            "solarize": "Solarize",
+            "emboss": "Emboss",
+            "edges": "Edge detection",
+            "sketch": "Pencil sketch",
+            "halftone": "Halftone dots",
+            "pixelate": "Pixelate",
+            "blur": "Blur",
+            "sharpen": "Sharpen",
+            "vignette": "Vignette",
+            "grain": "Film grain",
+            "gamma": "Gamma",
+            "brightness": "Brightness",
+            "contrast": "Contrast",
+            "hue": "Hue shift",
+            "temperature": "Warm / cool",
+            "vintage": "Vintage",
+            "noir": "Noir",
+            "fade": "Faded",
+            "cinematic": "Cinematic"
+        },
+        "formats": {
+            "png": "PNG",
+            "jpeg": "JPEG",
+            "webp": "WebP",
+            "pngHint": "Lossless, and keeps transparency. The safest choice, and the largest file for a photograph.",
+            "jpegHint": "Small files for photographs. No transparency — anything see-through is flattened onto white.",
+            "webpHint": "Smaller than JPEG at the same quality, and keeps transparency. Read by every current browser."
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "That is not an image this tool can read. Try JPG, PNG, WebP, AVIF, GIF or BMP.",
+            "too_large": "That file is over the {limit} limit.",
+            "too_many_pixels": "That picture is larger than {count} megapixels, which is more than one browser tab can hold.",
+            "undecodable": "The browser could not decode that image.",
+            "encode_failed": "The picture could not be encoded. Try another format."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The picture could not be saved."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How the filters work",
+                "p1": "Your picture is decoded to raw pixels in this tab, and each look is a small formula applied to every pixel — grayscale, sepia and hue shift use the matrices CSS publishes, blur, edges and sketch look at each pixel's neighbours, and the film looks chain several steps together.",
+                "example": "<code>rgb(255, 0, 0)</code> → <code>rgb(54, 54, 54)</code> — grayscale by Rec. 709 luma: green counts for 72%, red 21%, blue 7%",
+                "p2": "Most looks have a strength that is a plain blend between your original and the finished look, so 100% is the full effect and 0% is your picture byte for byte; the rest — blur, gamma, hue and the like — read it as their own amount, and 0 is still \"no change\". The preview is a reduced copy to keep the controls quick; the download runs the same formula over every pixel at the original size."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Is my picture uploaded?",
+                "a1": "No. It is decoded, filtered and encoded in this tab. The one exception is the optional field that fetches a picture from a web address — that request goes through this server, because a browser will not let a page read the pixels of another site's image.",
+                "q2": "Why does the download look slightly different from the preview?",
+                "a2": "The preview is filtered on a copy reduced to a fraction of the size. Blur, sharpen and pixelate scale with the picture, so they match. Film grain is added per pixel, so at full size it is finer; and Emboss and Edge detection work on one-pixel edges, so at full size their lines are thinner relative to the picture.",
+                "q3": "Does Grayscale match the CSS filter?",
+                "a3": "Yes. <code>grayscale</code> and <code>sepia</code> use the matrices from the W3C Filter Effects specification, so a picture filtered here matches the same filter applied by a browser.",
+                "q4": "Which formats keep transparency?",
+                "a4": "PNG and WebP. JPEG has no alpha channel, so anything see-through is composited onto white before it is encoded.",
+                "q5": "Is the EXIF data kept?",
+                "a5": "No. The picture is re-encoded from pixels, which drops EXIF, GPS and colour profiles. Camera rotation is applied to the pixels first, so nothing comes back sideways.",
+                "q6": "Can I filter several pictures at once?",
+                "a6": "Not yet — this tool takes one picture at a time. Choose another picture and the look you picked stays selected."
+            }
+        }
+    },
+    "colorExtractor": {
+        "meta": {
+            "title": "Color Extractor — pull a palette out of any image, in your browser",
+            "description": "Extract the dominant colors of a picture as HEX, RGB or HSL, with each color's share of the image and a ready-to-paste CSS block. Click any pixel to sample it. Nothing is uploaded."
+        },
+        "hero": {
+            "eyebrow": "Color Extractor",
+            "title": "Color Extractor",
+            "subtitle": "Drop in a picture and get its palette — the dominant colors, how much of the image each covers, and the CSS to use them.",
+            "badgeMethod": "Median cut",
+            "badgeOffline": "Runs offline",
+            "badgeSample": "Click to sample a pixel"
+        },
+        "workbench": {
+            "pictureLabel": "Picture",
+            "paletteLabel": "Palette",
+            "dropTitle": "Drop a picture here",
+            "dropHint": "JPG, PNG, WebP, AVIF, GIF or BMP · up to {limit} · one picture at a time",
+            "chooseAnother": "Choose another picture",
+            "previewAlt": "{name}, click to sample a pixel",
+            "sampleHint": "Click the picture to sample a pixel. The color is copied.",
+            "sampled": "Sampled",
+            "countLabel": "Colors",
+            "formatLabel": "Format",
+            "swatchShare": "{percent}%",
+            "swatchCopy": "Copy {value}, {percent}% of the picture",
+            "stripLabel": "Palette, each color as wide as its share of the picture",
+            "cssLabel": "CSS",
+            "copyCss": "Copy CSS",
+            "copiedCss": "Copied",
+            "statusIdle": "Nothing picked yet. Drop a picture above, paste one, or use the file picker.",
+            "statusLoading": "Reading your picture…",
+            "statusReady": "{count, plural, =1 {# color} other {# colors}} found. Click a swatch to copy it.",
+            "statusFewer": "{found, plural, =1 {# color} other {# colors}} found — this picture has fewer distinct colors than the {asked} you asked for.",
+            "transparentPixel": "That pixel is transparent, so there is no color to copy.",
+            "previewNote": "Colors are averaged from a sample of the picture's opaque pixels, so transparent areas never count towards a share."
+        },
+        "formats": {
+            "hex": "HEX",
+            "rgb": "RGB",
+            "hsl": "HSL",
+            "label": "Color format"
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "That is not an image this tool can read. Try JPG, PNG, WebP, AVIF, GIF or BMP.",
+            "too_large": "That file is over the {limit} limit.",
+            "too_many_pixels": "That picture is larger than {count} megapixels, which is more than one browser tab can hold.",
+            "undecodable": "The browser could not decode that image.",
+            "no_opaque_pixels": "That picture is entirely transparent, so there is no color to extract."
+        },
+        "toast": {
+            "copied": "Copied {value}",
+            "copiedCss": "Copied the CSS",
+            "copyFailed": "The clipboard would not take that. Select the text and copy it by hand."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How the palette is found",
+                "p1": "The picture is read into a histogram of its opaque pixels, then split by <code>median cut</code>: the colors are cut into two groups with about the same number of pixels, again and again, until there are as many groups as you asked for. Each swatch is the true average of its group.",
+                "example": "<code>#0b0706</code> <code>40%</code> · <code>#21282b</code> <code>14%</code> · <code>#d70d06</code> <code>5%</code> — a dark scene, with a small red accent kept because it is vivid, not because it is large",
+                "p2": "The percentages always add up to 100, and a picture with fewer distinct colors than you asked for gives you fewer swatches rather than invented ones. Everything happens in this tab."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Is my picture uploaded?",
+                "a1": "No. It is decoded and read in this tab. The one exception is the optional field that fetches a picture from a web address — that request goes through this server, because a browser will not let a page read the pixels of another site's image.",
+                "q2": "Why is a color I can see not in the palette?",
+                "a2": "Because it covers too little of the picture. The palette is a summary: nearby shades are merged into one average. Ask for more colors, or click the picture to sample that exact pixel.",
+                "q3": "Does clicking sample the exact pixel?",
+                "a3": "Yes — the pixel under the pointer in the original picture, not an average. It is copied in the format selected beside the palette.",
+                "q4": "Why do two runs always give the same palette?",
+                "a4": "Nothing in it is random. The picture is sampled on a fixed grid, and the cuts are made the same way every time.",
+                "q5": "What happens to transparent areas?",
+                "a5": "They are ignored. Only pixels that are at least half opaque count, so a logo on a transparent background gives the logo's colors rather than \"mostly nothing\".",
+                "q6": "Can I use the CSS directly?",
+                "a6": "Yes. It is a <code>:root</code> block of custom properties, numbered from the dominant color, in the format you selected. Paste it into a stylesheet and use <code>var(--color-1)</code>."
+            }
+        }
+    },
+    "imageSplitter": {
+        "meta": {
+            "title": "Image Splitter — cut a picture into a grid of tiles, in your browser",
+            "description": "Split an image into a grid of equal tiles — 3 × 1 carousels, 3 × 3 profile grids, or any rows and columns up to 10 × 10. Tiles are cut without resampling and downloaded as one ZIP in PNG, JPEG or WebP. Nothing is uploaded."
+        },
+        "hero": {
+            "eyebrow": "Image Splitter",
+            "title": "Image Splitter",
+            "subtitle": "Pick a grid, see where the cuts fall, and download every tile — cut from the original pixels, never resampled.",
+            "badgeLossless": "Cut, not resampled",
+            "badgeOffline": "Runs offline",
+            "badgeGrid": "Up to {count} × {count}"
+        },
+        "workbench": {
+            "pictureLabel": "Picture",
+            "gridLabel": "Grid",
+            "dropTitle": "Drop a picture here",
+            "dropHint": "JPG, PNG, WebP, AVIF, GIF or BMP · up to {limit} · one picture at a time",
+            "chooseAnother": "Choose another picture",
+            "previewAlt": "{name}, with the grid drawn over it",
+            "tileMark": "Tile {index}",
+            "presetsLabel": "Common grids",
+            "preset": "{columns} × {rows}",
+            "columnsLabel": "Columns",
+            "rowsLabel": "Rows",
+            "axisHint": "1 to {max}. A picture only has so many pixels, so a very small one gets fewer tiles than you ask for.",
+            "formatLabel": "Output",
+            "qualityLabel": "Quality",
+            "qualityHint": "Higher keeps more detail; lower makes smaller files.",
+            "qualityHintLossless": "PNG is lossless, so quality changes nothing. Choose JPEG or WebP for smaller files.",
+            "download": "{count, plural, =1 {Download 1 tile} other {Download # tiles}}",
+            "working": "Cutting tile {done} of {total}…",
+            "tileSize": "Each tile is about {width} × {height} px",
+            "statusIdle": "Nothing picked yet. Drop a picture above, paste one, or use the file picker.",
+            "statusLoading": "Reading your picture…",
+            "statusReady": "{count, plural, =1 {# tile} other {# tiles}} ready. They are cut from the original, full-size picture.",
+            "statusWorking": "Cutting tile {done} of {total}. Leave this tab open.",
+            "statusSaved": "Saved {filename}.",
+            "previewNote": "The preview is a reduced copy with the cuts drawn over it. Every tile is copied from the original's own pixels, so nothing is resampled; the encoder is the only step that can change a pixel. Metadata such as EXIF and GPS is not kept."
+        },
+        "formats": {
+            "png": "PNG",
+            "jpeg": "JPEG",
+            "webp": "WebP",
+            "label": "Output format"
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "That is not an image this tool can read. Try JPG, PNG, WebP, AVIF, GIF or BMP.",
+            "too_large": "That file is over the {limit} limit.",
+            "too_many_pixels": "That picture is larger than {count} megapixels, which is more than one browser tab can hold.",
+            "undecodable": "The browser could not decode that image.",
+            "encode_failed": "A tile could not be encoded. Try another format.",
+            "archive_failed": "The ZIP could not be built."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The tiles could not be saved."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How the picture is cut",
+                "p1": "The grid is worked out first, as a list of rectangles, and each tile is then copied straight out of the original's pixels — a row-by-row copy with no scaling and no filtering — before being written as <code>PNG</code>, <code>JPEG</code> or <code>WebP</code>.",
+                "example": "<code>1080 × 1080</code> at <code>3 × 3</code> → nine <code>360 × 360</code> tiles, <code>photo-r1c1.png</code> to <code>photo-r3c3.png</code>, reading left to right and top to bottom",
+                "p2": "When the size does not divide evenly the spare pixels are spread across the tiles, so none is more than one pixel larger than another and together they cover the whole picture exactly. Several tiles come as one ZIP; a single tile is saved on its own."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Is my picture uploaded?",
+                "a1": "No. It is decoded, cut and encoded in this tab. The one exception is the optional field that fetches a picture from a web address — that request goes through this server, because a browser will not let a page read the pixels of another site's image.",
+                "q2": "Do the tiles lose quality?",
+                "a2": "The cutting itself loses nothing: each tile is a copy of the original's own pixels. Only the encoder can change them — PNG keeps every pixel, JPEG and WebP trade a little detail for size.",
+                "q3": "How do I make an Instagram grid?",
+                "a3": "Pick 3 × 3 (or 3 × 1 for a carousel). Post the tiles in reverse order, starting with the last one, so they line up on a profile once the whole set is up. The file names run in reading order to make that easy to follow.",
+                "q4": "Why did I get fewer tiles than I asked for?",
+                "a4": "A tile has to be at least one pixel wide and tall, so a picture can be cut into no more pieces along an edge than it has pixels on it.",
+                "q5": "What do the file names mean?",
+                "a5": "<code>r2c3</code> is row 2, column 3, counted from the top left. They sort into reading order in a file manager.",
+                "q6": "Is the EXIF data kept?",
+                "a6": "No. Each tile is encoded from pixels, which drops EXIF, GPS and colour profiles. Camera rotation is applied to the pixels first, so nothing comes back sideways."
+            }
+        }
+    },
+    "imageCombiner": {
+        "meta": {
+            "title": "Image Combiner — join pictures side by side, stacked or as a contact sheet",
+            "description": "Combine several images into one: side by side, stacked, or as a captioned contact sheet. Match heights, align, set the gap and background, reorder by dragging, and download PNG, JPEG or WebP. Nothing is uploaded."
+        },
+        "hero": {
+            "eyebrow": "Image Combiner",
+            "title": "Image Combiner",
+            "subtitle": "Drop in several pictures and join them into one — in a row, in a column, or as a contact sheet with their file names.",
+            "badgeModes": "Row, column or sheet",
+            "badgeOffline": "Runs offline",
+            "badgeFiles": "{count} pictures at a time"
+        },
+        "modes": {
+            "side-by-side": "Side by side",
+            "stacked": "Stacked",
+            "contact-sheet": "Contact sheet"
+        },
+        "workbench": {
+            "picturesLabel": "Pictures",
+            "layoutLabel": "Layout",
+            "dropTitle": "Drop pictures here",
+            "dropHint": "JPG, PNG, WebP, AVIF, GIF or BMP · up to {limit} each · {count} pictures at a time",
+            "dropMoreTitle": "Add more pictures",
+            "modeLabel": "Arrangement",
+            "matchHeights": "Match heights",
+            "matchWidths": "Match widths",
+            "matchHintHeights": "Scales every picture to the tallest one's height. Smaller pictures are scaled up; turn this off to keep every pixel as it is.",
+            "matchHintWidths": "Scales every picture to the widest one's width. Smaller pictures are scaled up; turn this off to keep every pixel as it is.",
+            "alignLabel": "Align",
+            "alignTop": "Top",
+            "alignBottom": "Bottom",
+            "alignLeft": "Left",
+            "alignRight": "Right",
+            "alignCenter": "Center",
+            "gapLabel": "Gap",
+            "columnsLabel": "Columns",
+            "cellLabel": "Cell size",
+            "spacingLabel": "Spacing",
+            "showNames": "Show file names",
+            "showNamesHint": "Written under each cell, shortened with … when a name is too long.",
+            "titleLabel": "Title (optional)",
+            "titlePlaceholder": "Shoot · 12 March",
+            "transparentLabel": "Transparent background",
+            "transparentHint": "The background stays see-through. PNG and WebP keep it; JPEG cannot.",
+            "transparentLost": "JPEG cannot keep transparency, so the see-through areas will be white. Choose PNG or WebP to keep it.",
+            "backgroundLabel": "Background color",
+            "formatLabel": "Output",
+            "qualityLabel": "Quality",
+            "qualityHint": "Higher keeps more detail; lower makes a smaller file.",
+            "qualityHintLossless": "PNG is lossless, so quality changes nothing. Choose JPEG or WebP for a smaller file.",
+            "orderLabel": "Order ({count})",
+            "orderHint": "Drag a row to reorder, or use the arrows. The first picture comes first.",
+            "moveUp": "Move {name} up",
+            "moveDown": "Move {name} down",
+            "remove": "Remove {name}",
+            "dragHandle": "Drag to reorder {name}",
+            "clear": "Clear all",
+            "download": "Download",
+            "working": "Rendering {done} of {total}…",
+            "rowMeasuring": "Measuring…",
+            "rowSize": "{width} × {height}",
+            "previewAlt": "Preview of the combined picture, {width} by {height} pixels",
+            "outputSize": "Result: {width} × {height} px",
+            "statusIdle": "Nothing picked yet. Drop pictures above, paste one, or use the file picker.",
+            "statusReady": "{count, plural, =1 {# picture} other {# pictures}} ready.",
+            "statusRendering": "Rendering {done} of {total}. Leave this tab open.",
+            "statusSaved": "Saved {filename}.",
+            "previewNote": "The preview is laid out from the same plan the download uses, so they match. Captions use your system's font. Metadata such as EXIF and GPS is not kept."
+        },
+        "formats": {
+            "png": "PNG",
+            "jpeg": "JPEG",
+            "webp": "WebP",
+            "label": "Output format"
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "That is not an image this tool can read. Try JPG, PNG, WebP, AVIF, GIF or BMP.",
+            "too_large": "That file is over the {limit} limit.",
+            "too_many_pixels": "That picture is larger than {count} megapixels, which is more than one browser tab can hold.",
+            "too_many_files": "Only {count} pictures can be combined at once.",
+            "undecodable": "The browser could not decode that image.",
+            "output_too_large": "The combined picture would be larger than a browser can build. Try fewer pictures, a smaller cell size, or turn off matching.",
+            "encode_failed": "The combined picture could not be encoded. Try another format.",
+            "no_images": "Add at least one picture first."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The combined picture could not be saved.",
+            "skipped": "{count, plural, =1 {# picture was skipped} other {# pictures were skipped}}"
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How the pictures are joined",
+                "p1": "Where everything goes is worked out first, from the pictures' sizes alone — a plan of rectangles — and the preview and the download are both drawn from that one plan. The download then decodes each picture in turn, scales it only if its size changes, and draws it onto a <code>canvas</code> before encoding.",
+                "example": "<code>1600 × 900</code> + <code>800 × 450</code> side by side with <code>Match heights</code> → one <code>2400 × 900</code> picture, the smaller one scaled up to <code>1600 × 900</code>",
+                "p2": "Switch to <code>Contact sheet</code> for a grid of equal cells with each picture fitted inside its own and, if you like, its file name beneath and a title above. Turn <code>Match heights</code> off when you need every pixel exactly as it was."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Are my pictures uploaded?",
+                "a1": "No. They are decoded, joined and encoded in this tab. The one exception is the optional field that fetches a picture from a web address — that request goes through this server, because a browser will not let a page read the pixels of another site's image.",
+                "q2": "Why does a small picture look soft?",
+                "a2": "With Match heights (or widths) on, smaller pictures are scaled up to the largest one. Turn it off to keep every picture at its own size; the shorter ones are then aligned top, center or bottom instead.",
+                "q3": "Can I keep a transparent background?",
+                "a3": "Yes — tick Transparent background and choose PNG or WebP. JPEG has no alpha channel, so there the see-through areas become white.",
+                "q4": "What is the size limit?",
+                "a4": "Up to 24 pictures at 25 MB each, and a result no wider or taller than 16,384 pixels and no larger than 100 megapixels. If a combination would be too big, the tool says so rather than failing quietly.",
+                "q5": "How do I reorder the pictures?",
+                "a5": "Drag a row in the Order list, or use its up and down arrows. The preview follows straight away, and the first row is the first picture.",
+                "q6": "Is the EXIF data kept?",
+                "a6": "No. The combined picture is a new image encoded from pixels, so it carries none of the originals' EXIF, GPS or colour profiles."
+            }
+        }
+    },
+    "imageRedact": {
+        "meta": {
+            "title": "Blur & Redact — hide faces, text and numbers in an image, in your browser",
+            "description": "Blur, pixelate or black out any part of a picture. Draw areas, move and resize them, undo and redo, then download PNG, JPEG or WebP. Black boxes replace pixels outright. Nothing is uploaded."
+        },
+        "hero": {
+            "eyebrow": "Blur & Redact",
+            "title": "Blur & Redact",
+            "subtitle": "Draw over what should not be seen — a face, a number, a name — and blur it, pixelate it or black it out, right in this tab.",
+            "badgeKinds": "Blur · pixelate · black box",
+            "badgeOffline": "Runs offline",
+            "badgeUndo": "Undo and redo"
+        },
+        "tools": {
+            "select": "Select",
+            "blur": "Blur",
+            "pixelate": "Pixelate",
+            "box": "Black box"
+        },
+        "kinds": {
+            "blur": "Blur",
+            "pixelate": "Pixelate",
+            "box": "Black box"
+        },
+        "workbench": {
+            "pictureLabel": "Picture",
+            "areasLabel": "Areas",
+            "dropTitle": "Drop a picture here",
+            "dropHint": "JPG, PNG, WebP, AVIF, GIF or BMP · up to {limit} · one picture at a time",
+            "chooseAnother": "Choose another picture",
+            "toolsLabel": "Tool",
+            "stageLabel": "Picture editor. Drag on the picture to draw an area. With an area selected, the arrow keys move it, Alt with the arrow keys resizes it, and Delete removes it.",
+            "previewAlt": "{name} with {count, plural, =0 {no areas} =1 {# area} other {# areas}} covered",
+            "addArea": "Add area",
+            "addAreaHint": "No mouse? Add an area here, then move it with the arrow keys.",
+            "selectedLabel": "Selected: {kind}",
+            "noneSelected": "Nothing selected. Pick an area from the list, or draw one on the picture.",
+            "blurStrength": "Blur strength",
+            "blockSize": "Block size",
+            "boxColor": "Box color",
+            "remove": "Remove",
+            "areasHeading": "Areas ({count})",
+            "areaRow": "{index}. {kind}",
+            "areaSelect": "Select area {index}, {kind}",
+            "areaRemove": "Remove area {index}, {kind}",
+            "noAreas": "No areas yet.",
+            "undo": "Undo",
+            "redo": "Redo",
+            "clearAreas": "Remove all",
+            "formatLabel": "Save as",
+            "qualityLabel": "Quality",
+            "qualityHint": "Higher keeps more detail; lower makes a smaller file.",
+            "qualityHintLossless": "PNG is lossless, so quality changes nothing. Choose JPEG or WebP for a smaller file.",
+            "download": "Download",
+            "exporting": "Applying…",
+            "safetyTitle": "Blur and pixelate can be partly undone",
+            "safetyNote": "A light blur or a fine mosaic over text can sometimes be reconstructed. For anything you must hide — a number, a name, a face — use Black box, which replaces the pixels outright.",
+            "statusIdle": "Nothing picked yet. Drop a picture above, paste one, or use the file picker.",
+            "statusLoading": "Reading your picture…",
+            "statusReady": "{count, plural, =0 {No areas yet — draw one on the picture.} =1 {# area covered.} other {# areas covered.}}",
+            "statusExporting": "Applying the areas at full size and encoding. Leave this tab open.",
+            "statusSaved": "Saved {filename}.",
+            "capReached": "That is the most areas one picture can hold ({max}).",
+            "previewNote": "The picture on screen is a reduced copy. The download applies every area to the original, full-size pixels, and pixels outside every area are copied through unchanged. Metadata such as EXIF and GPS is not kept."
+        },
+        "formats": {
+            "png": "PNG",
+            "jpeg": "JPEG",
+            "webp": "WebP",
+            "pngHint": "Lossless, and keeps transparency. The safest choice.",
+            "jpegHint": "Small files for photographs. No transparency — anything see-through is flattened onto white.",
+            "webpHint": "Smaller than JPEG at the same quality, and keeps transparency."
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "That is not an image this tool can read. Try JPG, PNG, WebP, AVIF, GIF or BMP.",
+            "too_large": "That file is over the {limit} limit.",
+            "too_many_pixels": "That picture is larger than {count} megapixels, which is more than one browser tab can hold.",
+            "undecodable": "The browser could not decode that image.",
+            "encode_failed": "The picture could not be encoded. Try another format."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The picture could not be saved."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How the areas are applied",
+                "p1": "Each area is cut out of the picture, changed on its own, and put back. A <code>blur</code> uses only the area's own pixels, so it never pulls in what is around it; a <code>pixelate</code> averages blocks anchored to the area's corner; a <code>black box</code> simply replaces the pixels.",
+                "example": "<code>Black box</code> → every pixel in the area becomes the color you chose, fully opaque — nothing is left underneath to recover",
+                "p2": "Pixels outside every area are copied through byte for byte, and the picture is then re-encoded from pixels, which also drops EXIF, GPS and color profiles. Blur and pixelate are for looks; for anything that must stay hidden, use the black box."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Is my picture uploaded?",
+                "a1": "No. It is decoded, edited and encoded in this tab. The one exception is the optional field that fetches a picture from a web address — that request goes through this server, because a browser will not let a page read the pixels of another site's image.",
+                "q2": "Is blurring enough to hide text?",
+                "a2": "Not always. A light blur or a fine mosaic over text can sometimes be reconstructed. Black box replaces the pixels outright, so there is nothing left to recover — use it for anything sensitive.",
+                "q3": "Does a blur leak what is around it?",
+                "a3": "No. A blur is computed from the area's own pixels only, so the patch depends on what it hides and not on its surroundings.",
+                "q4": "How do I move or resize an area?",
+                "a4": "Choose Select, then drag the area to move it or a corner to resize it. You can also pick it from the list and use the arrow keys to move it, and Alt with the arrow keys to resize it.",
+                "q5": "Can I undo a mistake?",
+                "a5": "Yes. Undo and Redo step through every change — drawing, moving, resizing, changing a setting and removing — up to the last 100 steps.",
+                "q6": "Is the EXIF data kept?",
+                "a6": "No. The picture is re-encoded from pixels, which drops EXIF, GPS and color profiles. Camera rotation is applied to the pixels first, so nothing comes back sideways."
+            }
+        }
+    },
+    "morse": {
+        "meta": {
+            "title": "Morse Code Translator — text to Morse and Morse to text, in your browser",
+            "description": "Translate text to International Morse code and back, then play it as sound, flash it as light or vibrate it on a phone — at your own speed and pitch. Save it as a WAV file or send it to a friend. Nothing is uploaded."
+        },
+        "hero": {
+            "eyebrow": "Encoding",
+            "title": "Morse Code Translator",
+            "subtitle": "Type text and read it as dots and dashes, or paste Morse and read the message back — then hear it, watch it flash, or feel it buzz, all in this tab.",
+            "badgeBothWays": "Both directions",
+            "badgeItu": "ITU International Morse",
+            "badgeOffline": "Works offline"
+        },
+        "workbench": {
+            "directionLabel": "Direction",
+            "directions": {
+                "to-morse": "Text → Morse",
+                "to-text": "Morse → Text"
+            },
+            "directionHints": {
+                "to-morse": "Letters are separated by a space and words by ' / '. Accents fold to their base letter; characters Morse has no code for are skipped and named.",
+                "to-text": "Dots, dashes and spaces. A word ends at ' / ', ' | ' or three spaces. The dots and dashes a word processor makes (· • – — _) are read too."
+            },
+            "inputLabels": {
+                "to-morse": "Text",
+                "to-text": "Morse code"
+            },
+            "outputLabels": {
+                "to-morse": "Morse code",
+                "to-text": "Text"
+            },
+            "placeholders": {
+                "to-morse": "Type or paste text, such as Hello ToolForge",
+                "to-text": "Paste Morse code, such as .... . .-.. .-.. ---"
+            },
+            "outputPlaceholder": "The result appears here",
+            "sample": "Sample",
+            "sampleLabel": "Fill the box with a sample",
+            "clear": "Clear the text",
+            "swap": "Swap",
+            "swapLabel": "Use the result as the input and reverse the direction",
+            "copy": "Copy",
+            "download": "Download",
+            "stats": "{characters} characters · {words} words · {lines} lines",
+            "statusEmpty": "Type or paste something to translate it.",
+            "statusReady": {
+                "to-morse": "Encoded: {characters} characters of Morse.",
+                "to-text": "Decoded: {characters} characters of text."
+            },
+            "notices": {
+                "notMorse": "This does not look like Morse — it has characters other than dots, dashes and spaces. To turn text into Morse, switch the direction.",
+                "looksLikeMorse": "This is already dots and dashes, so it was encoded as punctuation. To read it as Morse, switch the direction."
+            },
+            "skipped": {
+                "encode": "{count, plural, =1 {# character was skipped} other {# characters were skipped}} — Morse has no code for {list}.",
+                "decode": "{count, plural, =1 {# group was not recognised} other {# groups were not recognised}} and shows as � in the text: {list}"
+            }
+        },
+        "player": {
+            "label": "Play the code",
+            "play": "Play",
+            "pause": "Pause",
+            "resume": "Resume",
+            "stop": "Stop",
+            "repeat": "Repeat",
+            "sound": "Sound",
+            "light": "Light",
+            "vibrate": "Vibrate",
+            "saveAudio": "Save audio",
+            "send": "Send to a friend",
+            "vibrateUnsupported": "Vibrate is off on this device: the browser cannot vibrate it. It works in Chrome and most browsers on an Android phone.",
+            "lampIdle": "Press Play to send the code",
+            "lampHint": "The lamp flashes with every signal, and the letter being sent is written in it. If flashing light bothers you, turn Light off — the letter still shows.",
+            "fullscreen": "Show the lamp full screen",
+            "exitFullscreen": "Leave full screen",
+            "progressLabel": "Playback progress",
+            "progress": "{elapsed} / {total}",
+            "clock": "{minutes}:{seconds}",
+            "shareTitle": "A message in Morse code",
+            "shareText": "Play this message in Morse code:",
+            "settings": {
+                "open": "Sound & speed",
+                "title": "Sound & speed",
+                "wpm": "Character speed",
+                "wpmReading": "{value} WPM",
+                "wpmHint": "How fast each letter is sent, in words per minute.",
+                "effectiveWpm": "Farnsworth speed",
+                "effectiveWpmHint": "Below the character speed, only the gaps between letters and words stretch — letters keep their sound, which is how Morse is learned by ear.",
+                "frequency": "Tone",
+                "frequencyReading": "{value} Hz",
+                "volume": "Volume",
+                "volumeReading": "{value}%",
+                "appliesHint": "Tone and volume change at once; a new speed applies from the next Play.",
+                "reset": "Reset"
+            }
+        },
+        "toast": {
+            "copied": "Text copied",
+            "downloaded": "Saved {filename}",
+            "downloadFailed": "The download could not start.",
+            "copyFailedEmpty": "There is nothing to copy yet.",
+            "copyFailedUnsupported": "This browser will not let the page reach the clipboard.",
+            "copyFailedDenied": "Clipboard access was refused. Copy from the box instead.",
+            "audioUnavailable": "This browser could not start sound on this page.",
+            "audioTooLong": "That would be more than {minutes} minutes of audio. Save it in parts.",
+            "audioEmpty": "There is no Morse to save yet.",
+            "fullscreenRefused": "The browser did not allow full screen.",
+            "sendEmpty": "Type a message first.",
+            "sendTooLong": "That is too long for a link — up to {max} characters can be sent.",
+            "linkCopied": "Link copied — paste it to your friend."
+        },
+        "errors": {
+            "tooLong": "That is longer than {max} characters. Translate it in parts."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How the translation works",
+                "p1": "Each character becomes a fixed pattern of short and long signals — <code>.</code> a dit and <code>-</code> a dah — from the International Morse table (ITU-R M.1677-1). Letters in a word are separated by a space, and words by <code> / </code>.",
+                "example": "<code>SOS</code> → <code>... --- ...</code>, and <code>Hello ToolForge</code> → <code>.... . .-.. .-.. --- / - --- --- .-.. ..-. --- .-. --. .</code>",
+                "p2": "Going back, a word ends at a slash, a bar or three spaces; one or two spaces only separate letters. A group that matches no character shows as a replacement mark instead of closing up the text, so a typo stays visible."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Is my text sent anywhere?",
+                "a1": "No. The translation is plain arithmetic over a table and happens in this tab.",
+                "q2": "Which characters does it know?",
+                "a2": "The 26 letters, the ten digits, and the punctuation . , ? ' / ( ) : = + - \" @ from the ITU Recommendation, plus ! & ; _ and $, which are in wide use but were never part of it. Accented letters fold to their base letter; anything else is skipped and named.",
+                "q3": "How do I separate words?",
+                "a3": "Put a slash or a bar between them, or leave three spaces. One or two spaces separate the letters inside a word.",
+                "q4": "Why does a code show as �?",
+                "a4": "That group of dots and dashes matches no character in the table — usually a stray dot or a missing space. The mark stays in the text so the mistake is visible, and the note under the result lists the groups.",
+                "q5": "Can it play the code as sound?",
+                "a5": "Yes. Play sounds it, the lamp flashes with every signal, and on an Android phone Vibrate buzzes it too — all three keep the same time. Pause stops mid-letter and Resume picks up where it left off; Repeat loops the message with a word gap between. Save audio writes the same signal to a WAV file, and Send to a friend shares a link that opens the page with the message, speed and tone already set.",
+                "q6": "Is there a length limit?",
+                "a6": "Up to {max} characters in one go. Longer text can be translated in parts.",
+                "q7": "What are character speed and Farnsworth speed?",
+                "a7": "Speed is in words per minute, measured on the word PARIS: at 20 WPM a dot lasts 60 ms, a dash three times that. Farnsworth speed, when set lower, sends each letter at the full character speed but stretches the gaps between letters and words, so a learner hears whole letters as sounds rather than counting dots — the ARRL's method.",
+                "q8": "Why is Vibrate greyed out?",
+                "a8": "Only Chrome-family browsers on Android — Chrome, Samsung Internet, Edge — let a page vibrate the phone. Safari on iPhone, Firefox and desktop computers give the page no vibration motor to reach, so the switch stays off there and says why."
+            }
+        }
+    },
+    "extractInfo": {
+        "meta": {
+            "title": "Extract Information — emails, mobile numbers and numbers from text or a document",
+            "description": "Pull every email address, Bangladeshi or international mobile number, and number out of pasted text or a PDF, Word, Excel or OpenDocument file. Bangla digits are read, duplicates counted, and the list copied or downloaded as CSV. Nothing is uploaded."
+        },
+        "hero": {
+            "eyebrow": "Text",
+            "title": "Extract Information",
+            "subtitle": "Paste text or open a document and get every email address, mobile number and number in it — counted, de-duplicated and ready to copy.",
+            "badgeKinds": "Emails · mobiles · numbers",
+            "badgeBangla": "Bangla digits read",
+            "badgeOffline": "Works offline"
+        },
+        "kinds": {
+            "email": "Email addresses",
+            "phone": "Mobile numbers",
+            "number": "Numbers"
+        },
+        "workbench": {
+            "inputLabel": "Text or document",
+            "placeholder": "Paste text here, or open a document below",
+            "sample": "Sample",
+            "sampleLabel": "Fill the box with a sample",
+            "clear": "Clear the text",
+            "stats": "{characters} characters · {words} words · {lines} lines",
+            "dropTitle": "Open a document (max {limit})",
+            "dropHint": "{formats} · read in this tab, never uploaded",
+            "reading": "Reading {name}…",
+            "read": "Read {name}: {characters} characters.",
+            "truncated": "Only the first {limit} characters of {name} were kept.",
+            "internationalLabel": "Include international numbers",
+            "internationalHint": "Numbers starting with + from other countries. Bangladeshi mobile numbers are always found, in every spelling.",
+            "resultLabel": "Found",
+            "downloadCsv": "CSV",
+            "downloadTxt": "Text",
+            "download": "Download",
+            "summary": "{distinct, plural, =0 {None found} one {# distinct} other {# distinct}} · {occurrences} in all",
+            "copy": "Copy",
+            "none": "None found.",
+            "hints": {
+                "email": "Lower-cased, so one mailbox is one entry.",
+                "phone": "Shown in international form, +8801712345678 — however it was written.",
+                "number": "Whole numbers and decimals. Grouping commas are removed and Bangla digits are read."
+            },
+            "region": {
+                "bd": "Bangladesh",
+                "international": "International"
+            },
+            "writtenAs": "written {written}",
+            "times": "×{count}",
+            "showing": "Showing the first {shown} of {total}. Copy or download for the full list.",
+            "statusEmpty": "Paste some text or open a document to scan it.",
+            "statusFound": "{total, plural, =0 {Nothing found in {characters} characters.} one {Found # item in {characters} characters.} other {Found # items in {characters} characters.}}"
+        },
+        "toast": {
+            "copied": "{kind} copied",
+            "downloaded": "Saved {filename}",
+            "downloadFailed": "The download could not start.",
+            "copyFailedEmpty": "There is nothing to copy yet.",
+            "copyFailedUnsupported": "This browser will not let the page reach the clipboard.",
+            "copyFailedDenied": "Clipboard access was refused. Copy from the list instead."
+        },
+        "errors": {
+            "tooLong": "That is longer than {max} characters. Scan it in parts.",
+            "unsupported_format": "That is not a format this tool reads — see the list above.",
+            "too_large": "That file is over the {limit} limit.",
+            "unreadable": "The file could not be read. It may be damaged, or not what its name says.",
+            "encrypted": "The file is password-protected. Open it, remove the password, save it, and try again.",
+            "empty": "No text was found in that file. A scanned PDF holds pictures of words rather than words, and needs OCR first."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "What counts as what",
+                "p1": "The text is scanned three times, and each pass takes what it recognises out of the text before the next: <code>emails</code> first, then <code>mobile numbers</code>, then <code>numbers</code> from what is left — so a phone number is one thing, not four, and an email's digits are not numbers.",
+                "example": "<code>01712-345678</code> and <code>+৮৮০ ১৭১২ ৩৪৫৬৭৮</code> → one entry, <code>+8801712345678</code>, counted twice",
+                "p2": "Bangladeshi mobiles (013 to 019) are found in every spelling — local, with +880 or 880, with the +88 01… form, with spaces or hyphens, in Bangla digits. Other countries' numbers need an explicit <code>+</code>, because a run of digits with no plus could just as well be an invoice."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Is my document uploaded?",
+                "a1": "No. The file is opened by this page's own code and scanned in this tab. Nothing leaves your browser.",
+                "q2": "Which documents can it read?",
+                "a2": "Pasted text, plain text, PDF, Word (.doc and .docx), OpenDocument text, and Excel and OpenDocument spreadsheets. The file's contents decide the format, not its name. A scanned PDF holds pictures rather than words and needs OCR first.",
+                "q3": "Why was a number not counted?",
+                "a3": "Numbers glued to letters in front (A1042, v2) are treated as identifiers, and a dotted run such as 3.14.15 or 12.05.2026 is a version or a date. A comma that is not valid thousands grouping ends a number, so 3,14 reads as two. Letters after are fine: 5kg is 5.",
+                "q4": "Why was a phone number missed?",
+                "a4": "Bangladeshi numbers must have 11 digits starting 013–019 (or the same after +880), and other countries' numbers must start with +. A bare run of digits is never called a phone number, because invoices and accounts are runs of digits too.",
+                "q5": "How are duplicates handled?",
+                "a5": "Each value is listed once with how many times it appeared. Emails are compared lower-cased, and phone numbers by their international form, so 01712-345678 and +880 1712 345678 are one number.",
+                "q6": "What is in the CSV?",
+                "a6": "Four columns — type, value, as_written and count — with one row per distinct value. Nothing in it can begin with an equals sign or an at sign, so a spreadsheet will not run it as a formula."
+            }
+        }
+    },
+    "protectPdf": {
+        "meta": {
+            "title": "Protect PDF — password-protect a PDF with AES-256, in your browser",
+            "description": "Add a password to a PDF with AES-256 or AES-128 encryption, and choose what readers may do with it. The file and the password stay in your browser, and the result is re-opened with your password before you get it."
+        },
+        "hero": {
+            "eyebrow": "Security",
+            "title": "Protect PDF",
+            "subtitle": "Add a password to a PDF and choose what readers may do with it — all in this tab. The file and the password never leave it.",
+            "badgeCipher": "AES-256 · AES-128",
+            "badgeLocal": "Never uploaded",
+            "badgeChecked": "Checked before download"
+        },
+        "algorithms": {
+            "aes256": "AES-256",
+            "aes128": "AES-128",
+            "rc4-128": "RC4 128-bit (weak)",
+            "rc4-40": "RC4 40-bit (weak)",
+            "unknown": "Unknown cipher"
+        },
+        "permissions": {
+            "print": "Print",
+            "printHighQuality": "Print at full quality",
+            "copy": "Copy text and images",
+            "edit": "Edit content",
+            "annotate": "Comment and annotate",
+            "forms": "Fill in forms",
+            "assemble": "Insert, rotate or delete pages",
+            "accessibility": "Screen readers and accessibility"
+        },
+        "workbench": {
+            "pdfLabel": "PDF",
+            "dropTitle": "Drop a PDF here",
+            "dropHint": "PDF · up to {limit} · read in this tab, never uploaded",
+            "chooseAnother": "Choose another PDF",
+            "reading": "Reading {name}…",
+            "notEncrypted": "Not encrypted",
+            "protectedWith": "Password · {algorithm}",
+            "allowedHeading": "What readers can do now",
+            "currentTitle": "Current password",
+            "currentLabel": "Current password",
+            "currentHint": "This PDF is already protected. The open (user) password or the owner password both work.",
+            "unlock": "Unlock",
+            "unlocking": "Checking…",
+            "unlocked": "Unlocked. The new protection below replaces the old.",
+            "newTitleProtected": "New protection",
+            "newTitlePlain": "Protection",
+            "passwordLabel": "Password",
+            "confirmLabel": "Confirm password",
+            "show": "Show password",
+            "hide": "Hide password",
+            "countBytes": "{used} of {max} bytes",
+            "countCharacters": "{used} of {max} characters",
+            "encryptionLabel": "Encryption",
+            "encAes256": "AES-256 (recommended)",
+            "encAes128": "AES-128 (older readers)",
+            "encryptionHint256": "The strongest the PDF standard offers, and read by every current viewer.",
+            "encryptionHint128": "For viewers from before about 2011 that cannot open AES-256. The password must be plain keyboard characters, up to 32.",
+            "restrictLabel": "Restrict what readers can do",
+            "restrictHint": "Needs an owner password to change later. Restrictions are honoured by readers that choose to; the open password is what keeps the content private.",
+            "accessibilityLocked": "Always allowed — the PDF standard does not let a password block it.",
+            "ownerLabel": "Owner password (optional)",
+            "ownerPlaceholder": "Leave blank to choose one for me",
+            "ownerHint": "Needed to change these restrictions later. If left blank, a long one is chosen and shown once after you protect the file.",
+            "protect": "Protect & download",
+            "protecting": "Protecting…",
+            "resultTitle": "Saved {filename}",
+            "resultDetail": "{algorithm}. It opens with your password.",
+            "ownerShown": "Owner password",
+            "ownerWarning": "Shown once, because you left it blank. Keep it with the password — nothing can recover either.",
+            "copyOwner": "Copy owner password",
+            "statusIdle": "Choose a PDF to protect.",
+            "statusReady": "Choose a password, then press Protect & download.",
+            "statusNeedsPassword": "This PDF is already protected. Enter its current password to replace the protection.",
+            "statusWorking": "Encrypting, then re-opening the result to check it. Leave this tab open.",
+            "statusSaved": "Saved {filename}.",
+            "noteLocalTitle": "Nothing is uploaded",
+            "noteLocalBody": "The file is read and encrypted in this tab by QPDF compiled to WebAssembly. Neither the PDF nor the password is sent anywhere.",
+            "noteKeepTitle": "Keep the password",
+            "noteKeepBody": "There is no recovery. A PDF whose password is lost cannot be opened by this tool or by anyone else.",
+            "noteCheckTitle": "Checked before you get it",
+            "noteCheckBody": "The finished file is re-opened with your password before it is saved, and a file that does not open is never handed over.",
+            "previewNote": "The PDF is encrypted exactly as it is — pages, text and images are not re-rendered or re-compressed.",
+            "allowed": "Allowed",
+            "notAllowed": "Not allowed"
+        },
+        "errors": {
+            "password_empty": "Enter a password.",
+            "passwordTooLong": {
+                "aes256": "AES-256 passwords can be at most {max} bytes — about {max} letters, and fewer in Bangla or with emoji.",
+                "aes128": "AES-128 passwords can be at most {max} characters; anything longer is silently ignored by the format."
+            },
+            "password_not_ascii": "AES-128 passwords can only use plain keyboard characters — letters, digits, punctuation and spaces — because no PDF viewer opens a file with any other. Use AES-256 for a password with accents or Bangla.",
+            "password_malformed": "That text is not a valid password.",
+            "mismatch": "The two passwords do not match.",
+            "owner_same_as_user": "The owner password must differ from the open password, or the restrictions would not apply.",
+            "invalid_password": "That is not the password for this PDF.",
+            "password_required": "This PDF is protected. Enter its current password first.",
+            "not_a_pdf": "That is not a PDF.",
+            "unreadable": "The PDF could not be read. It may be damaged.",
+            "too_large": "That file is over the {limit} limit.",
+            "verification_failed": "The protected file did not open with your password, so it was not saved. Try again.",
+            "engine_failed": "The encryption engine stopped working. Reload the page and try again.",
+            "empty_file": "That file is empty."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The protected PDF could not be saved.",
+            "ownerCopied": "Owner password copied",
+            "copyFailed": "The clipboard would not take that. Select the password and copy it by hand."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How the protection is applied",
+                "p1": "The PDF is handed to <code>QPDF</code>, the reference implementation of PDF encryption, compiled to WebAssembly and running in this tab. It writes the standard encryption dictionary and encrypts every string and stream with <code>AES-256</code> or <code>AES-128</code>; pages, text and images are not re-rendered or re-compressed.",
+                "example": "<code>report.pdf</code> + password → <code>report-protected.pdf</code>, which asks for the password in any viewer and carries the permissions you chose",
+                "p2": "Before the file is saved it is opened again with your password, and a file that does not open is never handed over. That check is there because the format has traps a tool can walk you into: an AES-256 password over 127 bytes, or any non-ASCII AES-128 password, produces a file nothing can open."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Is my PDF or password uploaded?",
+                "a1": "No. The PDF is read, encrypted and checked in this tab. Neither it nor the password is sent anywhere, and the encryption engine is served from this site.",
+                "q2": "AES-256 or AES-128?",
+                "a2": "AES-256, unless you must open the file in a viewer from before about 2011. AES-128 is also limited to 32 plain ASCII characters, because longer ones are ignored by the format and accented ones are read differently by every viewer.",
+                "q3": "Why is my password refused as too long?",
+                "a3": "AES-256 uses at most 127 bytes of UTF-8, and a longer password makes a file that no password opens. Accented letters take two bytes, Bangla letters three and emoji four, so a Bangla password runs out at 42 letters.",
+                "q4": "Do the restrictions really stop copying and printing?",
+                "a4": "Only in viewers that choose to honour them — most do, but the PDF format cannot force it. The open password is what protects the content; restrictions are a request. They also need an owner password that differs from the open one.",
+                "q5": "What if I forget the password?",
+                "a5": "It cannot be recovered. There is no reset and no back door: the file is encrypted with a key derived from the password, and not even this tool can open it without it.",
+                "q6": "Can it remove a password?",
+                "a6": "No — it adds protection, or replaces it when you give the current password. Removing protection is a different tool."
             }
         }
     },

@@ -91,6 +91,7 @@ docs/
 | `number-to-words`                           | [`docs/case-studies/number-to-words.md`](docs/case-studies/number-to-words.md)                                     |
 | `photo-exif`                                | [`docs/case-studies/photo-exif.md`](docs/case-studies/photo-exif.md)                                               |
 | `pdf-converter`                             | [`docs/case-studies/pdf-converter.md`](docs/case-studies/pdf-converter.md)                                         |
+| `protect-pdf`                               | [`docs/case-studies/protect-pdf.md`](docs/case-studies/protect-pdf.md)                                             |
 | `port-scanner`                              | [`docs/case-studies/port-scanner.md`](docs/case-studies/port-scanner.md)                                           |
 | `refresh-rate-tester`                       | [`docs/case-studies/refresh-rate-tester.md`](docs/case-studies/refresh-rate-tester.md)                             |
 | `qr`                                        | [`docs/case-studies/qr.md`](docs/case-studies/qr.md)                                                               |

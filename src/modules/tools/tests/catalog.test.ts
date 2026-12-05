@@ -170,12 +170,17 @@ describe("tool catalog", () => {
         const networked = [
             "qr",
             "shortener",
-            // The four image tools are local in every other respect; each one's
+            // The nine image tools are local in every other respect; each one's
             // "paste a picture's address" field is what makes it a hybrid.
             "image-compressor",
             "image-converter",
             "image-resizer",
             "blur-placeholder",
+            "image-filters",
+            "color-extractor",
+            "image-splitter",
+            "image-combiner",
+            "image-redact",
             // The picture goes to a vision model that describes the object;
             // only the mesh built from that description stays in the tab.
             "image-to-3d",

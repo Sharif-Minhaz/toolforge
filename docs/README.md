@@ -106,6 +106,7 @@ docs/
 │   ├── number-to-words.md
 │   ├── photo-exif.md
 │   ├── pdf-converter.md
+│   ├── protect-pdf.md
 │   ├── port-scanner.md
 │   ├── qr.md
 │   ├── refresh-rate-tester.md
@@ -179,6 +180,7 @@ records a defect that was expensive to find and is easy to reintroduce.
 | `number-to-words`                        | [`case-studies/number-to-words.md`](case-studies/number-to-words.md)                                                               |
 | `photo-exif`                             | [`case-studies/photo-exif.md`](case-studies/photo-exif.md)                                                                         |
 | `pdf-converter`                          | [`case-studies/pdf-converter.md`](case-studies/pdf-converter.md), [`patterns/format-conversion.md`](patterns/format-conversion.md) |
+| `protect-pdf`                            | [`case-studies/protect-pdf.md`](case-studies/protect-pdf.md)                                                                       |
 | `port-scanner`                           | [`case-studies/port-scanner.md`](case-studies/port-scanner.md)                                                                     |
 | `qr`                                     | [`case-studies/qr.md`](case-studies/qr.md)                                                                                         |
 | `refresh-rate-tester`                    | [`case-studies/refresh-rate-tester.md`](case-studies/refresh-rate-tester.md)                                                       |

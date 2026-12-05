@@ -10,11 +10,15 @@ import { useByteLabel } from "@/modules/tools/components/byte-size";
 import { ImageDropzone } from "@/modules/tools/components/image-dropzone";
 import { StatusStrip } from "@/modules/tools/components/status-strip";
 
-import { MAX_SOURCE_FILE_BYTES } from "../domain/constants";
-import { extractDocumentText } from "../domain/extract";
-import { SOURCE_FORMATS, type ExtractionFailureReason, type ExtractionResult } from "../types";
+import { extractDocumentText } from "@/modules/tools/domain/document-text";
+import {
+    SOURCE_FORMATS,
+    type ExtractionFailureReason,
+    type ExtractionResult,
+} from "@/modules/tools/types";
+import { MAX_EXTRACTED_CHARACTERS, MAX_SOURCE_FILE_BYTES } from "../domain/constants";
 
-/** A hint to the picker, never the check: the bytes decide in `extract.ts`. */
+/** A hint to the picker, never the check: the bytes decide in `tools/domain/document-text.ts`. */
 const ACCEPT = [
     ".txt",
     ".text",
@@ -79,6 +83,7 @@ export function SpeechFilePanel({ disabled, onExtracted }: SpeechFilePanelProps)
             const result = await extractDocumentText(
                 picked.name,
                 new Uint8Array(await picked.arrayBuffer()),
+                { maxBytes: MAX_SOURCE_FILE_BYTES, maxCharacters: MAX_EXTRACTED_CHARACTERS },
             );
 
             if (!result.ok) {

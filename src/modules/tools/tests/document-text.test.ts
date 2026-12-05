@@ -2,18 +2,29 @@ import { describe, expect, test } from "bun:test";
 
 import { buildDocx, buildXlsx } from "@/modules/tools/tests/office-fixtures";
 
-import { openCompoundFile } from "@/modules/text-to-speech/domain/compound-file";
-import { MAX_SOURCE_FILE_BYTES } from "@/modules/text-to-speech/domain/constants";
+import { openCompoundFile } from "@/modules/tools/domain/compound-file";
 import {
     decodePlainText,
     extractDocumentText,
+    type DocumentTextLimits,
     tidyExtractedText,
-} from "@/modules/text-to-speech/domain/extract";
-import { readWordText } from "@/modules/text-to-speech/domain/word-binary";
+} from "@/modules/tools/domain/document-text";
+import { readWordText } from "@/modules/tools/domain/word-binary";
 
-import { buildCompoundFile, buildOpenDocument, buildPdf, buildWordDocument } from "./fixtures";
+import {
+    buildCompoundFile,
+    buildOpenDocument,
+    buildPdf,
+    buildWordDocument,
+} from "./document-fixtures";
 
 const encode = (text: string) => new TextEncoder().encode(text);
+
+/** Text to Speech's own ceilings, the ones this reader was written against. */
+const LIMITS: DocumentTextLimits = { maxBytes: 50 * 1_024 * 1_024, maxCharacters: 100_000 };
+
+const extract = (filename: string, bytes: Uint8Array, limits: DocumentTextLimits = LIMITS) =>
+    extractDocumentText(filename, bytes, limits);
 
 describe("the compound-file reader", () => {
     test("reads a large stream from sectors and a small one from the mini stream", () => {
@@ -121,7 +132,7 @@ describe("extracting a picked document", () => {
     test("reads a .doc by its bytes, whatever it is called", async () => {
         const bytes = buildWordDocument({ pieces: [{ text: "Hello.\r", compressed: true }] });
 
-        expect(await extractDocumentText("renamed.docx", bytes)).toEqual({
+        expect(await extract("renamed.docx", bytes)).toEqual({
             ok: true,
             text: "Hello.",
             format: "doc",
@@ -130,7 +141,7 @@ describe("extracting a picked document", () => {
     });
 
     test("reads a .docx, keeping a manual line break as a line", async () => {
-        const result = await extractDocumentText(
+        const result = await extract(
             "a.docx",
             buildDocx([{ text: "Title", style: "Heading 1" }, { text: "Body text." }]),
         );
@@ -149,7 +160,7 @@ describe("extracting a picked document", () => {
             "<text:note><text:note-body><text:p>note</text:p></text:note-body></text:note></text:p>" +
             "<table:table><table:table-row><table:table-cell><text:p>Cell</text:p></table:table-cell></table:table-row></table:table>";
 
-        expect(await extractDocumentText("a.odt", buildOpenDocument(body))).toEqual({
+        expect(await extract("a.odt", buildOpenDocument(body))).toEqual({
             ok: true,
             text: "Heading\na   b\tc\nd\nCell",
             format: "odt",
@@ -158,7 +169,7 @@ describe("extracting a picked document", () => {
     });
 
     test("reads a workbook a row to a line, cells joined", async () => {
-        const result = await extractDocumentText(
+        const result = await extract(
             "book.xlsx",
             buildXlsx([
                 {
@@ -181,20 +192,18 @@ describe("extracting a picked document", () => {
     });
 
     test("reads a PDF's text", async () => {
-        const result = await extractDocumentText("a.pdf", buildPdf("Hello from a PDF"));
+        const result = await extract("a.pdf", buildPdf("Hello from a PDF"));
 
         expect(result).toMatchObject({ ok: true, format: "pdf", text: "Hello from a PDF" });
     });
 
     test("reads plain text by extension, and only by extension", async () => {
-        expect(
-            await extractDocumentText("notes.txt", encode("Line one\r\nLine two")),
-        ).toMatchObject({
+        expect(await extract("notes.txt", encode("Line one\r\nLine two"))).toMatchObject({
             ok: true,
             text: "Line one\nLine two",
             format: "txt",
         });
-        expect(await extractDocumentText("page.html", encode("<p>hi</p>"))).toEqual({
+        expect(await extract("page.html", encode("<p>hi</p>"))).toEqual({
             ok: false,
             reason: "unsupported_format",
         });
@@ -206,7 +215,7 @@ describe("extracting a picked document", () => {
             { name: "EncryptedPackage", data: encode("y") },
         ]);
 
-        expect(await extractDocumentText("secret.docx", bytes)).toEqual({
+        expect(await extract("secret.docx", bytes)).toEqual({
             ok: false,
             reason: "encrypted",
         });
@@ -215,25 +224,55 @@ describe("extracting a picked document", () => {
     test("an OpenDocument that is not text or a spreadsheet is unsupported", async () => {
         const slides = buildOpenDocument("", "application/vnd.oasis.opendocument.presentation");
 
-        expect(await extractDocumentText("deck.odp", slides)).toEqual({
+        expect(await extract("deck.odp", slides)).toEqual({
             ok: false,
             reason: "unsupported_format",
         });
     });
 
     test("a document with nothing in it is empty, not blank output", async () => {
-        expect(await extractDocumentText("blank.txt", encode("  \n\n "))).toEqual({
+        expect(await extract("blank.txt", encode("  \n\n "))).toEqual({
             ok: false,
             reason: "empty",
         });
     });
 
     test("refuses a file over the ceiling before reading it", async () => {
-        const huge = new Uint8Array(MAX_SOURCE_FILE_BYTES + 1);
+        const huge = new Uint8Array(LIMITS.maxBytes + 1);
 
-        expect(await extractDocumentText("big.txt", huge)).toEqual({
+        expect(await extract("big.txt", huge)).toEqual({
             ok: false,
             reason: "too_large",
+        });
+    });
+});
+
+describe("the limits the caller passes", () => {
+    test("a tighter byte ceiling refuses a file the default would open", async () => {
+        const bytes = encode("short text");
+
+        expect(await extract("a.txt", bytes, { ...LIMITS, maxBytes: 4 })).toEqual({
+            ok: false,
+            reason: "too_large",
+        });
+        expect((await extract("a.txt", bytes)).ok).toBe(true);
+    });
+
+    test("a tighter character ceiling keeps the start and says it truncated", async () => {
+        const result = await extract("a.txt", encode("abcdefghij"), {
+            ...LIMITS,
+            maxCharacters: 4,
+        });
+
+        expect(result).toEqual({ ok: true, text: "abcd", format: "txt", truncated: true });
+    });
+
+    test("a ceiling that is not reached does not truncate", async () => {
+        expect(await extract("a.txt", encode("abcd"), { ...LIMITS, maxCharacters: 4 })).toEqual({
+            ok: true,
+            text: "abcd",
+            format: "txt",
+            truncated: false,
         });
     });
 });

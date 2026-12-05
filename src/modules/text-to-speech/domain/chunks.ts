@@ -1,3 +1,4 @@
+import { replaceControlCharacters } from "@/modules/tools/domain/control-characters";
 import { getByteLength } from "@/modules/tools/domain/byte-size";
 import { escapeHtml } from "@/modules/tools/domain/html-escape";
 
@@ -43,19 +44,7 @@ export function escapeSpeechText(text: string): string {
  * removes; a stray form feed from a PDF otherwise ends the turn with no audio.
  */
 export function removeUnspeakableCharacters(text: string): string {
-    let cleaned = "";
-
-    for (const character of text) {
-        cleaned += isUnspeakable(character.charCodeAt(0)) ? " " : character;
-    }
-
-    return cleaned;
-}
-
-function isUnspeakable(code: number): boolean {
-    const kept = code === 0x09 || code === 0x0a || code === 0x0d;
-
-    return (code < 0x20 && !kept) || code === 0x7f;
+    return replaceControlCharacters(text);
 }
 
 type Boundaries = { newline: number; sentence: number; space: number };

@@ -152,9 +152,15 @@ sentence measured 4.70 s at `+0%`, 3.17 s at `+50%` and 9.36 s at `−50%`.
 
 ## Reading documents without uploading them
 
-Everything in `domain/extract.ts` runs in the tab. **The bytes decide the format,
-not the name**: a `.doc` renamed `.docx` is read as a compound file. The three
-heavy readers are imported on demand.
+Everything in `tools/domain/document-text.ts` runs in the tab. **The bytes decide
+the format, not the name**: a `.doc` renamed `.docx` is read as a compound file.
+The three heavy readers are imported on demand.
+
+The reader was lifted into `tools/` when Extract Information became the second tool to
+open documents. Its two ceilings — the largest file and the most text kept — are
+parameters now, because they belong to the tool: this one stops at what a text
+box can hold (`MAX_SOURCE_FILE_BYTES`, `MAX_EXTRACTED_CHARACTERS`) and passes
+them in.
 
 | Format                  | Reader                                             | Why that one                                                                                                 |
 | ----------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -162,7 +168,7 @@ heavy readers are imported on demand.
 | `.xlsx`, `.xls`, `.ods` | SheetJS 0.20.3, from `cdn.sheetjs.com`             | The npm registry's `xlsx` stopped at 0.18.5, which carries CVE-2023-30533 and CVE-2024-22363                 |
 | `.docx`                 | Mammoth, as HTML                                   | Raw-text mode drops `<w:br/>` and runs "Line one" into "Line two"                                            |
 | `.odt`                  | `tools/domain/xml-package.ts`                      | Already here for the PDF Converter's Open XML readers. Lifted into `tools/` for this                         |
-| `.doc`                  | `domain/compound-file.ts` + `word-binary.ts`, ours | SheetJS's compound-file reader is exported as `any`. The format is small, fully specified and read-only here |
+| `.doc`                  | `tools/domain/compound-file.ts` + `word-binary.ts`, ours | SheetJS's compound-file reader is exported as `any`. The format is small, fully specified and read-only here |
 | `.txt`                  | `TextDecoder`, by byte-order mark                  | —                                                                                                            |
 
 ### The cross-checks that were not us
@@ -178,7 +184,7 @@ CSV as `.xls`, `.xlsx` and `.ods`. That gives two independent references:
   `tidyExtractedText` collapses.
 
 `.docx`, `.odt` and `.doc` then produce identical text for the same document.
-`bun test` uses fixtures built byte by byte in `tests/fixtures.ts`, a compound-file
+`bun test` uses fixtures built byte by byte in `tools/tests/document-fixtures.ts`, a compound-file
 writer and a Word 97 builder, so that cases like fast-saved piece order, a
 property run ahead of the piece table, nested fields and a looping sector chain
 can each be built on purpose.

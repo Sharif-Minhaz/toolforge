@@ -38,6 +38,7 @@ import { RESULT_TRAY, StepLabel } from "@/modules/tools/components/workbench-ste
 import { saveBlob } from "@/modules/tools/domain/file-saver";
 import { buildTimestampedFilename } from "@/modules/tools/domain/filenames";
 import { clampToLimit, measureCharacters } from "@/modules/tools/domain/input-limit";
+import type { ExtractionResult, SourceFormat } from "@/modules/tools/types";
 
 import {
     DEFAULT_SPEECH_SETTINGS,
@@ -52,14 +53,7 @@ import { insertPauseMarker } from "../domain/script";
 import { translationTargetFor } from "../domain/translation";
 import { getSpeechVoice, languageOfLocale, voiceAfterLocaleChange } from "../domain/voices";
 import type { VoiceLanguageGroup } from "../presenters/voice-options";
-import type {
-    ExtractionResult,
-    ScriptFailure,
-    SourceFormat,
-    SpeechMode,
-    SpeechSettings,
-    SpeechVoiceId,
-} from "../types";
+import type { ScriptFailure, SpeechMode, SpeechSettings, SpeechVoiceId } from "../types";
 import { SpeechFilePanel } from "./speech-file-panel";
 import { SpeechResult } from "./speech-result";
 import { useClock } from "./use-clock";

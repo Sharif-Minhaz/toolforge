@@ -24,6 +24,16 @@ const nextConfig: NextConfig = {
             headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
         }));
     },
+    turbopack: {
+        // The Protect PDF engine is QPDF compiled to WebAssembly, and its glue is
+        // one file for the page, a worker and Node. Its Node branch `require`s
+        // `fs` and `path`, which a browser build cannot resolve; in the browser
+        // they map to an empty module and that branch stays unreached.
+        resolveAlias: {
+            fs: { browser: "./src/modules/tools/domain/browser-empty-module.ts" },
+            path: { browser: "./src/modules/tools/domain/browser-empty-module.ts" },
+        },
+    },
     experimental: {
         serverActions: {
             // The Watermark Remover forwards the original file to its worker,

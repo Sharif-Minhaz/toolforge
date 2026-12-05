@@ -6,14 +6,12 @@ import {
     looksLikePdf,
     looksLikeZip,
 } from "@/modules/tools/domain/file-signature";
-import { clampToLimit } from "@/modules/tools/domain/input-limit";
-import { parseXml, type XmlPackage } from "@/modules/tools/domain/xml-package";
-
 import type { ExtractionFailureReason, ExtractionResult, SourceFormat } from "../types";
-import { removeUnspeakableCharacters } from "./chunks";
 import { openCompoundFile } from "./compound-file";
-import { MAX_EXTRACTED_CHARACTERS, MAX_SOURCE_FILE_BYTES } from "./constants";
+import { replaceControlCharacters } from "./control-characters";
+import { clampToLimit } from "./input-limit";
 import { readOpenDocumentText } from "./open-document";
+import { parseXml, type XmlPackage } from "./xml-package";
 import { readWordText } from "./word-binary";
 
 /**
@@ -50,7 +48,7 @@ const refuse = (reason: ExtractionFailureReason): Refusal => ({ ok: false, reaso
  * looking alike — and PDF.js's stray `\u0002` glyph markers never reach it.
  */
 export function tidyExtractedText(text: string): string {
-    return removeUnspeakableCharacters(text.replace(/\r\n?/gu, "\n"))
+    return replaceControlCharacters(text.replace(/\r\n?/gu, "\n"))
         .split("\n")
         .map((line) => line.replace(/[\t \u00a0]+$/u, ""))
         .join("\n")
@@ -349,11 +347,24 @@ function chooseReader(filename: string, bytes: Uint8Array): Reader | Refusal {
     return refuse("unsupported_format");
 }
 
+/**
+ * What a caller is willing to open. Passed in rather than fixed here, because
+ * the ceilings belong to the tool: Text to Speech stops at what a text box can
+ * hold, and Extract Information at what a scan can afford.
+ */
+export type DocumentTextLimits = {
+    /** The largest file opened; a bigger one is refused as `too_large`. */
+    readonly maxBytes: number;
+    /** The most text kept; past it the start is returned and `truncated` is set. */
+    readonly maxCharacters: number;
+};
+
 export async function extractDocumentText(
     filename: string,
     bytes: Uint8Array,
+    limits: DocumentTextLimits,
 ): Promise<ExtractionResult> {
-    if (bytes.length > MAX_SOURCE_FILE_BYTES) {
+    if (bytes.length > limits.maxBytes) {
         return { ok: false, reason: "too_large" };
     }
 
@@ -375,7 +386,7 @@ export async function extractDocumentText(
         return { ok: false, reason: "empty" };
     }
 
-    const text = clampToLimit(tidy, MAX_EXTRACTED_CHARACTERS);
+    const text = clampToLimit(tidy, limits.maxCharacters);
 
     return { ok: true, text, format: reader.format, truncated: text.length < tidy.length };
 }

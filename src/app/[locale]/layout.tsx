@@ -417,6 +417,59 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             errors: messages.imageResizer.errors,
             toast: messages.imageResizer.toast,
         },
+        protectPdf: {
+            workbench: messages.protectPdf.workbench,
+            algorithms: messages.protectPdf.algorithms,
+            permissions: messages.protectPdf.permissions,
+            errors: messages.protectPdf.errors,
+            toast: messages.protectPdf.toast,
+        },
+        extractInfo: {
+            workbench: messages.extractInfo.workbench,
+            kinds: messages.extractInfo.kinds,
+            errors: messages.extractInfo.errors,
+            toast: messages.extractInfo.toast,
+        },
+        morse: {
+            workbench: messages.morse.workbench,
+            player: messages.morse.player,
+            errors: messages.morse.errors,
+            toast: messages.morse.toast,
+        },
+        imageRedact: {
+            workbench: messages.imageRedact.workbench,
+            tools: messages.imageRedact.tools,
+            kinds: messages.imageRedact.kinds,
+            formats: messages.imageRedact.formats,
+            errors: messages.imageRedact.errors,
+            toast: messages.imageRedact.toast,
+        },
+        imageCombiner: {
+            workbench: messages.imageCombiner.workbench,
+            modes: messages.imageCombiner.modes,
+            formats: messages.imageCombiner.formats,
+            errors: messages.imageCombiner.errors,
+            toast: messages.imageCombiner.toast,
+        },
+        imageSplitter: {
+            workbench: messages.imageSplitter.workbench,
+            formats: messages.imageSplitter.formats,
+            errors: messages.imageSplitter.errors,
+            toast: messages.imageSplitter.toast,
+        },
+        colorExtractor: {
+            workbench: messages.colorExtractor.workbench,
+            formats: messages.colorExtractor.formats,
+            errors: messages.colorExtractor.errors,
+            toast: messages.colorExtractor.toast,
+        },
+        imageFilters: {
+            workbench: messages.imageFilters.workbench,
+            filters: messages.imageFilters.filters,
+            formats: messages.imageFilters.formats,
+            errors: messages.imageFilters.errors,
+            toast: messages.imageFilters.toast,
+        },
         // Shipped to every page rather than to the image tools' routes: the
         // paste-and-fetch controls are one shared island, and six copies of the
         // same namespace slice is six places to forget one.

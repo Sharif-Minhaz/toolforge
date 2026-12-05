@@ -443,6 +443,9 @@ Reuse what exists rather than rebuilding it:
 | Which mask tier this browser has      | `@/modules/tools/domain/cutout-memory`              |
 | Starting mask tier, hydration-safe    | `@/modules/tools/components/use-cutout-quality`     |
 | Canvas creation and prompt release    | `@/modules/tools/domain/canvas`                     |
+| Paint `ImageData` into a canvas       | `@/modules/tools/components/pixel-canvas`           |
+| A smaller copy of a picture           | `@/modules/tools/domain/downscale`                  |
+| Box blur over RGBA bytes              | `@/modules/tools/domain/box-blur`                   |
 | Worker URL from a variable            | `@/modules/tools/domain/endpoint`                   |
 | Turnstile widget, verification        | `@/modules/tools/components/turnstile-widget`       |
 | Wall clock ↔ instant, offsets         | `@/modules/tools/domain/zone`                       |

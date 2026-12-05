@@ -55,6 +55,7 @@ export const HIGHLIGHT_LANGUAGES = [
     "hex",
     "latex",
     "html",
+    "css",
     "plain",
 ] as const;
 
@@ -938,6 +939,120 @@ function highlightHtmlAttributes(input: string, start: number, sink: TokenSink):
 
 /* --------------------------------------------------------------- public --- */
 
+/* ------------------------------------------------------------------ css --- */
+
+const CSS_IDENTIFIER = /^-{0,2}[A-Za-z_][\w-]*/;
+const CSS_HEX_COLOR = /^#[0-9A-Fa-f]{3,8}\b/;
+const CSS_NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:%|[A-Za-z]+)?/;
+const CSS_PSEUDO = /^::?[A-Za-z][\w-]*/;
+const CSS_PUNCTUATION = "{}();:,";
+
+/**
+ * Enough CSS to colour what this site emits and what a reader pastes beside it:
+ * rules, custom properties, colours, numbers with units, functions, strings and
+ * comments. It is a colouriser, not a parser — an unbalanced brace or a half-typed
+ * declaration still comes back in full, which is the only guarantee a highlighter
+ * behind a caret needs to keep.
+ *
+ * Whether a word is a property or a selector is decided by whether a `{` is open:
+ * `--color-1: #fff` inside a block names a property, and `:root` outside one is a
+ * selector.
+ */
+function highlightCss(input: string): Token[] {
+    const sink = new TokenSink();
+    let index = 0;
+    let depth = 0;
+
+    while (index < input.length) {
+        const rest = input.slice(index);
+        const character = input[index];
+
+        const space = /^\s+/.exec(rest);
+
+        if (space !== null) {
+            sink.push("plain", space[0]);
+            index += space[0].length;
+            continue;
+        }
+
+        if (rest.startsWith("/*")) {
+            const end = input.indexOf("*/", index + 2);
+            const stop = end === -1 ? input.length : end + 2;
+
+            sink.push("comment", input.slice(index, stop));
+            index = stop;
+            continue;
+        }
+
+        if (character === '"' || character === "'") {
+            const stop = readQuoted(input, index, character, true);
+
+            sink.push("string", input.slice(index, stop));
+            index = stop;
+            continue;
+        }
+
+        if (character === "{") {
+            depth += 1;
+        } else if (character === "}") {
+            depth = Math.max(0, depth - 1);
+        }
+
+        if (depth === 0 && character !== "}" && CSS_PSEUDO.test(rest)) {
+            const pseudo = CSS_PSEUDO.exec(rest)?.[0] ?? character;
+
+            sink.push("keyword", pseudo);
+            index += pseudo.length;
+            continue;
+        }
+
+        if (CSS_PUNCTUATION.includes(character)) {
+            sink.push("punctuation", character);
+            index += 1;
+            continue;
+        }
+
+        const hex = CSS_HEX_COLOR.exec(rest);
+
+        if (hex !== null) {
+            sink.push("number", hex[0]);
+            index += hex[0].length;
+            continue;
+        }
+
+        const word = CSS_IDENTIFIER.exec(rest);
+
+        if (word !== null) {
+            const after = peekNonSpace(input, index + word[0].length);
+            const kind: TokenKind =
+                after === "("
+                    ? "function"
+                    : depth > 0 && after === ":"
+                      ? "property"
+                      : depth === 0
+                        ? "keyword"
+                        : "plain";
+
+            sink.push(kind, word[0]);
+            index += word[0].length;
+            continue;
+        }
+
+        const number = CSS_NUMBER.exec(rest);
+
+        if (number !== null) {
+            sink.push("number", number[0]);
+            index += number[0].length;
+            continue;
+        }
+
+        sink.push("plain", character);
+        index += 1;
+    }
+
+    return sink.drain();
+}
+
 /**
  * Above this, the text is left unhighlighted.
  *
@@ -985,6 +1100,8 @@ export function highlight(
             return highlightLatex(input);
         case "html":
             return highlightHtml(input);
+        case "css":
+            return highlightCss(input);
     }
 }
 

@@ -13,6 +13,7 @@ import { diffCompareTool } from "./diff";
 import { dockerComposeConvertTool } from "./docker-compose";
 import { domainInspectTool } from "./domain-inspector";
 import { equationConvertTool } from "./equation";
+import { extractInfoScanTool } from "./extract-info";
 import { hashCompareTool, hashDetectTool, hashGenerateTool } from "./hash";
 import { hexEditorDumpTool, hexEditorFindTool, hexEditorInspectTool } from "./hex-editor";
 import { htmlMarkdownConvertTool } from "./html-markdown";
@@ -24,6 +25,7 @@ import { landMeasurementConvertTool } from "./land-measurement";
 import { linkPreviewInspectTool, linkPreviewParseTool } from "./link-preview";
 import { loremGenerateTool } from "./lorem";
 import { markdownAnalyzeTool } from "./markdown";
+import { morseAudioTool, morseConvertTool } from "./morse";
 import { numberToWordsConvertTool } from "./number-to-words";
 import { passwordGenerateTool } from "./password";
 import { pdfConverterConvertTool } from "./pdf-converter";
@@ -53,8 +55,9 @@ import { zakatCalculatorCalculateTool, zakatCalculatorPricesTool } from "./zakat
  * **What is deliberately absent, and why.** Three groups, each for a reason
  * that is a fact about the tool rather than a gap in this file:
  *
- * - **The image tools** — compressor, converter, resizer, blur placeholder,
- *   and the Background Remover. They decode pixels
+ * - **The image tools** — compressor, converter, resizer, filters, colour
+ *   extractor, splitter, combiner, redact, blur placeholder, and the Background
+ *   Remover. They decode pixels
  *   in a canvas and re-encode them through WebAssembly codecs built for the
  *   browser. The Favicon Generator is absent for the same reason from the other
  *   end: it draws text on a canvas with the reader's fonts, and its emoji with
@@ -71,6 +74,12 @@ import { zakatCalculatorCalculateTool, zakatCalculatorPricesTool } from "./zakat
  *   per picture onto this deployment for every call — and a model that wants
  *   the text in a picture can already read it. `toolforge_catalog_list` returns
  *   their addresses so a caller can send somebody to the page instead.
+ * - **Protect PDF** — it is pure and it runs on a server, and it is withheld
+ *   anyway. The tool's whole promise is that neither the document nor the
+ *   password leaves the reader's tab; an MCP call would carry both through a
+ *   model and onto this deployment, which is the one thing it exists to avoid.
+ *   Its adapter would be a privacy regression with a friendlier name, so the
+ *   page is the only way in. `toolforge_catalog_list` returns its address.
  * - **The studios** — Mock Server, JSON Server, GraphQL Server, and the URL
  *   Shortener. Every one of them mints a public address and stores what is
  *   posted to it, against an ownership model built on browser cookies. An MCP
@@ -164,6 +173,7 @@ export const MCP_TOOLS: readonly McpTool[] = [
     dockerComposeConvertTool,
     domainInspectTool,
     equationConvertTool,
+    extractInfoScanTool,
     hashCompareTool,
     hashDetectTool,
     hashGenerateTool,
@@ -182,6 +192,8 @@ export const MCP_TOOLS: readonly McpTool[] = [
     linkPreviewParseTool,
     loremGenerateTool,
     markdownAnalyzeTool,
+    morseAudioTool,
+    morseConvertTool,
     numberToWordsConvertTool,
     passwordGenerateTool,
     pdfConverterConvertTool,

@@ -70,6 +70,13 @@ describe("highlight — reproduces its input exactly", () => {
         "3c000000075f69640064b7c0f0e1a2b3c4d5e6f70800",
         "3c00\n0000 075f",
         "not hex at all",
+        // CSS: the shape this site emits, then the half-typed forms around it.
+        ":root {\n  --color-1: #0b0706;\n  --color-2: rgb(11, 7, 6);\n}",
+        "a { color: red; /* unterminated",
+        '.x::before { content: "it\\"s" }',
+        "}}} {{{ ;;; :::",
+        "--a: 1px;",
+        "margin: -.5em 10% 0 +3px;",
     ];
 
     for (const language of HIGHLIGHT_LANGUAGES) {
@@ -568,5 +575,46 @@ describe("html", () => {
                     .join(""),
             ).toBe(input);
         }
+    });
+});
+
+describe("highlight — css", () => {
+    function tokensOf(input: string) {
+        return highlight(input, "css").map((token) => [token.kind, token.text]);
+    }
+
+    test("colours a :root block of custom properties", () => {
+        expect(tokensOf(":root {\n  --color-1: #0b0706;\n}")).toEqual([
+            ["keyword", ":root"],
+            ["plain", " "],
+            ["punctuation", "{"],
+            ["plain", "\n  "],
+            ["property", "--color-1"],
+            ["punctuation", ":"],
+            ["plain", " "],
+            ["number", "#0b0706"],
+            ["punctuation", ";"],
+            ["plain", "\n"],
+            ["punctuation", "}"],
+        ]);
+    });
+
+    test("a colour function is a function, and its arguments are numbers", () => {
+        const kinds = highlight("a { c: hsl(217, 91%, 60%) }", "css").map((token) => token.kind);
+
+        expect(kinds).toContain("function");
+        expect(kinds).toContain("number");
+    });
+
+    test("a selector outside a block is a keyword and a property inside one is not", () => {
+        const tokens = highlight("body { margin: 0 }", "css");
+
+        expect(tokens[0]).toEqual({ kind: "keyword", text: "body" });
+        expect(tokens.find((token) => token.text === "margin")?.kind).toBe("property");
+    });
+
+    test("a comment keeps its kind to the end, closed or not", () => {
+        expect(tokensOf("/* a */ b")[0]).toEqual(["comment", "/* a */"]);
+        expect(tokensOf("/* open")).toEqual([["comment", "/* open"]]);
     });
 });

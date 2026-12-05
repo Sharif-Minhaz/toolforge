@@ -86,21 +86,3 @@ export type SpeechRefusal = {
     readonly reason: SpeechFailureReason | ScriptFailureReason;
     readonly retryAfterSeconds?: number;
 };
-
-/** The formats the file tab reads. Literal, so each one has its own message key. */
-export const SOURCE_FORMATS = ["txt", "pdf", "doc", "docx", "odt", "xlsx", "xls", "ods"] as const;
-
-export type SourceFormat = (typeof SOURCE_FORMATS)[number];
-
-export type ExtractionFailureReason =
-    "unsupported_format" | "too_large" | "unreadable" | "encrypted" | "empty";
-
-export type ExtractionResult =
-    | {
-          readonly ok: true;
-          readonly text: string;
-          readonly format: SourceFormat;
-          /** The document held more than `MAX_EXTRACTED_CHARACTERS`; this is the start of it. */
-          readonly truncated: boolean;
-      }
-    | { readonly ok: false; readonly reason: ExtractionFailureReason };

@@ -52,6 +52,14 @@ export const TOOL_IDS = [
     "image-converter",
     "favicon-generator",
     "image-resizer",
+    "image-filters",
+    "color-extractor",
+    "image-splitter",
+    "image-combiner",
+    "image-redact",
+    "morse",
+    "extract-info",
+    "protect-pdf",
     "background-remover",
     "blur-placeholder",
     "watermark-remover",
@@ -141,6 +149,13 @@ export type ToolIconName =
     | "background"
     | "compress"
     | "crop"
+    | "filters"
+    | "eyedropper"
+    | "layout-grid"
+    | "layers"
+    | "eye-off"
+    | "broadcast"
+    | "list-search"
     | "transform"
     | "browser"
     | "blur"
@@ -483,3 +498,21 @@ export type QuotaState = {
     /** ISO-8601. The whole report crosses a Server Action boundary. */
     readonly resetsAt: string;
 };
+
+/** The formats the document reader opens. Literal, so each one can have its own message key. */
+export const SOURCE_FORMATS = ["txt", "pdf", "doc", "docx", "odt", "xlsx", "xls", "ods"] as const;
+
+export type SourceFormat = (typeof SOURCE_FORMATS)[number];
+
+export type ExtractionFailureReason =
+    "unsupported_format" | "too_large" | "unreadable" | "encrypted" | "empty";
+
+export type ExtractionResult =
+    | {
+          readonly ok: true;
+          readonly text: string;
+          readonly format: SourceFormat;
+          /** The document held more than the character limit; this is the start of it. */
+          readonly truncated: boolean;
+      }
+    | { readonly ok: false; readonly reason: ExtractionFailureReason };

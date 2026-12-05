@@ -2,13 +2,14 @@
 
 import { IconDeviceMobileOff, IconMaximize } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { describeError, logEvent } from "@/modules/observability/domain/logger";
+import { useFullscreenEnabled } from "@/modules/tools/components/use-fullscreen-enabled";
 import { StepLabel } from "@/modules/tools/components/workbench-step";
 
 import {
@@ -31,21 +32,6 @@ const LEGEND = [
     { keys: ["←", "↑"], action: "legendPrevious" },
     { keys: ["Esc"], action: "legendExit" },
 ] as const;
-
-const subscribeNever = () => () => {};
-
-/**
- * Whether the page may go full screen. iPhone Safari has no Fullscreen API,
- * and an iframe without permission reports `false`. The server assumes it
- * can, so a desktop never flashes the notice on hydration.
- */
-function useFullscreenEnabled(): boolean {
-    return useSyncExternalStore(
-        subscribeNever,
-        () => document.fullscreenEnabled === true,
-        () => true,
-    );
-}
 
 export function ScreenTesterWorkbench() {
     const t = useTranslations("screenTester.workbench");
