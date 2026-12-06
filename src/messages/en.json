@@ -447,14 +447,14 @@
     },
     "overview": {
         "meta": {
-            "title": "Developer Tools That Never Phone Home | ToolForge",
-            "description": "A fast, privacy-first toolbox for developers. Generate UUIDs, encode payloads, inspect tokens and more — every tool runs client-side with zero tracking."
+            "title": "Free Developer Toolbox — No Account, No Ads | ToolForge",
+            "description": "A fast, privacy-first toolbox for developers. Generate UUIDs, encode payloads, inspect tokens and more — most tools run entirely in your browser, and analytics is opt-in."
         },
         "hero": {
-            "badge": "100% client-side · zero tracking",
+            "badge": "Browser-first · opt-in analytics",
             "titleLead": "The developer toolbox",
-            "titleAccent": "that never phones home",
-            "subtitle": "Every utility runs entirely in your browser. No accounts, no uploads, no analytics on what you paste.",
+            "titleAccent": "that respects your data",
+            "subtitle": "Most utilities run entirely in your browser, and the few that need a server say so on the page. No accounts, no ads, no analytics on what you paste.",
             "secondaryCta": "Browse all tools",
             "repoCta": "GitHub",
             "previewLabel": "Live preview",
@@ -12108,7 +12108,7 @@
     },
     "privacy": {
         "meta": {
-            "title": "Privacy Policy — ToolForge",
+            "title": "Privacy Policy",
             "description": "What ToolForge does with the data you give its tools: what stays in your browser, what reaches our server, what is stored, and which services see it."
         },
         "hero": {
@@ -12120,7 +12120,7 @@
         "sections": {
             "browser": {
                 "title": "Most tools never send your data anywhere",
-                "body": "Encoders, hashers, formatters, converters, generators, the image tools and the device testers run entirely in your browser. What you type, paste or open in them stays on your device and is never uploaded."
+                "body": "Encoders, hashers, formatters, converters, generators, most image tools and the device testers run entirely in your browser. What you type, paste or open in them stays on your device and is never uploaded."
             },
             "server": {
                 "title": "Tools that need our server",
