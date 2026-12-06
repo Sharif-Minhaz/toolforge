@@ -3,6 +3,7 @@
 import { IconChartBar } from "@tabler/icons-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -57,6 +58,12 @@ export function AnalyticsConsentBanner() {
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2">
+                <Link
+                    href="/privacy"
+                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring mr-auto rounded text-xs underline-offset-4 transition-colors duration-200 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                >
+                    {t("policy")}
+                </Link>
                 <Button
                     variant="ghost"
                     size="sm"

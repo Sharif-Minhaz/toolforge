@@ -31,6 +31,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: "monthly" as const,
             priority: 0.7,
         },
+        {
+            // Listed by hand for the same reason; the Microsoft Store listing
+            // links here too, so the path is fixed.
+            url: absoluteUrl("/privacy"),
+            lastModified: new Date(),
+            changeFrequency: "yearly" as const,
+            priority: 0.3,
+        },
         ...tools,
     ];
 }

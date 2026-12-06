@@ -98,7 +98,8 @@
             "description": "May we count page views with Google Analytics? Nothing you type into a tool is ever sent — every tool still runs entirely in your browser.",
             "accept": "Allow",
             "decline": "No thanks",
-            "failed": "Could not save your choice. Please try again."
+            "failed": "Could not save your choice. Please try again.",
+            "policy": "Privacy policy"
         }
     },
     "footer": {
@@ -12104,5 +12105,63 @@
         "edit": "Edit on GitHub",
         "editHint": "See and change this tool's code",
         "newTab": "(opens in a new tab)"
+    },
+    "privacy": {
+        "meta": {
+            "title": "Privacy Policy — ToolForge",
+            "description": "What ToolForge does with the data you give its tools: what stays in your browser, what reaches our server, what is stored, and which services see it."
+        },
+        "hero": {
+            "eyebrow": "Privacy",
+            "title": "Privacy Policy",
+            "subtitle": "ToolForge needs no account and sells nothing. This page says exactly what leaves your device, what we keep, and for how long.",
+            "updated": "Last updated {date}"
+        },
+        "sections": {
+            "browser": {
+                "title": "Most tools never send your data anywhere",
+                "body": "Encoders, hashers, formatters, converters, generators, the image tools and the device testers run entirely in your browser. What you type, paste or open in them stays on your device and is never uploaded."
+            },
+            "server": {
+                "title": "Tools that need our server",
+                "body": "Some tools cannot work inside a browser: DNS and domain lookups, subdomain lookup, link preview, port scanner, speed test, My IP, IP globe, text to speech, image to 3D and the MCP endpoint. For these, the input you submit — a domain, a URL, a piece of text, an image — is sent to our server to produce the answer and is not kept after the response, except where the tool exists to store something (below)."
+            },
+            "stored": {
+                "title": "What we store",
+                "body": "Only what a tool exists to keep: a short link's destination, its optional password (as a one-way hash) and its scan count; and the endpoints, data, environment variables and request logs of a Mock, JSON or GraphQL server you create. Edit tokens and recovery keys are stored as one-way hashes, never in readable form."
+            },
+            "addresses": {
+                "title": "IP addresses",
+                "body": "Like every website, our server sees your IP address when your browser connects. Tools that are rate-limited keep a salted one-way hash of it with a request counter, so we can refuse abuse without knowing who you are; the counter resets when its window ends. My IP and IP globe show your own address back to you and do not store it."
+            },
+            "thirdParties": {
+                "title": "Services that may see your data",
+                "body": "Google Analytics counts page views, and only after you press Allow on the consent prompt. Cloudflare Turnstile checks for bots on some actions. AI-powered tools send the image or text you submit to Cloudflare Workers AI for processing. Text to speech sends your text to Microsoft's speech service, and to Google Translate when you ask for a translation. Domain tools query public DNS resolvers with the names you look up. Our hosting and database providers process data on our behalf. We do not sell or share your data for advertising."
+            },
+            "cookies": {
+                "title": "Cookies and local storage",
+                "body": "We set a cookie for your language, one for your analytics choice, and one per studio (Mock, JSON or GraphQL servers) so your workspace opens again on your next visit. Preferences such as theme and recently used tools are kept in your browser's local storage. There are no advertising cookies."
+            },
+            "retention": {
+                "title": "How long we keep it",
+                "body": "Rate-limit hashes are discarded when their window ends. Short links last until they expire or you delete them with their edit token. Studio servers, their variables and their request logs last until you delete them, or until we remove workspaces that have been inactive for a long time."
+            },
+            "children": {
+                "title": "Children",
+                "body": "ToolForge is a general-purpose toolbox and is not directed at children under 13. We do not knowingly collect personal information from them."
+            },
+            "choices": {
+                "title": "Your choices",
+                "body": "You can decline analytics, clear cookies and local storage at any time from your browser, and delete anything you created in a studio or a short link. To have something else removed, contact us below."
+            },
+            "changes": {
+                "title": "Changes to this policy",
+                "body": "When what we collect changes, this page changes with it and the date at the top moves. Material changes are noted in the project's public history."
+            }
+        },
+        "contact": {
+            "title": "Contact",
+            "body": "Questions or a removal request? <link>Open an issue on GitHub</link>."
+        }
     }
 }
