@@ -95,7 +95,7 @@
     "analytics": {
         "consent": {
             "title": "Anonymous analytics",
-            "description": "May we count page views with Google Analytics? Nothing you type into a tool is ever sent — every tool still runs entirely in your browser.",
+            "description": "May we count page views with Google Analytics? It never sees what you type into a tool, and most tools run entirely in your browser.",
             "accept": "Allow",
             "decline": "No thanks",
             "failed": "Could not save your choice. Please try again.",
