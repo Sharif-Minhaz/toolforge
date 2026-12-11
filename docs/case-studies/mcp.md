@@ -177,6 +177,20 @@ asserts this across the whole registry.
 `tool.toolId === "catalog"` rather than by looking the id up, because the
 narrowing is what keeps `tools.<id>.name` checkable at compile time.
 
+**A discovery path that answers 200 breaks a client that never asked for
+auth.** ChatGPT's "Add custom MCP server" dialog started refusing the endpoint
+with "authentication settings rejected", even with _No authentication_
+selected. That dialog probes `/.well-known/oauth-protected-resource` regardless
+of the choice. The proxy localized that path into `[locale]/[...missing]`,
+whose `notFound()` arrives after the streamed shell has already committed a 200,
+so the client got a 200 HTML page, read it as malformed OAuth metadata, and
+refused. `/api/mcp` itself was healthy the whole time, which is why it took a
+probe of the neighbouring paths to see it. Fixed by listing `/.well-known` in
+`UNLOCALIZED_ROUTES` and answering it from `app/.well-known/[...path]`, a Route
+Handler that sets its 404 before any body. The rule that generalises: **any path
+a program reads must have its status decided before streaming starts**, which
+means a Route Handler, never a page.
+
 ---
 
 ## What is not exposed, and why

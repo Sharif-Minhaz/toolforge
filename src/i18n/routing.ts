@@ -15,6 +15,11 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "./config";
  */
 export const UNLOCALIZED_ROUTES: readonly string[] = [
     "/api",
+    // RFC 8615 discovery paths. Clients probe these by machine and read the
+    // status code — an MCP client looking for OAuth metadata treats a 200 HTML
+    // page as broken metadata — so they must reach `app/.well-known`, never the
+    // localized catch-all, whose streamed 404 arrives with a 200.
+    "/.well-known",
     MOCK_EXECUTION_PREFIX,
     JSON_EXECUTION_PREFIX,
     GRAPHQL_EXECUTION_PREFIX,

@@ -19,6 +19,13 @@ describe("localizePath", () => {
         expect(localizePath("/settings", "en")).toBe("/en/settings");
     });
 
+    test("leaves well-known discovery paths alone, so they can answer a real 404", () => {
+        expect(localizePath("/.well-known/oauth-protected-resource", "en")).toBeNull();
+        expect(localizePath("/.well-known/oauth-protected-resource/api/mcp", "bn")).toBeNull();
+        expect(localizePath("/.well-known/oauth-authorization-server", "en")).toBeNull();
+        expect(localizePath("/.well-known", "en")).toBeNull();
+    });
+
     test("leaves files and framework paths alone", () => {
         expect(localizePath("/robots.txt", "en")).toBeNull();
         expect(localizePath("/manifest.webmanifest", "en")).toBeNull();
