@@ -35,6 +35,11 @@ const nextConfig: NextConfig = {
         },
     },
     experimental: {
+        // Unmatched URLs are answered by `app/global-not-found.tsx` with a real
+        // 404 status, decided before anything renders. The alternative — a
+        // catch-all page calling `notFound()` — is streamed, and a streamed
+        // `notFound()` is sent with a 200 because the status has already gone.
+        globalNotFound: true,
         serverActions: {
             // The Watermark Remover forwards the original file to its worker,
             // which accepts up to 10 MB. The default 1 MB would reject most

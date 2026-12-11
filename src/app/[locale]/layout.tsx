@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Noto_Sans_Bengali } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { FONT_VARIABLES } from "@/components/layout/fonts";
 import { Providers } from "@/components/layout/providers";
 import { enterLocale, generateLocaleParams, type LocaleParams } from "@/i18n/route-locale";
 import { AnalyticsGate } from "@/modules/analytics/components/analytics-gate";
@@ -15,27 +15,6 @@ import { buildPageMetadata, SITE_ATTRIBUTION } from "@/modules/seo/domain/metada
 import { SITE_REPOSITORY, SITE_URL } from "@/modules/seo/domain/site";
 import { getToolKeywords } from "@/modules/tools/domain/tool-catalog";
 import "../globals.css";
-
-const inter = Inter({
-    subsets: ["latin"],
-    variable: "--font-inter",
-    display: "swap",
-});
-
-// Inter carries no Bengali glyphs; this sits directly behind it in the stack so
-// the Bangla locale keeps the same optical weight instead of falling back to
-// whatever the operating system happens to ship.
-const notoSansBengali = Noto_Sans_Bengali({
-    subsets: ["bengali"],
-    variable: "--font-bengali",
-    display: "swap",
-});
-
-const jetBrainsMono = JetBrains_Mono({
-    subsets: ["latin"],
-    variable: "--font-jetbrains-mono",
-    display: "swap",
-});
 
 export const generateStaticParams = generateLocaleParams;
 
@@ -766,7 +745,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
         <html
             lang={locale}
             suppressHydrationWarning
-            className={`${inter.variable} ${notoSansBengali.variable} ${jetBrainsMono.variable} h-full antialiased`}
+            className={`${FONT_VARIABLES} h-full antialiased`}
         >
             <body className="min-h-full" suppressHydrationWarning>
                 {/* Sets `data-sidebar` before the shell below it is parsed. First in

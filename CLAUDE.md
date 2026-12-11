@@ -198,7 +198,9 @@ Rules below are graded. Treat them differently:
    rendered output. Pages prerender: anything per-request lives in a
    `<Suspense>`-wrapped section, never the static shell, and every layout,
    page and `generateMetadata` under `app/[locale]` calls `enterLocale(params)`
-   first. → [`docs/hydration-and-platform-pitfalls.md`](docs/hydration-and-platform-pitfalls.md),
+   first. A streamed page can't send a 404, so never add a catch-all page:
+   unmatched URLs belong to `app/global-not-found.tsx`, and any path a program
+   reads by status is a Route Handler. → [`docs/hydration-and-platform-pitfalls.md`](docs/hydration-and-platform-pitfalls.md),
    [`docs/patterns/partial-prerendering.md`](docs/patterns/partial-prerendering.md)
 7. **Localize every user-facing string, in `en.json` and `bn.json` together.**
    Build message keys only from literal unions. →
