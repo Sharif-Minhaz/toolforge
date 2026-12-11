@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { STRAY_SEGMENT_REWRITE } from "./src/i18n/stray-segment";
+
 // Locale is resolved from a cookie rather than a URL segment, so tool routes
 // stay canonical (`/tools/uuid`, not `/en/tools/uuid`).
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -18,6 +20,12 @@ const nextConfig: NextConfig = {
     serverExternalPackages: ["msedge-tts"],
     // The browser checks the worker for updates on navigation; a cached copy
     // would keep an installed app on an old build's chunk list.
+    // A bare segment that is not a locale would otherwise reach `[locale]` and
+    // fail there with a 500; see `src/i18n/stray-segment.ts`. `afterFiles`
+    // because real files and static routes must be served first.
+    async rewrites() {
+        return { beforeFiles: [], afterFiles: [STRAY_SEGMENT_REWRITE], fallback: [] };
+    },
     async headers() {
         return ["/sw.js", "/sw-manifest.js"].map((source) => ({
             source,

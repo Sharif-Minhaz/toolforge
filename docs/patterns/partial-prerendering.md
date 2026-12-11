@@ -89,6 +89,14 @@ So:
   unmatched, and the router answers them from `app/global-not-found.tsx` with a
   real 404 before anything renders (`experimental.globalNotFound`). That page
   has no shell and no locale, so it shows both catalogues.
+- **A bare top-level segment that isn't a locale never reaches `[locale]`.**
+  The proxy leaves file names (`/nope.png`, `/.env`) and bare route prefixes
+  (`/api`) unlocalized, and Next would otherwise match them to `/[locale]` with
+  the file name as the locale. `enterLocale`'s `notFound()` then fails in the
+  top-level layout as a 500. An `afterFiles` rewrite in `next.config.ts`
+  (`src/i18n/stray-segment.ts`) sends them to an unmatchable path first. It
+  relies on there being no dynamic segment directly under `[locale]`, and
+  `routing.test.ts` enforces that.
 - **A path a program reads by status is a Route Handler**, never a page:
   `/.well-known/*` is `app/.well-known/[...path]/route.ts`. See
   [the MCP case study](../case-studies/mcp.md) for what a 200 there broke.

@@ -36,11 +36,13 @@ reasoning moves into `docs/case-studies/vscode-extension.md` or
 Phase M's OAuth discovery, ChatGPT's connector check and Google's consent
 screen all read **status codes** from this site, so these come first.
 
-| #   | Defect                                                                                                                                      | Status                                                                                                                                                                                                                                         |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `/.well-known/*` answered **200 HTML**, so ChatGPT's "Add custom MCP server" refused `/api/mcp` with "authentication settings rejected"     | **Fixed 2026-12-12** (not yet deployed): `/.well-known` in `UNLOCALIZED_ROUTES`, `app/.well-known/[...path]/route.ts` answers a JSON 404. Recorded in `docs/case-studies/mcp.md`. After deploying, re-add the connector in ChatGPT to confirm. |
-| 2   | **Every missing page answers 200** (soft 404). `[locale]/[...missing]` calls `notFound()` after the streamed shell has committed the status | **Implemented 2026-12-12 with option A** (not yet built or deployed): `[...missing]` removed, `app/global-not-found.tsx` (bilingual, theme-aware) behind `experimental.globalNotFound`. Needs a production build to confirm the status codes.  |
-| 3   | **`/api/<missing>` answers 500**, not 404: the root `app/not-found.tsx` path fails in production                                            | **Expected fixed by #2** (unmatched URLs now go to `global-not-found`). Confirm with the same build. If it's still 500, remove the pass-through root `app/layout.tsx` and `app/not-found.tsx`, which no longer serve anything.                 |
+| #   | Defect                                                                                                                                                                                                                                                                                                                                                                   | Status                                                                                                                                                                                                                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `/.well-known/*` answered **200 HTML**, so ChatGPT's "Add custom MCP server" refused `/api/mcp` with "authentication settings rejected"                                                                                                                                                                                                                                  | **Fixed 2026-12-12** (not yet deployed): `/.well-known` in `UNLOCALIZED_ROUTES`, `app/.well-known/[...path]/route.ts` answers a JSON 404. Recorded in `docs/case-studies/mcp.md`. After deploying, re-add the connector in ChatGPT to confirm.                                                                            |
+| 2   | **Every missing page answers 200** (soft 404). `[locale]/[...missing]` calls `notFound()` after the streamed shell has committed the status                                                                                                                                                                                                                              | **Fixed with option A**: confirmed on a local production build, 2026-12-12. `/nope`, `/tools/nope`, `/api/nope`, `/en/tools/uuid` → 404 with `noindex`; real pages 200 in both locales. Not yet deployed.                                                                                                                 |
+| 3   | **`/api/<missing>` answers 500**, not 404: the root `app/not-found.tsx` path fails in production                                                                                                                                                                                                                                                                         | **Fixed by #2**: confirmed 404 on a local production build, 2026-12-12.                                                                                                                                                                                                                                                   |
+| 4   | **A bare top-level segment that isn't a locale answered 500**: `/nope.png`, `/index.html`, `/.env`, `/wp-login.php`, `/_foo`, bare `/api`, `/s`, `/m`. Next matched them to `/[locale]` with the segment as the locale, and `enterLocale`'s `notFound()` failed in the top-level layout (digest `NEXT_HTTP_ERROR_FALLBACK;404`). Deeper paths were already a correct 404 | **Fixed**: confirmed on a local production build, 2026-12-12. All of the above → 404 in both locales; files, metadata routes, pages and `/api/mcp` unchanged. An `afterFiles` rewrite (`src/i18n/stray-segment.ts`), with tests guarding the locale exclusion and that no dynamic segment sits directly under `[locale]`. |
+| 5   | **One `/api/mcp` call answered 503** "not configured". The log showed `getaddrinfo EAI_AGAIN` for the Supabase pooler: a temporary DNS failure on the local machine, not a cold start. The limiter correctly failed closed                                                                                                                                               | **Open, low priority.** The behaviour is right, but the message is wrong: a database that's configured but unreachable should get its own refusal name (`limiter_unavailable`, rule 28) instead of "not configured". Optionally retry once on a connection error, still failing closed.                                   |
 
 ### 1B. Soft-404 approaches (A chosen 2026-12-12)
 
@@ -305,14 +307,17 @@ PKCE and discovery at `/.well-known/oauth-authorization-server/auth/v1`.
 3. JWT signing keys → switch to **asymmetric** (RS256/ES256), so tokens can be
    verified against the JWKS.
 
+The full click-by-click version, checked against Supabase's docs on
+2026-12-12, is in §11A.
+
 **Known limits, checked 2026-12-11:**
 
 - Supabase's DCR rejects custom redirect schemes (`cursor://`, supabase/auth
   #2285), so Cursor's built-in OAuth may not complete. Cursor and Claude Code
   users can use the header method below until that's fixed.
 - There are reports of claude.ai connectors breaking after an access token
-  expires. Test refresh explicitly: shorten the token lifetime in staging and
-  watch the connector keep working.
+  expires. Test refresh explicitly: leave a connector idle past the 1-hour
+  access-token expiry, then call a network tool again (§11A).
 - Supabase's OAuth server is beta, so its behaviour may change. Pin the
   verification to documented claims only.
 
@@ -357,8 +362,8 @@ beta in the Add custom connector dialog.
 - `toolforge_zakat_calculator_prices` succeeds after signing in, from **both**
   a claude.ai connector and a ChatGPT custom MCP server pointed at
   `/api/mcp/account`;
-- token refresh is proven: shorten the access-token lifetime in staging and
-  watch both connectors keep working past expiry;
+- token refresh is proven: idle both connectors past the 1-hour expiry and
+  watch the next network call still succeed;
 - `/api/mcp` behaves exactly as before for anonymous and operator callers;
 - every refusal above is covered by a domain test with injected verification,
   and `tests/protocol.test.ts` asserts the 401 carries a `WWW-Authenticate`
@@ -947,6 +952,185 @@ Cross-verification against something that is not us (rule 27):
    `maxDuration` for the Discord route.
 10. **Discord verification** at 100 servers: identity verification plus links to
     the privacy policy and terms (§5A).
+
+---
+
+## 11A. Phase M owner setup, step by step (Supabase + Google)
+
+Checked against Supabase's docs on 2026-12-12. Do the steps in this order.
+Step 1 is already done. Steps 2–4 change nothing users can see, so they're safe to do before any
+Phase M code ships. Step 5 is the one switch to hold back.
+
+**Before you start:** have two browser tabs open. One is the Supabase
+dashboard for the production project. The other is
+[Google Cloud Console](https://console.cloud.google.com). Write down the
+project ref, the `xxxx` in `https://xxxx.supabase.co`.
+
+### Step 1: Supabase, asymmetric signing keys (already done)
+
+Checked on the production project on 2026-12-12: Project Settings → **JWT
+Keys** → _JWT Signing Keys_ shows the **Current** key as **ECC (P-256)**,
+created 5 months ago, and the old **HS256 (Shared Secret)** key under
+"Previously used". So tokens are already signed with ES256 and can be verified
+against the JWKS. **Nothing to do here.**
+
+- Leave the HS256 key under "Previously used". Don't revoke it: revoking it
+  also disables the legacy `anon`/`service_role` keys, and nothing gains from
+  that.
+- Check, if you want proof: `https://xxxx.supabase.co/auth/v1/.well-known/jwks.json`
+  lists a key with `"alg":"ES256"`.
+- Don't click **Create Standby Key**. There's no reason to rotate.
+
+### Step 2: Supabase, URL Configuration
+
+Authentication → **URL Configuration**:
+
+- **Site URL:** `https://toolforge.minhaz.bond`, with no trailing slash and no
+  locale. The OAuth server builds the consent URL as Site URL + authorization
+  path, so this must be the production origin.
+- **Redirect URLs:** add
+    - `https://toolforge.minhaz.bond/**` (where the consent page's Google
+      sign-in returns to);
+    - `http://localhost:3000/**` (local testing only).
+
+### Step 3: Google Cloud, OAuth client and consent screen
+
+Google's new UI puts this under **Google Auth Platform**. Create a project
+first ("ToolForge") if you don't want to reuse one.
+
+1. **Branding**
+    - App name: `ToolForge`
+    - User support email: your support address
+    - App logo: optional. A logo triggers brand verification (a few business
+      days), and the logo stays hidden until that passes. Sign-in still works
+      meanwhile.
+    - App home page: `https://toolforge.minhaz.bond`
+    - Privacy policy: `https://toolforge.minhaz.bond/privacy`
+    - Terms of service: `https://toolforge.minhaz.bond/terms`. Leave this empty
+      until that page exists (Phase M builds it).
+    - Authorised domains: `minhaz.bond`. Also add `supabase.co` if Google
+      rejects the redirect URI in step 3 below.
+    - Developer contact email: your address.
+2. **Audience**
+    - User type: **External**.
+    - Publishing status: click **Publish app** to move from _Testing_ to _In
+      production_. In Testing, only listed test users can sign in. With the
+      basic scopes only, publishing doesn't need Google's review.
+3. **Clients** → **Create client**
+    - Application type: **Web application**. Name: `ToolForge Supabase`.
+    - Authorised JavaScript origins: `https://toolforge.minhaz.bond`. Add
+      `http://localhost:3000` only while you test locally, and remove it after.
+    - Authorised redirect URIs: `https://xxxx.supabase.co/auth/v1/callback`.
+      This is Supabase's callback, **not** our site. Copy the exact value from
+      Supabase → Authentication → Providers → Google, which shows it as the
+      "Callback URL".
+    - Create, then copy the **Client ID** and **Client secret**. The secret is
+      shown in full only once.
+4. **Data Access** → Add or remove scopes: tick `openid`,
+   `.../auth/userinfo.email` and `.../auth/userinfo.profile`. Nothing else:
+   any other scope can trigger a review.
+
+One cosmetic thing to know: Google's screen will say _"to continue to
+xxxx.supabase.co"_, because the callback lives on Supabase's domain. Only a
+Supabase custom domain (a paid add-on) changes that. Ignore it for now.
+
+### Step 4: Supabase, Google provider
+
+Authentication → **Providers** → **Google**:
+
+- Enable **Sign in with Google**.
+- Client ID: paste from step 3. Client Secret: paste from step 3.
+- Leave **Skip nonce check** off; it's for native apps.
+- Save.
+
+Check: nothing on the site uses it yet, so there's nothing to click. Phase M's
+consent page is the first caller.
+
+### Step 5: Supabase, OAuth 2.1 server (hold until the consent page is deployed)
+
+Authentication → **OAuth Server**:
+
+- Enable the OAuth 2.1 server.
+- **Authorization path:** `/oauth/consent`. With step 2's Site URL, this gives
+  `https://toolforge.minhaz.bond/oauth/consent`. Our proxy localizes it to
+  `/[locale]/oauth/consent`.
+- **Dynamic client registration:** on. claude.ai and ChatGPT register
+  themselves; without this you'd have to pre-create a client for each.
+- Save.
+- Check: `https://xxxx.supabase.co/.well-known/oauth-authorization-server/auth/v1`
+  returns JSON with `registration_endpoint`, `authorization_endpoint` and
+  `issuer`. Put that `issuer` value into the verification code. Don't guess
+  it.
+
+Why hold it: as soon as this is on, a client that finds the server would send
+people to `/oauth/consent`, which is a 404 until Phase M ships. Turning it on
+early does no damage, but enabling it in the same deploy is cleaner.
+
+**Nothing to set by hand under Authentication → OAuth Apps.** Dynamic
+registration fills that list. Look there later to see which clients have
+registered.
+
+### Smoke test result, 2026-12-12 (production project, from the command line)
+
+| Check                                                                      | Result                                                                                               |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `/auth/v1/.well-known/jwks.json`                                           | **Pass.** One key, `ES256` / `P-256`, `kid 12c24fc1…`. Matches the Current key on the JWT Keys page. |
+| `/auth/v1/settings`: Google provider                                       | **Pass.** `google: true`. (`email: true` too, see below.)                                            |
+| `/auth/v1/authorize?provider=google`                                       | **Pass.** 302 to `accounts.google.com`, `redirect_uri` is Supabase's own `/auth/v1/callback`.        |
+| `/auth/v1/.well-known/openid-configuration`                                | **Pass.** 200.                                                                                       |
+| `/.well-known/oauth-authorization-server/auth/v1` (OAuth server discovery) | **Not enabled yet.** 404 `feature_disabled`, "OAuth server is disabled".                             |
+| `/auth/v1/oauth/authorize`, `/oauth/token`, `/oauth/clients/register`      | **Not enabled yet.** 404, same cause.                                                                |
+| Google accepts the client ID and redirect URI (no `redirect_uri_mismatch`) | **Not checked.** The test machine couldn't reach `accounts.google.com`. Do it by hand, below.        |
+| Site URL and Redirect URLs allow-list                                      | **Not checkable** without a management token. Verified by hand, below.                               |
+
+Still to do by hand (two minutes, in a browser):
+
+1. Open
+   `https://vgxseqltxadjodrnbkpo.supabase.co/auth/v1/authorize?provider=google&redirect_to=https://toolforge.minhaz.bond/en/oauth/consent`.
+   Google's account chooser should appear, not an _Error 400_. After choosing
+   an account you land on `/en/oauth/consent` (a 404 page until Phase M ships;
+   that's fine, the address bar is what matters). The URL should then carry
+   `#access_token=…` or `?code=…`, which proves the Redirect URLs entry works.
+    - `redirect_uri_mismatch` → the Google client's redirect URI isn't exactly
+      the Supabase callback.
+    - "Access blocked / app not verified / only test users" → Audience is still
+      in _Testing_; click **Publish app**.
+    - You land on the home page instead of `/en/oauth/consent` → the
+      `https://toolforge.minhaz.bond/**` Redirect URLs entry is missing.
+2. Step 5 stays off until the consent page is deployed. When you do turn it on,
+   re-run the two OAuth-server rows above; both must return 200, and the
+   discovery document's `issuer` goes into the verification code.
+
+**Worth knowing:** email sign-in is also enabled on this project
+(`email: true`, signup open). Today nothing in the site creates sessions, so it
+does nothing. It does mean anyone can mint a Supabase session token for the
+project. That is exactly why Phase M accepts only tokens that carry a
+`client_id` (§5A). Don't weaken that check. If email sign-in isn't wanted at
+all, turn it off under Authentication → Providers → Email.
+
+### What the code uses from this (for Phase M)
+
+- The consent page gets `?authorization_id=…` and calls
+  `supabase.auth.oauth.getAuthorizationDetails(id)`. If that result already
+  has `redirect_url`, the user consented before, so redirect straight there.
+  Otherwise it shows `client.name` and `scope`, then calls
+  `approveAuthorization(id)` or `denyAuthorization(id)` and redirects to the
+  returned `redirect_url`.
+- Not signed in → `signInWithOAuth({ provider: "google", options: { redirectTo } })`,
+  keeping `authorization_id` in `redirectTo`, which is why step 2 needs the
+  `/**` redirect entry.
+- OAuth access tokens carry `client_id`; site session tokens don't. That's the
+  check from §5A. There's no `aud` by default; don't require one.
+- Asymmetric keys are also **required** if a client asks for the `openid`
+  scope: ID-token signing fails on HS256. That's a second reason for step 1.
+- No setting for token lifetime appeared in the docs. Check the refresh test
+  in §5A's "Done when" by waiting out the default 1-hour expiry, not by
+  shortening it.
+
+### No new environment variables
+
+The Google client secret lives only in Supabase. The site needs only
+`NEXT_PUBLIC_SUPABASE_URL`, which it already has.
 
 ---
 
