@@ -1,12 +1,6 @@
-import {
-    IconAppWindow,
-    IconArrowUpRight,
-    IconBrandDiscord,
-    IconBrandTelegram,
-    IconBrandVscode,
-    IconBrandWindows,
-} from "@tabler/icons-react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { getTranslations } from "next-intl/server";
+import Image from "next/image";
 
 import { staggerDelay } from "@/components/motion/motion-tokens";
 import { Reveal } from "@/components/motion/reveal";
@@ -24,6 +18,11 @@ import { InstallChannelAction } from "./install-channel-action";
 const CARD =
     "group/channel bg-background/70 ring-border/70 relative flex h-full flex-col gap-4 overflow-hidden rounded-2xl p-5 ring-1 ring-inset";
 
+/*
+ * The logos are each platform's own mark, in its own colours, from
+ * `gilbarbara/logos` (CC0); the web app's is the icon it installs with.
+ */
+
 /** The five places ToolForge runs besides this tab. */
 export async function Channels() {
     const t = await getTranslations("overview.channels");
@@ -36,7 +35,7 @@ export async function Channels() {
             platform: t("pwa.platform"),
             description: t("pwa.description"),
             action: null,
-            Icon: IconAppWindow,
+            logo: "/icon-192.png",
         },
         {
             key: "store",
@@ -45,7 +44,7 @@ export async function Channels() {
             platform: t("store.platform"),
             description: t("store.description"),
             action: t("store.action"),
-            Icon: IconBrandWindows,
+            logo: "/brands/microsoft.svg",
         },
         {
             key: "vscode",
@@ -54,7 +53,7 @@ export async function Channels() {
             platform: t("vscode.platform"),
             description: t("vscode.description"),
             action: t("vscode.action"),
-            Icon: IconBrandVscode,
+            logo: "/brands/vscode.svg",
         },
         {
             key: "telegram",
@@ -63,7 +62,7 @@ export async function Channels() {
             platform: t("telegram.platform"),
             description: t("telegram.description"),
             action: t("telegram.action"),
-            Icon: IconBrandTelegram,
+            logo: "/brands/telegram.svg",
         },
         {
             key: "discord",
@@ -72,7 +71,7 @@ export async function Channels() {
             platform: t("discord.platform"),
             description: t("discord.description"),
             action: t("discord.action"),
-            Icon: IconBrandDiscord,
+            logo: "/brands/discord.svg",
         },
     ];
 
@@ -112,13 +111,16 @@ export async function Channels() {
                                     <span
                                         className={cn(
                                             KEYCAP_ICON,
-                                            "text-primary size-12 shrink-0 transition-transform duration-200 group-hover/channel:-translate-y-0.5",
+                                            "size-12 shrink-0 transition-transform duration-200 group-hover/channel:-translate-y-0.5",
                                         )}
                                     >
-                                        <channel.Icon
-                                            className="size-6"
-                                            stroke={1.7}
-                                            aria-hidden="true"
+                                        {/* The name is beside it, so the mark is decoration. */}
+                                        <Image
+                                            src={channel.logo}
+                                            alt=""
+                                            width={28}
+                                            height={28}
+                                            className="size-7 object-contain"
                                         />
                                     </span>
                                     <span className="flex min-w-0 flex-col gap-0.5">

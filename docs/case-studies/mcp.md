@@ -253,6 +253,14 @@ asserts this across the whole registry.
 `tool.toolId === "catalog"` rather than by looking the id up, because the
 narrowing is what keeps `tools.<id>.name` checkable at compile time.
 
+**One tool's schema can take down the whole server in one client.** ChatGPT
+signed in, then said "We couldn't confirm the connection" and exposed no tool at
+all. The only precise message was in the response behind _Refresh tools_:
+`Invalid MCP tool schema for tool 'toolforge_image_to_3d_build'`. `z.tuple`
+publishes `items` as an array of schemas; Claude accepts that and ChatGPT does
+not. Write a fixed-length array as `z.array(item).length(n)`.
+`tests/protocol.test.ts` refuses positional `items` across the registry.
+
 **A discovery path that answers 200 breaks a client that never asked for
 auth.** ChatGPT's "Add custom MCP server" dialog started refusing the endpoint
 with "authentication settings rejected", even with _No authentication_

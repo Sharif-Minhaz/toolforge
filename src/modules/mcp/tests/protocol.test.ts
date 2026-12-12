@@ -359,4 +359,19 @@ describe("the published schema", () => {
             expect(tool.inputSchema.additionalProperties).toBe(false);
         }
     });
+
+    // ChatGPT reads `items` as one schema. An array there, which is what
+    // `z.tuple` publishes, makes it refuse every tool this server has.
+    test("never publishes positional `items`", async () => {
+        const signedIn = await connectAs(null, { kind: "account", userId: "user-1" });
+        const { tools } = await signedIn.listTools();
+
+        expect(tools.length).toBe(MCP_TOOLS.length);
+
+        const positional = tools
+            .filter((tool) => /"items":\[|"prefixItems":/.test(JSON.stringify(tool.inputSchema)))
+            .map((tool) => tool.name);
+
+        expect(positional).toEqual([]);
+    });
 });

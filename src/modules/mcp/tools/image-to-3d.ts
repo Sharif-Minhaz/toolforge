@@ -46,7 +46,12 @@ import { refuse, refuseWithReason, succeed } from "../domain/result";
 /** The file itself, before base64 turns it into four thirds of that. */
 const MAX_MCP_MODEL_BYTES = 1_572_864;
 
-const vector3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
+/*
+ * Arrays of a fixed length, never `z.tuple`. A tuple publishes `items` as an
+ * array of schemas, which ChatGPT refuses — and it refuses the whole server's
+ * tool list, not the one tool. `tests/protocol.test.ts` holds every tool to it.
+ */
+const vector3 = z.array(z.number().finite()).length(3);
 
 const partSchema = z.object({
     name: z.string().max(80).describe("Two or three plain words: `mug handle`, `left ear`"),
@@ -72,7 +77,7 @@ const partSchema = z.object({
         .default(1)
         .describe("Box and cylinder only: top width as a share of the bottom, 0–1"),
     profile: z
-        .array(z.tuple([z.number().finite(), z.number().finite()]))
+        .array(z.array(z.number().finite()).length(2))
         .max(MAX_PROFILE_POINTS)
         .default([])
         .describe(
