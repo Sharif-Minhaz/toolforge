@@ -516,6 +516,40 @@
             "description": "The utilities developers reach for most.",
             "viewAll": "See all tools"
         },
+        "channels": {
+            "title": "Take ToolForge with you",
+            "description": "The same tools as an installed app, inside your editor and in your chats.",
+            "pwa": {
+                "name": "Install the web app",
+                "platform": "Desktop and mobile",
+                "description": "Its own window and icon, straight from your browser. Tools you have opened keep working offline.",
+                "hint": "Open your browser menu and choose Install app or Add to Home Screen. If you are reading this in the app, it is already installed."
+            },
+            "store": {
+                "name": "Microsoft Store",
+                "platform": "Windows",
+                "description": "Get ToolForge from the Store and pin it to Start or the taskbar like any other app.",
+                "action": "Get it from the Store"
+            },
+            "vscode": {
+                "name": "VS Code extension",
+                "platform": "Visual Studio Code",
+                "description": "Run tools on a selection or a file without leaving your editor.",
+                "action": "Install extension"
+            },
+            "telegram": {
+                "name": "Telegram bot",
+                "platform": "Telegram",
+                "description": "Encode, hash, format and convert with a command in a chat.",
+                "action": "Open the bot"
+            },
+            "discord": {
+                "name": "Discord bot",
+                "platform": "Discord",
+                "description": "Slash commands for your server, answered privately by default.",
+                "action": "Add to Discord"
+            }
+        },
         "categoriesSection": {
             "title": "Browse by category",
             "description": "Every tool, grouped by the job it does.",

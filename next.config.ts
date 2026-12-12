@@ -17,7 +17,11 @@ const nextConfig: NextConfig = {
     // native add-ons (`bufferutil`, `utf-8-validate`) are resolved with a
     // runtime `require` a bundler cannot follow. Left external, Node loads the
     // package from `node_modules` as its authors expect.
-    serverExternalPackages: ["msedge-tts"],
+    // `pdfmake` is CommonJS that hands out one ready-made instance. Bundled for
+    // the server, what `import()` returned on the deployment was not that
+    // instance, and every conversion over MCP and the bots failed. Left external,
+    // Node loads it the way it does under `bun test`.
+    serverExternalPackages: ["msedge-tts", "pdfmake"],
     // The browser checks the worker for updates on navigation; a cached copy
     // would keep an installed app on an old build's chunk list.
     // A bare segment that is not a locale would otherwise reach `[locale]` and

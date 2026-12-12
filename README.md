@@ -522,6 +522,10 @@ above — nothing is implemented twice — so a tool added there reaches every c
 Tools that need a browser answer with a link to their page. A bot is closed until its variables
 are set; see the environment table below and [`docs/case-studies/bots.md`](docs/case-studies/bots.md).
 
+The overview page lists every other place ToolForge runs — the installable web
+app, the Microsoft Store, the VS Code extension and both bots. Their addresses are
+in [`channels.ts`](src/modules/overview/domain/channels.ts).
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Base UI via

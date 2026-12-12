@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { CategoryGrid } from "@/modules/overview/components/category-grid";
+import { Channels } from "@/modules/overview/components/channels";
 import { FeaturedTools } from "@/modules/overview/components/featured-tools";
 import { OpenSource } from "@/modules/overview/components/open-source";
 import { OverviewHero } from "@/modules/overview/components/overview-hero";
@@ -66,6 +67,7 @@ export default async function OverviewPage({ params }: { params: LocaleParams })
                 <StatGrid />
                 <QuickActions />
                 <FeaturedTools />
+                <Channels />
                 <CategoryGrid />
                 <RecentTools />
                 <OpenSource />

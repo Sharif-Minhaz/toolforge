@@ -30,6 +30,42 @@ export type FontFileLoader = (filename: string) => Promise<Uint8Array>;
 type Engine = typeof import("pdfmake");
 
 /**
+ * The pdfmake instance inside whatever a bundler made of `import("pdfmake")`.
+ *
+ * The package is CommonJS, so the wrapper differs by who loaded it: the instance
+ * itself, under `default`, or under `default` twice. It is picked by what this
+ * file needs of it: the file system **and** the methods, since a namespace can
+ * copy the first without carrying the second. Assuming a shape is what broke
+ * every server conversion, with `undefined.writeFileSync` as the only clue.
+ */
+export function engineFrom(loaded: unknown): Engine {
+    let candidate = loaded;
+
+    for (let depth = 0; depth < 3; depth += 1) {
+        if (typeof candidate !== "object" || candidate === null) {
+            break;
+        }
+
+        if (isEngine(candidate)) {
+            return candidate as Engine;
+        }
+
+        candidate = "default" in candidate ? candidate.default : undefined;
+    }
+
+    throw new Error("The PDF engine did not load as an engine");
+}
+
+function isEngine(candidate: object): boolean {
+    return (
+        "virtualfs" in candidate &&
+        candidate.virtualfs !== undefined &&
+        "createPdf" in candidate &&
+        typeof candidate.createPdf === "function"
+    );
+}
+
+/**
  * The engine and its bundled Roboto, imported once.
  *
  * Memoised because `build/pdfmake.js` and its font data are together the
@@ -47,7 +83,7 @@ async function loadEngine(): Promise<Engine> {
             import("pdfmake/build/vfs_fonts.js"),
         ]);
 
-        const pdfMake = ("default" in module ? module.default : module) as Engine;
+        const pdfMake = engineFrom(module);
         const bundled = (("default" in fonts ? fonts.default : fonts) ?? {}) as Record<
             string,
             string

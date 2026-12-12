@@ -516,6 +516,40 @@
             "description": "ডেভেলপাররা সবচেয়ে বেশি যেগুলো ব্যবহার করেন।",
             "viewAll": "সব টুল দেখুন"
         },
+        "channels": {
+            "title": "ToolForge সঙ্গে রাখুন",
+            "description": "একই টুল ইনস্টল করা অ্যাপ হিসেবে, আপনার এডিটরে এবং আপনার চ্যাটে।",
+            "pwa": {
+                "name": "ওয়েব অ্যাপ ইনস্টল করুন",
+                "platform": "ডেস্কটপ ও মোবাইল",
+                "description": "ব্রাউজার থেকেই নিজস্ব উইন্ডো আর আইকন। একবার খোলা টুল অফলাইনেও চলে।",
+                "hint": "ব্রাউজারের মেনু খুলে Install app বা Add to Home Screen বেছে নিন। অ্যাপের ভেতর থেকে পড়লে এটি আগেই ইনস্টল করা আছে।"
+            },
+            "store": {
+                "name": "Microsoft Store",
+                "platform": "Windows",
+                "description": "Store থেকে ToolForge নিন এবং অন্য যেকোনো অ্যাপের মতো Start বা টাস্কবারে পিন করুন।",
+                "action": "Store থেকে নিন"
+            },
+            "vscode": {
+                "name": "VS Code এক্সটেনশন",
+                "platform": "Visual Studio Code",
+                "description": "এডিটর না ছেড়েই নির্বাচিত লেখা বা ফাইলে টুল চালান।",
+                "action": "এক্সটেনশন ইনস্টল করুন"
+            },
+            "telegram": {
+                "name": "Telegram বট",
+                "platform": "Telegram",
+                "description": "চ্যাটে একটি কমান্ডেই এনকোড, হ্যাশ, ফরম্যাট ও রূপান্তর।",
+                "action": "বট খুলুন"
+            },
+            "discord": {
+                "name": "Discord বট",
+                "platform": "Discord",
+                "description": "আপনার সার্ভারের জন্য স্ল্যাশ কমান্ড, উত্তর শুরুতে শুধু আপনিই দেখেন।",
+                "action": "Discord-এ যোগ করুন"
+            }
+        },
         "categoriesSection": {
             "title": "বিভাগ অনুযায়ী দেখুন",
             "description": "কাজের ধরন অনুযায়ী সাজানো প্রতিটি টুল।",

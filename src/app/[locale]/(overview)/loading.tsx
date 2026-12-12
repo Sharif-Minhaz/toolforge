@@ -55,6 +55,25 @@ export default function OverviewLoading() {
                     ))}
                 </ul>
             </div>
+
+            <section className="bg-card/60 ring-border/70 flex flex-col gap-7 rounded-3xl px-5 py-9 ring-1 ring-inset sm:px-10 sm:py-11">
+                <div className="flex flex-col gap-2">
+                    <Skeleton className="h-8 w-64" />
+                    <Skeleton className="h-5 w-full max-w-md" />
+                </div>
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+                    {["lg:col-span-3", "lg:col-span-3", "lg:col-span-2", "lg:col-span-2"].map(
+                        (span, index) => (
+                            <li key={index} className={span}>
+                                <Skeleton className="h-44 w-full rounded-2xl" />
+                            </li>
+                        ),
+                    )}
+                    <li className="sm:max-lg:col-span-2 lg:col-span-2">
+                        <Skeleton className="h-44 w-full rounded-2xl" />
+                    </li>
+                </ul>
+            </section>
         </div>
     );
 }
