@@ -81,6 +81,7 @@ docs/
 | `image-to-3d`                               | [`docs/case-studies/image-to-3d.md`](docs/case-studies/image-to-3d.md)                                             |
 | `json-server`                               | [`docs/case-studies/json-server.md`](docs/case-studies/json-server.md)                                             |
 | `mcp`, or any tool's MCP adapter            | [`docs/case-studies/mcp.md`](docs/case-studies/mcp.md)                                                             |
+| the Telegram or Discord bot                 | [`docs/case-studies/bots.md`](docs/case-studies/bots.md)                                                           |
 | `mic-tester`                                | [`docs/case-studies/mic-tester.md`](docs/case-studies/mic-tester.md)                                               |
 | `mock-server`                               | [`docs/case-studies/mock-server.md`](docs/case-studies/mock-server.md)                                             |
 | `keyboard-tester`                           | [`docs/case-studies/keyboard-tester.md`](docs/case-studies/keyboard-tester.md)                                     |
@@ -160,6 +161,9 @@ Then check, by reading the diff:
 - [ ] **Light and dark** both reasoned about.
 - [ ] **MCP** — a new or changed server-runnable tool has its adapter in
       `src/modules/mcp/tools/`, and the registry test is green.
+- [ ] **Extension and bots** — a tool added, changed, renamed or removed is
+      reflected in the VS Code extension, the Discord bot and the Telegram bot,
+      and their sync tests are green (rule 20a).
 - [ ] **Documentation** updated in this change, not the next one.
 - [ ] **UI verified visually?** If not, say so plainly and hand over the list in
       [`docs/workflow/verification.md`](docs/workflow/verification.md).
@@ -244,6 +248,21 @@ Rules below are graded. Treat them differently:
     cookie-owned resource, it spends somebody's API budget — says so in
     `tools/index.ts` and on `/mcp`, rather than being left out quietly. →
     [`docs/case-studies/mcp.md`](docs/case-studies/mcp.md)
+
+20a. **Every tool addition, change or removal is reflected in the VS Code
+extension, the Discord bot and the Telegram bot, in the same change.** This
+is mandatory, not a follow-up. The three surfaces are generated from
+`MCP_TOOLS` plus a classification of the tools MCP leaves out, so: - a tool with an MCP adapter reaches all three through its registry entry,
+and the surfaces' sync tests must be green; - a tool without one (browser-only, link-out, excluded) gets its entry in
+each surface's classification, which is part of the change; - a tool that is **renamed or deleted** is renamed or deleted in all three.
+A command that points at a tool that no longer exists is a defect; - a **change** to a tool's options, behaviour, name or description updates
+what each surface shows or sends.
+
+    Never call a tool change done with a surface out of step. If one cannot be
+    updated, stop and say which and why. A surface that has not shipped yet is an
+    open item in [`docs/plans/vscode-extension-and-bots.md`](docs/plans/vscode-extension-and-bots.md),
+    never a reason to skip the registry or classification entry that will feed it. →
+    [`docs/workflow/adding-a-tool.md`](docs/workflow/adding-a-tool.md#8c-reflect-it-in-the-extension-and-both-bots)
 
 ## Strong conventions
 

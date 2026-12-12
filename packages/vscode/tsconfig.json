@@ -1,0 +1,31 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["esnext", "dom", "dom.iterable"],
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "jsx": "react-jsx",
+        "jsxImportSource": "preact",
+        "types": ["vscode", "bun"],
+        "paths": {
+            "@/*": ["../../src/*"]
+        }
+    },
+    "include": [
+        "src/**/*.ts",
+        "webview/**/*.ts",
+        "webview/**/*.tsx",
+        "tests/**/*.ts",
+        "build/**/*.ts",
+        "*.ts",
+        "../../src/**/*.d.ts",
+        "../../scripts/build-vscode-manifest.ts"
+    ],
+    "exclude": ["node_modules", "dist"]
+}

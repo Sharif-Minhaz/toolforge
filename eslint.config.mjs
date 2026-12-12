@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
         "src/generated/**",
         // Written by scripts/build-sw-manifest.ts after `next build`.
         "public/sw-manifest.js",
+        // The extension's bundle is build output (9 MB of other people's code).
+        "packages/*/dist/**",
     ]),
 ]);
 

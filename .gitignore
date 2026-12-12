@@ -55,3 +55,6 @@ bun.lock
 .fastembed_cache/
 
 .playwright-mcp
+# VS Code extension build output
+packages/*/dist/
+*.vsix

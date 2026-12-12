@@ -306,10 +306,23 @@ Not gaps. Each one is a fact about the tool.
 - **What Is My IP** — its answer is the address the request came from, and over
   MCP that is the assistant's host, not the person asking. An adapter would
   report somebody else's address as theirs; `/api/ip` serves a terminal instead.
+  (The VS Code extension asks `/api/ip` itself, from the editor, which is the right
+  address for the person at the keyboard.)
 
 `toolforge_catalog_list` returns the web address of every one of them, so an
 assistant asked to compress a photograph sends the reader to the page rather
 than reporting that ToolForge cannot.
+
+---
+
+## A second door: GitHub, for the VS Code extension
+
+The open endpoint also accepts a GitHub token as its bearer. `mcp/domain/github-token.ts`
+decides (pure, injected `fetch` and clock); `mcp/repository/github-identity.ts` binds it,
+and `handle.ts` runs it after the body is parsed and before the call is metered, so what is
+metered is the person. A GitHub caller is `{ kind: "github", githubId }` and counts as
+signed in for the network tools. The reasoning, and what makes it hold, is in
+[`../security.md`](../security.md#metering-a-signed-in-editor).
 
 ---
 

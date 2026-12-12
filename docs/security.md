@@ -224,3 +224,79 @@ has side effects.
 **What it cannot do:** a token shipped inside a public front end can be read by
 anyone who opens that front end. The panel says so; the remedy is a backend that
 holds the token, or Rotate.
+
+## Metering a signed-in editor
+
+The VS Code extension signs in with GitHub, and the server accepts that token on two
+doors: the MCP endpoint and `POST /api/ext/hosted`. What makes it hold:
+
+- **The token is checked against GitHub before anything is read or written**, on a
+  fixed host (`api.github.com`), so rule 11's user-typed-host path does not apply.
+  The answer is cached by SHA-256 of the token — 5 minutes for a good one, 60
+  seconds for a refused one, never for "GitHub did not answer" — and the token
+  itself is never stored or logged.
+- **A token this instance has not seen is metered first.** Sending tokens shaped
+  like GitHub's, each different so no cache answers, would otherwise make this
+  server call GitHub as fast as they could be sent. The first sight spends the
+  calling address's budget (and the global `github_verify` bucket). A limiter that
+  cannot run refuses (rule 10).
+- **The account is the identity, never a field in the body.** A caller is metered
+  as `gh:<id>` from GitHub's own answer. An account younger than three days is
+  refused, so throwaway accounts cost something.
+- **Ownership is not the account.** A hosted server is owned by a secret, as on the
+  site; the editor keeps the secrets in `SecretStorage`. The account is what the
+  creation allowance is keyed on, standing in for the CAPTCHA the site asks of an
+  anonymous visitor. Signing in as someone else does not reach another person's
+  servers, and losing the secrets loses the servers unless the recovery key was kept.
+- **The per-install cap is a courtesy, the allowance is the bound.** A client can send
+  fewer secrets than it holds and slip past the five-server cap; what stops a flood is
+  the hourly creation allowance, which is spent before the write and kept when the write
+  fails.
+
+Every refusal keeps its own name and its own HTTP status (`HOSTED_STATUS`), so a program
+can branch without reading prose.
+
+Two more doors use the same gate (`extension-api/repository/gate.ts`): `POST /api/ext/hosted` (JSON,
+GraphQL and Mock servers) and `POST /api/ext/links` (the shortener).
+
+- **A short link's creation allowance** is an hourly counter pair under the namespace
+  `ext:links:create`, in the shared `service_quota` table: 10 per GitHub account and 30 per calling
+  address, so a person minting accounts from one network meets the second. It is spent _before_ the
+  PBKDF2 password hash, which is slow on purpose, so the slow work is the thing that is bounded. It
+  needs the database and `MCP_IP_SALT`; without either it refuses (rule 10).
+- **A hosted server is private until the creator says otherwise.** The database default is
+  `PRIVATE`; the extension's create chooses Open or Private, and a private server's key is shown
+  once. If writing that choice fails, the server is deleted rather than left private with no way in.
+- **Re-pointing is not creating.** It spends nothing, and it can change only the destination — never
+  the address, the password or the schedule — and the new destination is checked as strictly as the
+  first (no scheme but http and https, nothing that points back at this site).
+
+## The chat bots
+
+`src/modules/bots/` · full reasoning in [`docs/case-studies/bots.md`](case-studies/bots.md).
+
+Telegram and Discord are the first callers that reach the registry through a
+platform that vouches for the person, and they are open to anyone with a free
+account. Four things about that are easy to get wrong:
+
+- **Authenticate the platform before parsing.** Telegram's webhook secret is
+  compared timing-safe first and an unset secret refuses everything; Discord's
+  Ed25519 signature is checked over the raw bytes with a five-minute window. The
+  route for a bot whose variables are not set answers 503.
+- **A chat is a log.** Every operation is classed `plain`, `secret` or `network`
+  (a test fails for an unclassified one). A secret is never sent to a group, is
+  a spoiler, and is deleted; on Discord it is ephemeral and cannot be shared.
+- **The limits are shaped by what a free account cannot change**: the tool, and a
+  deployment-wide daily ceiling of 3,000 bot network calls, beside the
+  per-person ones. Discord account age comes from the snowflake and under seven
+  days is `account_too_new` for network tools; Telegram has no such signal, so
+  its network ceiling is lower. Everything fails closed — no database or no
+  `MCP_IP_SALT` is `limiter_unavailable`.
+- **Nothing a person types becomes a URL.** Both clients use fixed hosts, and a
+  Discord attachment is fetched only from Discord's two CDN hosts over https with
+  redirects off, even though the URL arrives in a signed request.
+
+The two things that do not fail closed are on purpose: a person's `/settings`
+fall back to the defaults when unreadable, and a scheduled deletion that cannot
+be written means a secret stays until the person presses Delete. Those hold a
+preference and a courtesy, not a budget.

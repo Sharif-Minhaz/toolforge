@@ -1,6 +1,6 @@
 # Plan: VS Code extension, Telegram bot, Discord bot
 
-Status: **proposed** — drafted 2026-12-11. Nothing here is built yet.
+Status: **extension and both bots built, none yet run against its platform or published** — drafted 2026-12-11, updated 2026-12-12.
 
 This is a working plan, not handbook reasoning. When a phase ships, its lasting
 reasoning moves into `docs/case-studies/vscode-extension.md` or
@@ -110,6 +110,10 @@ Tier C note: **Protect PDF** is a good v2 candidate. It's withheld from MCP
 because the document and password would leave the reader's machine. Run locally
 in the extension, they don't, so the tool's promise holds.
 
+**This is mandatory and is now rule 20a in `CLAUDE.md`:** every tool addition, change,
+rename or removal reaches the extension, the Discord bot and the Telegram bot in the same
+change, and these tests are what enforce it.
+
 A test asserts that every catalogue `ToolId` is classified exactly once: as an
 MCP operation (A or B), or in the extension's tier C, D or excluded map.
 
@@ -138,7 +142,7 @@ packages/vscode/
 │   ├── output.ts                copy | insert | replace selection | new document | save dialog
 │   ├── state.ts                 favourites + recent (globalState)
 │   └── tree.ts                  Tools view: tools by category, tier as description
-├── webview/                     Preact + @vscode-elements app (its own esbuild entry)
+├── webview/                     Preact app, own CSS (its own esbuild entry)
 └── tests/                       bun test: form builder, output routing, manifest sync
 
 scripts/build-vscode-manifest.ts generates contributes.commands/menus/views + nls files
@@ -181,6 +185,42 @@ anything else is built.
 
 **Gate:** stop and review the report. Fixes to a domain module that pulls in a
 server-only import happen in that module, as their own change.
+
+### Spike result (2026-12-12, Node 22.17, esbuild from the repo's own `node_modules`)
+
+Throwaway scripts only, kept outside the repo (nothing was added to it). Entry:
+`MCP_TOOLS` filtered to `kind === "offline"`; `platform: "node"`, `format: "cjs"`,
+alias `@/` → `src/`, metafile on.
+
+| Question                                                                  | Answer                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Does the registry bundle at all?                                          | Yes, after marking `@opentelemetry/api` external (an optional require inside `next`; irrelevant once `next` is out).                                                                                                                                                                                                                                                    |
+| Server-only imports reached from the registry **as it stands**?           | **Yes.** 16.7 MB unminified, with `server-only`, Prisma (5.2 MB), `pg` and 92 files of `next`. Cause: the five network adapters each `await import()` a server-only repository (`runInspection`, `runRoute`, `runPreviewInspection`, `runSubdomainLookup`, `getPriceSnapshot`). esbuild follows a dynamic import. `rate-counter.ts` → `lib/prisma.ts` rides in on them. |
+| Same, with those five repositories aliased to throwing stubs?             | **Clean.** No `server-only`, Prisma, Supabase, `next`, `react`, `pg`, `node:dns`, `node:net` or `node:tls`. 52 offline tools, 10.4 MB unminified, **5.9 MB minified, 1.96 MB gzipped**.                                                                                                                                                                                 |
+| Web Crypto?                                                               | `crypto.subtle` is present on Node 22 and the AES, RSA, JWT and hash tools all ran. Not checked against VS Code's own bundled Node, which has to be confirmed before choosing `engines.vscode`.                                                                                                                                                                         |
+| Every offline tool run once through the bundle?                           | **50 of 52 returned ok** from a sample input. The other two (`hash_compare`, `land_measurement_convert`) refused a bad sample of mine with their own named domain refusals, which is the intended behaviour. With `{}` only 6 run, so the schema defaults alone are not a usable smoke input; Phase 1 needs a per-tool sample table.                                    |
+| `catalog.ts` and `messages/en.json`                                       | Confirmed: the whole 784 KB `en.json` is bundled to read tool names and descriptions. Build the catalogue view at build time instead.                                                                                                                                                                                                                                   |
+| `NEXT_PUBLIC_SITE_URL`                                                    | **Defect in the bundle.** `SITE_URL` falls back to `http://localhost:3000` outside production, so `toolforge_catalog_list` returned `http://localhost:3000/tools/uuid`. The extension must inject the production origin at build time (esbuild `define`). `mcp/domain/identity.ts` reads it too.                                                                        |
+| Largest contributors                                                      | brotli 1.39 MB, pdfmake 1.26 MB, first-party 1.1 MB, `en.json` 0.78 MB, zod 0.54 MB, domino 0.53 MB, fontkit 0.53 MB, katex 0.49 MB, sql-formatter 0.43 MB, mammoth 0.28 MB, hash-wasm 0.27 MB. Heavy ones are all on lazy paths worth code-splitting.                                                                                                                  |
+| **`pdf_converter_convert` reads fonts from `process.cwd()/public/fonts`** | **Defect in the bundle.** Latin works, **Bengali refuses with `font_unavailable`** when the working directory is not the repo (checked from `/`). The extension must ship the two Noto/Roboto fonts (552 KB) and resolve them from `context.extensionPath`, which means this loader needs a seam rather than a hard-coded path.                                         |
+| Tier C: do the wasm codecs load in plain Node?                            | **Yes, both.** `@jsquash/jpeg` encodes once its `.wasm` is compiled by hand and passed to `init()` (the default `fetch` of a `file:` URL is the browser path). `qpdf-wasm` runs `callMain` from `readFileSync` bytes. Neither wasm file is inside the JS bundle, so both ship as assets.                                                                                |
+| Other things noticed                                                      | A `Buffer()` deprecation warning from a dependency at load time (harmless, but it is noise in the extension host log). The offline bundle externalises only Node built-ins: `fs`, `zlib`, `os`, `path`, `url`, `crypto`, `stream`, `events`, `buffer`.                                                                                                                  |
+
+**What this changes in Phase 1:**
+
+1. The extension's esbuild config aliases the five server-only repositories to
+   stubs. A test reads the metafile and fails on any `server-only`, Prisma,
+   Supabase, `next/*`, `node:dns`, `node:net` or `node:tls` input.
+2. A build-time catalogue (names, descriptions, ids) replaces the `en.json` import,
+   and the production origin is injected, so `catalog_list` returns real URLs.
+3. `pdf-converter`'s font path becomes an injectable seam (a domain change in
+   its own commit, per the gate rule), and the fonts are copied into the VSIX.
+4. Split pdfmake, katex, domino, mammoth and sql-formatter into lazy chunks so
+   activation does not parse 5.9 MB.
+5. Confirm VS Code's bundled Node and its `crypto.subtle` before fixing
+   `engines.vscode`.
+
+**Gate status:** report written, awaiting your review before Phase 1.
 
 ---
 
@@ -449,6 +489,9 @@ DevTool+ use: an activity bar icon, a search box, recent tools, a tool panel,
 and a category tree. On top of that, it plugs into VS Code's own editors
 wherever a native feature does the job better than a panel.
 
+Mockups of the views below, with the assumptions made while drawing them, are in
+[`docs/plans/vscode-ui/`](vscode-ui/README.md).
+
 ```
 ┌─ Activity bar ─┐┌─ TOOLFORGE ─────────────────────────────── ··· ┐
 │                ││ ▾ WORKBENCH                    ⌂  ↻  ⓘ  ⧉     │
@@ -549,6 +592,139 @@ tools only.
 
 ### Phase 1: offline tools (tier A)
 
+**Status (2026-12-12): Workbench, Tools tree and palette flow built; not yet
+opened in a real VS Code.** Done, with tests: the shared classification of every
+catalogue tool (`mcp/domain/surfaces.ts`, rule 20a); the `packages/vscode` Bun
+workspace; the registry reader, command ids, schema-to-controls mapper, output
+planner and per-tool sample inputs; the generated manifest (commands, views,
+view and item menus) and both nls files; the generated catalogue
+(`src/generated/catalogue.json`, 72 tools, both languages, with a drift test);
+the esbuild bundles (extension 5.2 MB minified with the five server
+repositories and the catalogue adapter stubbed, `SITE_URL` fixed at build time;
+webview 0.65 MB unminified); one command per local tool (51) with the palette
+flow; the **Workbench** (sidebar view and editor-area panel, Preact, strict
+nonce CSP, Zod-checked messages both ways, live tools re-running 300 ms after
+the last keystroke and press tools on Run, a highlighted input, a length meter
+with no `maxLength`, refusals shown by name, Copy / Insert / Replace / Open in
+editor / Save, favourites and recent); the **Tools tree**; and the icon set in
+`packages/vscode/media/`. A host test drives the whole conversation against a
+stand-in for `vscode`, and a drift test fails if a registered command is not in
+the manifest or the reverse. Network tools ask for a GitHub sign-in (Phase 2,
+below). **Not done:** editor context menus, `vscode.l10n` for the
+host-side strings (the page itself is bilingual), the PDF font seam, and a launch
+in a real VS Code (needs permission, rule 13) — so **nothing about how the
+Workbench looks or behaves in an editor has been seen**; the checks above prove
+the protocol, the policy and the host, not the pixels.
+
+**Direction from the first look in a real editor (2026-12-12).** The owner's
+view: a tool that works offline in the browser should work offline here, and
+only the **AI tools** should send the reader to the website. So the Workbench
+does the image tools itself, in the webview (Chromium: canvas, file picker, no
+network), as deliberately minimal versions. **Built:** ten image studios in the webview, each a minimal version of the
+site's tool using the site's own pixel code where it exists (`webview/studio/`):
+Compressor, Converter and Resizer (`ImageStudio.tsx`, planned by the pure
+`core/image-plan.ts`), Filters, Colour Extractor, Splitter, Combiner (planned by
+`core/combine-plan.ts`), Blur Placeholder, Favicon Generator (from a picture,
+not the site's text-icon builder) and Blur & Redact (drag to cover areas).
+Nothing is uploaded; a finished file or a set of files goes to the host as base64
+and is saved to a place the reader picks (`saveFile`, `saveFiles` into a chosen
+folder). They are `local` in the extension's catalogue and stay `browser` in the
+shared classification the bots read (`core/studios.ts`; a test ties the two
+together, accepting `browser` or `linkOut`). **Also built:** Protect PDF
+(`webview/studio/PdfStudio.tsx`; it runs in the extension host through the
+site's `protectPdf` and qpdf-wasm, `src/pdf.ts`, and an owner password the
+reader did not type is shown once as a note beside the file) and the four
+hardware testers that need no permission, reusing the site's domain code:
+keyboard, mouse, screen and refresh rate. **Still to do:** the server-backed
+ones as a **minimal online version needing sign-in**: json-server,
+mock-server, graphql-server, shortener, my-ip, speed-test (Phase 2 — they need
+the GitHub identity). Webcam and microphone testers stay on the website: a
+webview cannot be granted the device. The AI tools (background remover,
+watermark remover, image to text, text to speech) stay link-outs. Until each
+is built it still opens the site; 4 do today (text-to-speech, image-to-text, webcam-tester, mic-tester).
+
+**Phase 2 (2026-12-12), built and tested, not yet seen in an editor.** _Server:_
+`mcp/domain/github-token.ts` + `mcp/repository/github-identity.ts` verify a GitHub
+token against `api.github.com/user` (fixed host, 5 s timeout, SHA-256-keyed cache:
+5 min for a good token, 60 s for a refused one, an unreachable GitHub is never
+cached); a first sight of a token spends the calling address's budget _before_
+GitHub is asked, and a limiter that cannot run refuses (rule 10). The named
+refusals are `github_unverified` (401), `github_account_too_new` (403, floor 3
+days), `rate_limited` (429), `github_unreachable` and `unconfigured` (503). A
+verified caller is metered as `gh:<id>`. _Extension:_ `core/remote.ts` (the call,
+each failure its own state: `no_connection`, `timeout`, the four above,
+`server_error`, `bad_response`, and `signed_out` when nothing was sent) and
+`auth.ts` (the editor's own GitHub session, or a pasted fine-grained token kept in
+`SecretStorage` where a fork has no provider). The sign-in prompt appears on the
+first network call only. _Online tools without a sign-in:_ **My IP** (the host
+asks `/api/ip?format=json`) and **Speed Test** (Cloudflare's own engine, in a tab
+of its own whose policy alone may reach `speed.cloudflare.com`; verdicts are the
+site's); both are tier `online` ("Needs internet"). _Hosted fixtures:_ **JSON
+Server** and **GraphQL Server** through `POST /api/ext/hosted`
+(`extension-api/`): create from a document, list mine, copy or open the address,
+delete. Ownership is unchanged — a secret per server — but the editor keeps the
+secrets in `SecretStorage`, and the GitHub account is what is _metered_ (the
+studios' own creation allowance, keyed `gh:<id>`; there is no CAPTCHA, the verified
+account stands in for it). The list answer pairs each server with the secret that
+matched, so a secret whose server was deleted elsewhere is dropped and stops taking
+a slot. A hostile client can ignore the five-server cap by sending fewer secrets;
+the hourly allowance is what bounds volume, as it is on the site. **Mock Server and the
+shortener, built the same day.** _Mock Server_ is **a mock API from an OpenAPI or
+Postman document** — the studio's own import, not its graph editor: an install holds one
+workspace (made on its first server, named "VS Code", recovery key shown once) and each
+document becomes a server in it; list, copy or open, new key, delete. The import was lifted
+out of the action into `mock-server/repository/import.ts` so the action (cookie ownership)
+and the extension (secret ownership) share it. _The shortener_ (`POST /api/ext/links`):
+create (target, custom name, password, end date), list, re-point; the owner is whoever holds
+the **edit token**, kept in `SecretStorage`; there is no delete, as on the site. There is no
+CAPTCHA, so creation is metered by an hourly allowance (10 per account, 30 per address,
+`MCP_IP_SALT`, namespace `ext:links:create`) that is spent _before_ the deliberately slow
+password hash. **Access:** a hosted server is private from the moment it exists, so creating
+one now chooses Open or Private, and a private one returns its key once (`X-ToolForge-Key`);
+"New key" rotates it. Without this the first version of the JSON and GraphQL servers made
+servers nobody could call. **Signed in = "online":** once a sign-in exists (silently checked
+at start-up and on every change of the editor's GitHub sessions), the tree and the page show
+"online" beside a sign-in tool instead of "sign-in". **Still open:** none of the pages has been
+run in a real window, and the rate-limit SQL has never run against real Postgres.
+
+Every tool now carries **the site's own icon** (Tabler, rendered at build time
+from the same map the site uses, `tools/components/tool-icons.ts`): inline in
+the page in the editor's text colour, and as light/dark SVG files in
+`media/tool-icons/` for the tree (a tree icon cannot be `currentColor`).
+Both are generated, and a test fails if the committed files drift.
+
+**The activity-bar icon** is the same brand art with the anvil filled solid and
+the gear and shield drawn at about half strength, so the anvil reads as an anvil
+at 24 px (the anvil's enclosed regions are found by flood-fill of the art, not
+redrawn). The file is 48 px, exactly twice the 24 px VS Code draws, so a 1×
+screen averages 2×2 instead of aliasing a larger one.
+
+**A defect the first launch showed:** the Workbench sat on its "…" placeholder
+and clicking a tool did nothing. The page asked the host for its data before
+its own message listener existed (Preact runs an effect after the first paint),
+so the reply was dropped. The page now asks from inside the effect that
+subscribes, and an `openTool` that arrives before the data is kept.
+
+**Deviation from §6.0, decided while building:** the webview uses Preact and its
+own small stylesheet over the `--vscode-*` variables, not
+`@vscode-elements/elements`. The Workbench needs a form, tabs, a list and four
+buttons, and a custom-element library would be most of the bundle for a few
+controls. Revisit if a control proves hard to make accessible by hand.
+
+**A defect the host test caught:** one tool's schema description was longer than
+the protocol's 600-character ceiling, so the whole `init` message failed
+validation and the Workbench would have opened blank. The ceiling is now 4000,
+and a test checks every tool view against the protocol.
+
+**Icons.** All three come from `public/toolforge-art.png`, not a redraw. The
+activity-bar icon is `activity-bar-v2.png` (renamed once so an editor that cached the old image fetches the new one), a mask: VS Code ignores its colour and
+tints the alpha channel to the theme, so one file serves dark, light and high
+contrast. The strokes of the art become the alpha, lightly thickened. The art
+is fine detail, so at 24 px on a 1x screen it reads busy; it is clean at 48 px.
+The editor-area panel tab is not masked, so it has `panel-light.png` and
+`panel-dark.png`. `icon.png` is the 256 px marketplace icon. The status-bar
+item can only use a built-in codicon unless a product icon font is shipped.
+
 - Bun workspace, `packages/vscode`, esbuild bundle, `engines.vscode` set
   conservatively (forks lag upstream; target what current Cursor/Windsurf
   ship). Commands from `contributes` activate the extension implicitly, so
@@ -586,10 +762,21 @@ tools only.
 - **Settings:** `toolforge.output`, `toolforge.serverUrl` (default: production;
   overridable for self-hosting and local development).
 
+- **Works with no internet (tier A's promise).** Activation, the tool list,
+  search, favourites and every tier A tool make **no network request**. The only
+  things that ever touch the network are a tier B call and the sign-in it asks
+  for. Fonts the PDF converter needs ship inside the VSIX and resolve from
+  `context.extensionPath` (the Phase 0 `font_unavailable` finding). The
+  catalogue view and production origin are baked in at build time, so nothing
+  is fetched to render a URL.
+
 **Done when:** every tier A operation runs from both the Workbench and the
 palette with defaults, and returns the same result the MCP endpoint returns for
-the same arguments. A parity test runs each tool through both paths. The
-Workbench has been checked by eye in a light, a dark and a high-contrast theme;
+the same arguments. A parity test runs each tool through both paths. A second
+test builds the tier A registry with `fetch`, `node:http`, `node:https` and
+`node:net` replaced by functions that throw, then runs every tool once with a
+sample input; it fails if any tool reaches for the network. The Workbench has
+been checked by eye in a light, a dark and a high-contrast theme;
 this needs a VS Code launch, which needs permission each time (rule 13).
 
 ### Phase 2: network tools via GitHub sign-in (tier B)
@@ -625,8 +812,23 @@ Server side (in `src/modules/mcp/`):
   per-address and per-tool buckets. A refusal from any bucket refuses the call.
 - `logEvent` for each refusal kind. Never log the token.
 
+- **No internet is a state, not a failure.** Tier B tools stay in the tree with
+  a "needs internet" marker rather than disappearing. A call that cannot reach
+  the server returns its own named refusal, `no_connection`, distinct from
+  `signed_out`, `rate_limited` and the server's own refusals (rule 28). It
+  shows as a notification naming the cause, never an engine message. A
+  connection check runs only when a tier B tool is invoked, never at startup.
+- **Signing in is optional for everything else.** The GitHub prompt appears on
+  the first tier B call only. Dismissing it leaves that tool disabled and
+  affects no tier A tool.
+- **Timeouts are short and cancellable.** A tier B call has a timeout well under
+  the server's, and the user can cancel it from the progress notification, so a
+  flaky connection never leaves the editor waiting on a request.
+
 **Done when:** all 5 network operations work from the extension when signed
-in; each refusal above is covered by a domain test with an injected fetch; and
+in; each refusal above, including `no_connection`, is covered by a domain test
+with an injected fetch; with the network cut, every tier A tool still runs and every
+tier B tool shows the marker; and
 the existing MCP access tests are still green.
 
 ### Phase 3: tier C and D
@@ -639,6 +841,46 @@ the existing MCP access tests are still green.
   The domain functions run on the file's bytes and the result goes to a save
   dialog beside the original. One tool first (image-compressor), then the rest.
   Each is its own small change.
+
+**Built (model and video tools, 2026-12-12).** The **Background Remover** runs the
+site's own segmentation (`tools/domain/segmentation.ts`, IMG.LY's model) and
+compositor in the page: transparent, solid colour or blurred background, saved as
+PNG, WebP or JPEG. It needs to fetch the model (42, 84 or 168 MB; the size is shown
+first) from `staticimgly.com` and run WebAssembly, which the Workbench's strict
+policy forbids, so it opens in **its own editor tab** whose policy alone adds
+`connect-src https://staticimgly.com`, `'wasm-unsafe-eval'`, and `blob:` for
+scripts and workers (`buildContentSecurityPolicy({ models: true })`, tested to
+allow no other host). The **Watermark Remover** keeps the AI picture tab on the
+website and brings the two offline halves: the Gemini picture (finds the mark in
+any corner and restores what is under it, as a PNG) and the video tab (mediabunny
+and WebCodecs, clips up to 60 s and 128 MB, corner chosen by the reader). Both run
+in the normal Workbench page. **Not checked in a window, and the likely
+trouble:** the model download and run inside a webview (the runtime imports a
+script from a blob it fetched, and WebGPU may be absent); and the video tab,
+because the editor's Electron may not include an H.264 decoder or encoder, in which
+case a typical Veo MP4 is refused with "this editor cannot decode that kind of
+video" and the website is the answer. The page bundle grew from 0.8 MB to 3.2 MB
+for these two (the model runtime and mediabunny).
+
+**Built (Explorer menu, 2026-12-12).** Right-clicking a file shows a **ToolForge**
+submenu whose entries depend on the file (`core/files.ts` holds the table; the
+manifest's `when` clauses are generated from it and a test ties the two). Pictures:
+compress, convert to WebP / PNG / JPEG, resize, remove location and camera data.
+PDF: protect with a password. Text, JSON, Markdown, HTML, SQL: format, minify,
+sort lines, Base64, to PDF, to HTML / Markdown. Any file: a SHA-256 checksum.
+**Suggest…** at the top of the submenu ranks the choices from the file itself (a
+large PNG, a photo with a GPS position, one-line JSON, Base64-looking text) and
+hides nothing. The rules: the original is never changed; the result is a new file
+in the same folder under a free name (`photo-compressed.webp`, then
+`photo-compressed-2.webp`); a compression that would not be smaller is reported
+and not written; several selected files are processed in one batch. Text, PDF and
+metadata work run in the extension host (`file-actions.ts`, against ports so the
+behaviour is tested in memory); picture work needs a canvas, so it runs in a short
+tab that shows progress and closes itself (`picture-jobs.ts`, `webview/Job.tsx`),
+one picture at a time. **Not checked in a window yet:** the menu itself, the
+picture tab opening and closing, and how it looks when several editors are open.
+Pictures are re-encoded with the browser's canvas, not the site's WebAssembly
+codecs, so a compression is a little less tight than on the website.
 
 ### Phase 4: publishing
 
@@ -653,6 +895,31 @@ the existing MCP access tests are still green.
 ---
 
 ## 7. Phase 5–6 — the bots
+
+### Status (2026-12-12): built, not yet run against either platform
+
+Both bots are written and tested in memory (`src/modules/bots/`, reasoning in
+[`docs/case-studies/bots.md`](../case-studies/bots.md)); nothing has run against
+Telegram or Discord, and the migration `20261212000000_chat_bots` has not been
+applied. Where the build differs from the text below:
+
+- **No grammY.** A lean `fetch` client (`repository/telegram-api.ts`) with the
+  handler written against ports, so every branch is tested without a network.
+- **No `BotUpdate` table.** Retried-update de-duplication spends a limit-of-one
+  counter in `service_quota` (`bots:update`), which the limits already use.
+  `BotScheduledDeletion` and `BotUserSetting` are the two tables.
+- **New variable `TELEGRAM_BOT_USERNAME`** (to tell this bot's commands from
+  another's in a group and to build the `t.me/<bot>?start=` link). Discord's
+  running endpoint needs only `DISCORD_PUBLIC_KEY`; `DISCORD_APP_ID` and
+  `DISCORD_BOT_TOKEN` are read only by `scripts/register-discord.ts`, because an
+  interaction's own token authorises replying to it. The bots are metered with
+  the existing `MCP_IP_SALT`.
+- **Discord Share is a public follow-up**, not a channel post, so it needs no
+  permission in the channel.
+- **Not built:** Telegram's _Decode instead_ result button, and a Discord
+  settings command.
+- Every cap this section names (4,096 / 2,000, 64-byte callback data, 100
+  commands, 25 subcommands, 8,000 characters) is held by a test.
 
 ### 7.1 Shared design
 
@@ -941,6 +1208,7 @@ Added to `example.env` and the environment table in the same change (rule 18):
 | ------------------------- | ----------------------------------- |
 | `TELEGRAM_BOT_TOKEN`      | Telegram route, register script     |
 | `TELEGRAM_WEBHOOK_SECRET` | Telegram route, register script     |
+| `TELEGRAM_BOT_USERNAME`   | Telegram route (added in the build) |
 | `DISCORD_APP_ID`          | Discord route, register script      |
 | `DISCORD_PUBLIC_KEY`      | Discord route                       |
 | `DISCORD_BOT_TOKEN`       | Discord follow-ups, register script |

@@ -3,9 +3,7 @@
  *
  * One union for every surface that will ever call a registry tool, so the
  * access decision and the rate limiter are written once against it rather than
- * once per surface. Today there are two members. The VS Code extension, the
- * Telegram bot and the Discord bot each add theirs in the phase that ships them;
- * adding a member here is what makes the compiler point at every `switch` that
+ * once per surface. One member per surface that can call a registry tool; adding a member here is what makes the compiler point at every `switch` that
  * has to learn about it.
  *
  * **`anonymous` means "nobody was verified", not "nobody sent anything".** A
@@ -13,12 +11,27 @@
  * token is checked per tool, by `decideMcpAccess`, because it grants nothing
  * about *who* the caller is and so has no identity to meter.
  *
+ * **`github` is a person signed in to the VS Code extension** with the editor's
+ * own GitHub sign-in. `githubId` is GitHub's numeric account id, which is stable
+ * when the login name changes; it is verified against GitHub on each new token
+ * (see `github-token.ts`) and never taken from anything the caller says.
+ *
+ * **`telegram` and `discord` are people on the two chat bots**, identified by the
+ * id the platform verified — Telegram's numeric user id, and Discord's snowflake
+ * kept as a string because it does not fit a JavaScript number exactly. Neither
+ * is a credential: the bots authenticate the *platform* (a webhook secret, an
+ * Ed25519 signature) and then trust the id inside what it sent.
+ *
  * **`account` is a person who signed in.** `userId` is the `sub` of a token the
  * authorization server issued to an OAuth client — an opaque identifier, never
  * an email address, so it is safe to log and to hash into a counter.
  */
 export type CallerIdentity =
-    { readonly kind: "anonymous" } | { readonly kind: "account"; readonly userId: string };
+    | { readonly kind: "anonymous" }
+    | { readonly kind: "account"; readonly userId: string }
+    | { readonly kind: "github"; readonly githubId: number }
+    | { readonly kind: "telegram"; readonly telegramId: number }
+    | { readonly kind: "discord"; readonly discordId: string };
 
 export const ANONYMOUS_CALLER: CallerIdentity = { kind: "anonymous" };
 
@@ -31,5 +44,16 @@ export const ANONYMOUS_CALLER: CallerIdentity = { kind: "anonymous" };
  * a bucket.
  */
 export function callerRateKey(caller: CallerIdentity): string | null {
-    return caller.kind === "account" ? `acct:${caller.userId}` : null;
+    switch (caller.kind) {
+        case "account":
+            return `acct:${caller.userId}`;
+        case "github":
+            return `gh:${caller.githubId}`;
+        case "telegram":
+            return `tg:${caller.telegramId}`;
+        case "discord":
+            return `dc:${caller.discordId}`;
+        case "anonymous":
+            return null;
+    }
 }

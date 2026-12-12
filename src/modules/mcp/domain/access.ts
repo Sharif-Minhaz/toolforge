@@ -39,7 +39,7 @@ export function decideMcpAccess(
     presented: string | null,
     configured: string,
 ): McpAccessDecision {
-    if (kind === "offline" || caller.kind === "account") {
+    if (kind === "offline" || caller.kind !== "anonymous") {
         return { allowed: true };
     }
 

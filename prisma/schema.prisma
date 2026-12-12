@@ -629,3 +629,38 @@ model GraphqlServerLog {
   @@index([serverId, createdAt(sort: Desc)])
   @@map("graphql_server_logs")
 }
+
+/// What a person has told the chat bots about themselves: how long a secret
+/// they asked for stays in the chat, and the language they prefer over the one
+/// their client announces. One row per person per platform, written only when
+/// they open `/settings`, so a person who never does has no row and gets the
+/// defaults.
+model BotUserSetting {
+  /// `telegram` or `discord`. Part of the key because the two platforms' ids
+  /// are both just numbers and must never meet.
+  platform           String
+  userId             String   @map("user_id")
+  /// Seconds before a secret result is deleted from a private chat.
+  deleteAfterSeconds Int      @default(600) @map("delete_after_seconds")
+  /// `en`, `bn`, or null for "whatever my client says".
+  language           String?
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@id([platform, userId])
+  @@map("bot_user_setting")
+}
+
+/// A Telegram message the bot has promised to delete, and when. A serverless
+/// function cannot sleep ten minutes, so the promise is a row: every incoming
+/// webhook deletes what is due, and a cron sweep catches the quiet hours.
+model BotScheduledDeletion {
+  id        String   @id @default(cuid())
+  /// Telegram chat ids are 64-bit; stored as text so nothing rounds them.
+  chatId    String   @map("chat_id")
+  messageId Int      @map("message_id")
+  dueAt     DateTime @map("due_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([dueAt])
+  @@map("bot_scheduled_deletion")
+}

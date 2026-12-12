@@ -1,0 +1,1459 @@
+{
+    "icons": {
+        "fingerprint": "<path d=\"M18.9 7a8 8 0 0 1 1.1 5v1a6 6 0 0 0 .8 3\"></path><path d=\"M8 11a4 4 0 0 1 8 0v1a10 10 0 0 0 2 6\"></path><path d=\"M12 11v2a14 14 0 0 0 2.5 8\"></path><path d=\"M8 15a18 18 0 0 0 1.8 6\"></path><path d=\"M4.9 19a22 22 0 0 1 -.9 -7v-1a8 8 0 0 1 12 -6.95\"></path>",
+        "binary": "<path d=\"M11 10v-5h-1m8 14v-5h-1\"></path><path d=\"M15 5.5a.5 .5 0 0 1 .5 -.5h2a.5 .5 0 0 1 .5 .5v4a.5 .5 0 0 1 -.5 .5h-2a.5 .5 0 0 1 -.5 -.5l0 -4\"></path><path d=\"M10 14.5a.5 .5 0 0 1 .5 -.5h2a.5 .5 0 0 1 .5 .5v4a.5 .5 0 0 1 -.5 .5h-2a.5 .5 0 0 1 -.5 -.5l0 -4\"></path><path d=\"M6 10h.01m-.01 9h.01\"></path>",
+        "key": "<path d=\"M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0\"></path><path d=\"M15 9h.01\"></path>",
+        "hash": "<path d=\"M5 9l14 0\"></path><path d=\"M5 15l14 0\"></path><path d=\"M11 4l-4 16\"></path><path d=\"M17 4l-4 16\"></path>",
+        "shield": "<path d=\"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3\"></path><path d=\"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"></path><path d=\"M12 12l0 2.5\"></path>",
+        "certificate": "<path d=\"M12 15a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"></path><path d=\"M13 17.5v4.5l2 -1.5l2 1.5v-4.5\"></path><path d=\"M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73\"></path><path d=\"M6 9l12 0\"></path><path d=\"M6 12l3 0\"></path><path d=\"M6 15l2 0\"></path>",
+        "lock-code": "<path d=\"M11.5 21h-4.5a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2\"></path><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"></path><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"></path><path d=\"M20 21l2 -2l-2 -2\"></path><path d=\"M17 17l-2 2l2 2\"></path>",
+        "braces": "<path d=\"M7 4a2 2 0 0 0 -2 2v3a2 3 0 0 1 -2 3a2 3 0 0 1 2 3v3a2 2 0 0 0 2 2\"></path><path d=\"M17 4a2 2 0 0 1 2 2v3a2 3 0 0 0 2 3a2 3 0 0 0 -2 3v3a2 2 0 0 1 -2 2\"></path>",
+        "link": "<path d=\"M9 15l6 -6\"></path><path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\"></path><path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\"></path>",
+        "world": "<path d=\"M19.5 7a9 9 0 0 0 -7.5 -4a8.991 8.991 0 0 0 -7.484 4\"></path><path d=\"M11.5 3a16.989 16.989 0 0 0 -1.826 4\"></path><path d=\"M12.5 3a16.989 16.989 0 0 1 1.828 4\"></path><path d=\"M19.5 17a9 9 0 0 1 -7.5 4a8.991 8.991 0 0 1 -7.484 -4\"></path><path d=\"M11.5 21a16.989 16.989 0 0 1 -1.826 -4\"></path><path d=\"M12.5 21a16.989 16.989 0 0 0 1.828 -4\"></path><path d=\"M2 10l1 4l1.5 -4l1.5 4l1 -4\"></path><path d=\"M17 10l1 4l1.5 -4l1.5 4l1 -4\"></path><path d=\"M9.5 10l1 4l1.5 -4l1.5 4l1 -4\"></path>",
+        "terminal": "<path d=\"M8 9l3 3l-3 3\"></path><path d=\"M13 15l3 0\"></path><path d=\"M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -12\"></path>",
+        "docker": "<path d=\"M22 12.54c-1.804 -.345 -2.701 -1.08 -3.523 -2.94c-.487 .696 -1.102 1.568 -.92 2.4c.028 .238 -.32 1 -.557 1h-14c0 5.208 3.164 7 6.196 7c4.124 .022 7.828 -1.376 9.854 -5c1.146 -.101 2.296 -1.505 2.95 -2.46\"></path><path d=\"M5 10h3v3h-3l0 -3\"></path><path d=\"M8 10h3v3h-3l0 -3\"></path><path d=\"M11 10h3v3h-3l0 -3\"></path><path d=\"M8 7h3v3h-3l0 -3\"></path><path d=\"M11 7h3v3h-3l0 -3\"></path><path d=\"M11 4h3v3h-3l0 -3\"></path><path d=\"M4.571 18c1.5 0 2.047 -.074 2.958 -.78\"></path><path d=\"M10 16l0 .01\"></path>",
+        "markdown": "<path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10\"></path><path d=\"M7 15v-6l2 2l2 -2v6\"></path><path d=\"M14 13l2 2l2 -2m-2 2v-6\"></path>",
+        "html": "<path d=\"M13 16v-8l2 5l2 -5v8\"></path><path d=\"M1 16v-8\"></path><path d=\"M5 8v8\"></path><path d=\"M1 12h4\"></path><path d=\"M7 8h4\"></path><path d=\"M9 8v8\"></path><path d=\"M20 8v8h3\"></path>",
+        "sql": "<path d=\"M12 8a2 2 0 0 1 2 2v4a2 2 0 1 1 -4 0v-4a2 2 0 0 1 2 -2\"></path><path d=\"M17 8v8h4\"></path><path d=\"M13 15l1 1\"></path><path d=\"M3 15a1 1 0 0 0 1 1h2a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1\"></path>",
+        "file-pdf": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"></path><path d=\"M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4\"></path><path d=\"M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6\"></path><path d=\"M17 18h2\"></path><path d=\"M20 15h-3v6\"></path><path d=\"M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1\"></path>",
+        "regex": "<path d=\"M6.5 15a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0 -5\"></path><path d=\"M17 7.875l3 -1.687\"></path><path d=\"M17 7.875v3.375\"></path><path d=\"M17 7.875l-3 -1.687\"></path><path d=\"M17 7.875l3 1.688\"></path><path d=\"M17 4.5v3.375\"></path><path d=\"M17 7.875l-3 1.688\"></path>",
+        "text": "<path d=\"M3 7v-2h13v2\"></path><path d=\"M10 5v14\"></path><path d=\"M12 19h-4\"></path><path d=\"M15 13v-1h6v1\"></path><path d=\"M18 12v7\"></path><path d=\"M17 19h2\"></path>",
+        "palette": "<path d=\"M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25\"></path><path d=\"M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"></path><path d=\"M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"></path><path d=\"M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"></path>",
+        "clock": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"></path><path d=\"M12 12l3 2\"></path><path d=\"M12 7v5\"></path>",
+        "calendar": "<path d=\"M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4\"></path><path d=\"M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"></path><path d=\"M15 3v4\"></path><path d=\"M7 3v4\"></path><path d=\"M3 11h16\"></path><path d=\"M18 16.496v1.504l1 1\"></path>",
+        "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"></path><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"></path><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"></path>",
+        "dice": "<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14\"></path><path d=\"M8 8.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\"></path><path d=\"M15 8.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\"></path><path d=\"M15 15.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\"></path><path d=\"M8 15.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\"></path><path d=\"M11.5 12a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0\" fill=\"currentColor\"></path>",
+        "qrcode": "<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"></path><path d=\"M7 17l0 .01\"></path><path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"></path><path d=\"M7 7l0 .01\"></path><path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"></path><path d=\"M17 7l0 .01\"></path><path d=\"M14 14l3 0\"></path><path d=\"M20 14l0 .01\"></path><path d=\"M14 14l0 3\"></path><path d=\"M14 20l3 0\"></path><path d=\"M17 17l3 0\"></path><path d=\"M20 17l0 3\"></path>",
+        "scissors": "<path d=\"M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"></path><path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"></path><path d=\"M8.6 8.6l10.4 10.4\"></path><path d=\"M8.6 15.4l10.4 -10.4\"></path>",
+        "slug": "<path d=\"M14 15.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0\"></path><path d=\"M3 19v-10.5a3.5 3.5 0 0 1 7 0v10.5\"></path><path d=\"M3 13h7\"></path><path d=\"M21 12v7\"></path>",
+        "case": "<path d=\"M3 15.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0\"></path><path d=\"M14 19v-10.5a3.5 3.5 0 0 1 7 0v10.5\"></path><path d=\"M14 13h7\"></path><path d=\"M10 12v7\"></path>",
+        "sort": "<path d=\"M15 10v-5c0 -1.38 .62 -2 2 -2s2 .62 2 2v5m0 -3h-4\"></path><path d=\"M19 21h-4l4 -7h-4\"></path><path d=\"M4 15l3 3l3 -3\"></path><path d=\"M7 6v12\"></path>",
+        "math": "<path d=\"M3 19a2 2 0 0 0 2 2c2 0 2 -4 3 -9s1 -9 3 -9a2 2 0 0 1 2 2\"></path><path d=\"M5 12h6\"></path><path d=\"M15 12l6 6\"></path><path d=\"M15 18l6 -6\"></path>",
+        "diff": "<path d=\"M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"></path><path d=\"M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"></path><path d=\"M11 6h5a2 2 0 0 1 2 2v8\"></path><path d=\"M14 9l-3 -3l3 -3\"></path><path d=\"M13 18h-5a2 2 0 0 1 -2 -2v-8\"></path><path d=\"M10 15l3 3l-3 3\"></path>",
+        "compress": "<path d=\"M5 9l4 0l0 -4\"></path><path d=\"M3 3l6 6\"></path><path d=\"M5 15l4 0l0 4\"></path><path d=\"M3 21l6 -6\"></path><path d=\"M19 9l-4 0l0 -4\"></path><path d=\"M15 9l6 -6\"></path><path d=\"M19 15l-4 0l0 4\"></path><path d=\"M15 15l6 6\"></path>",
+        "transform": "<path d=\"M3 6a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"></path><path d=\"M21 11v-3a2 2 0 0 0 -2 -2h-6l3 3m0 -6l-3 3\"></path><path d=\"M3 13v3a2 2 0 0 0 2 2h6l-3 -3m0 6l3 -3\"></path><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"></path>",
+        "browser": "<path d=\"M4 8h16\"></path><path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"></path><path d=\"M8 4v4\"></path>",
+        "crop": "<path d=\"M8 5v10a1 1 0 0 0 1 1h10\"></path><path d=\"M5 8h10a1 1 0 0 1 1 1v10\"></path>",
+        "filters": "<path d=\"M13.58 13.79c.27 .68 .42 1.43 .42 2.21c0 1.77 -.77 3.37 -2 4.46a5.93 5.93 0 0 1 -4 1.54c-3.31 0 -6 -2.69 -6 -6c0 -2.76 1.88 -5.1 4.42 -5.79\"></path><path d=\"M17.58 10.21c2.54 .69 4.42 3.03 4.42 5.79c0 3.31 -2.69 6 -6 6a5.93 5.93 0 0 1 -4 -1.54\"></path><path d=\"M6 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\"></path>",
+        "eyedropper": "<path d=\"M11 7l6 6\"></path><path d=\"M4 16l11.7 -11.7a1 1 0 0 1 1.4 0l2.6 2.6a1 1 0 0 1 0 1.4l-11.7 11.7h-4v-4\"></path>",
+        "layout-grid": "<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"></path><path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"></path><path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"></path><path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"></path>",
+        "layers": "<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\"></path><path d=\"M4 12l8 4l8 -4\"></path><path d=\"M4 16l8 4l8 -4\"></path>",
+        "eye-off": "<path d=\"M10.585 10.587a2 2 0 0 0 2.829 2.828\"></path><path d=\"M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87\"></path><path d=\"M3 3l18 18\"></path>",
+        "broadcast": "<path d=\"M18.364 19.364a9 9 0 1 0 -12.728 0\"></path><path d=\"M15.536 16.536a5 5 0 1 0 -7.072 0\"></path><path d=\"M11 13a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"></path>",
+        "list-search": "<path d=\"M11 15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"></path><path d=\"M18.5 18.5l2.5 2.5\"></path><path d=\"M4 6h16\"></path><path d=\"M4 12h4\"></path><path d=\"M4 18h4\"></path>",
+        "background": "<path d=\"M4 8l4 -4\"></path><path d=\"M14 4l-10 10\"></path><path d=\"M4 20l16 -16\"></path><path d=\"M20 10l-10 10\"></path><path d=\"M20 16l-4 4\"></path>",
+        "blur": "<path d=\"M12 21a9.01 9.01 0 0 0 2.32 -.302a9 9 0 0 0 1.74 -16.733a9 9 0 1 0 -4.06 17.035\"></path><path d=\"M12 3v17\"></path><path d=\"M12 12h9\"></path><path d=\"M12 9h8\"></path><path d=\"M12 6h6\"></path><path d=\"M12 18h6\"></path><path d=\"M12 15h8\"></path>",
+        "eraser": "<path d=\"M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3\"></path><path d=\"M18 13.3l-6.3 -6.3\"></path>",
+        "speech": "<path d=\"M15 8a5 5 0 0 1 0 8\"></path><path d=\"M17.7 5a9 9 0 0 1 0 14\"></path><path d=\"M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5\"></path>",
+        "scan": "<path d=\"M8 12h8\"></path><path d=\"M8 9h6\"></path><path d=\"M8 15h4\"></path><path d=\"M3 7v-2a2 2 0 0 1 2 -2h2\"></path><path d=\"M3 17v2a2 2 0 0 0 2 2h2\"></path><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"></path><path d=\"M17 21h2a2 2 0 0 0 2 -2v-2\"></path>",
+        "radar": "<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"></path><path d=\"M15.51 15.56a5 5 0 1 0 -3.51 1.44\"></path><path d=\"M18.832 17.86a9 9 0 1 0 -6.832 3.14\"></path><path d=\"M12 12v9\"></path>",
+        "database": "<path d=\"M4 6c0 1.657 3.582 3 8 3s8 -1.343 8 -3s-3.582 -3 -8 -3s-8 1.343 -8 3\"></path><path d=\"M4 6v6c0 1.657 3.582 3 8 3c.21 0 .42 -.003 .626 -.01\"></path><path d=\"M20 11.5v-5.5\"></path><path d=\"M4 12v6c0 1.657 3.582 3 8 3\"></path><path d=\"M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"></path><path d=\"M19.001 15.5v1.5\"></path><path d=\"M19.001 21v1.5\"></path><path d=\"M22.032 17.25l-1.299 .75\"></path><path d=\"M17.27 20l-1.3 .75\"></path><path d=\"M15.97 17.25l1.3 .75\"></path><path d=\"M20.733 20l1.3 .75\"></path>",
+        "sitemap": "<path d=\"M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2\"></path><path d=\"M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2\"></path><path d=\"M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2\"></path><path d=\"M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1\"></path><path d=\"M12 9l0 3\"></path>",
+        "globe": "<path d=\"M7 9a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\"></path><path d=\"M5.75 15a8.015 8.015 0 1 0 9.25 -13\"></path><path d=\"M11 17v4\"></path><path d=\"M7 21h8\"></path>",
+        "world-pin": "<path d=\"M20.972 11.291a9 9 0 1 0 -8.322 9.686\"></path><path d=\"M3.6 9h16.8\"></path><path d=\"M3.6 15h8.9\"></path><path d=\"M11.5 3a17 17 0 0 0 0 18\"></path><path d=\"M12.5 3a16.986 16.986 0 0 1 2.578 9.018\"></path><path d=\"M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879\"></path><path d=\"M19 18v.01\"></path>",
+        "lock-access": "<path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\"></path><path d=\"M4 16v2a2 2 0 0 0 2 2h2\"></path><path d=\"M16 4h2a2 2 0 0 1 2 2v2\"></path><path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\"></path><path d=\"M8 12a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -3\"></path><path d=\"M10 11v-2a2 2 0 1 1 4 0v2\"></path>",
+        "bangla": "<path d=\"M14 12c.904 -.027 3 2 3 7\"></path><path d=\"M10 11c0 -.955 0 -2 .786 -2.677c1.262 -1.089 3.025 .55 3.2 2.06c.086 .741 -.215 3.109 -1.489 4.527c-.475 .53 -.904 .992 -1.711 1.074c-.75 .076 -1.364 -.122 -2.076 -.588c-1.138 -.743 -2.327 -1.997 -3.336 -3.73c-1.078 -1.849 -1.66 -3.113 -2.374 -5.666\"></path><path d=\"M7.37 7.072c.769 -.836 5.246 -4.094 8.4 -.202c.382 .472 .573 .708 .9 1.63c.326 .921 .326 1.562 .326 2.844v7.656\"></path><path d=\"M17 10c0 -1.989 1.5 -4 4 -4\"></path>",
+        "number": "<path d=\"M3 10l2 -2v8\"></path><path d=\"M9 8h3a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h3\"></path><path d=\"M17 8h2.5a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1 -1.5 1.5h-1.5h1.5a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1 -1.5 1.5h-2.5\"></path>",
+        "land": "<path d=\"M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75\"></path><path d=\"M9 12v2\"></path><path d=\"M6 12v3\"></path><path d=\"M12 12v3\"></path><path d=\"M18 12v3\"></path><path d=\"M15 12v2\"></path><path d=\"M3 3v4\"></path><path d=\"M3 5h18\"></path><path d=\"M21 3v4\"></path>",
+        "photo-shield": "<path d=\"M15 8h.01\"></path><path d=\"M11.5 20h-4.5a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3h10a3 3 0 0 1 3 3v4\"></path><path d=\"M4 15l4 -4c.928 -.893 2.072 -.893 3 0l1.5 1.5\"></path><path d=\"M22 16c0 4 -2.5 6 -3.5 6s-3.5 -2 -3.5 -6c1 0 2.5 -.5 3.5 -1.5c1 1 2.5 1.5 3.5 1.5\"></path>",
+        "speedtest": "<path d=\"M5.636 19.364a9 9 0 1 1 12.728 0\"></path><path d=\"M16 9l-4 4\"></path>",
+        "calendar-user": "<path d=\"M12 21h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4.5\"></path><path d=\"M16 3v4\"></path><path d=\"M8 3v4\"></path><path d=\"M4 11h16\"></path><path d=\"M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"></path><path d=\"M22 22a2 2 0 0 0 -2 -2h-2a2 2 0 0 0 -2 2\"></path>",
+        "coins": "<path d=\"M9 14c0 1.657 2.686 3 6 3s6 -1.343 6 -3s-2.686 -3 -6 -3s-6 1.343 -6 3\"></path><path d=\"M9 14v4c0 1.656 2.686 3 6 3s6 -1.344 6 -3v-4\"></path><path d=\"M3 6c0 1.072 1.144 2.062 3 2.598s4.144 .536 6 0c1.856 -.536 3 -1.526 3 -2.598c0 -1.072 -1.144 -2.062 -3 -2.598s-4.144 -.536 -6 0c-1.856 .536 -3 1.526 -3 2.598\"></path><path d=\"M3 6v10c0 .888 .772 1.45 2 2\"></path><path d=\"M3 11c0 .888 .772 1.45 2 2\"></path>",
+        "share": "<path d=\"M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"></path><path d=\"M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"></path><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"></path><path d=\"M8.7 10.7l6.6 -3.4\"></path><path d=\"M8.7 13.3l6.6 3.4\"></path>",
+        "server": "<path d=\"M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2\"></path><path d=\"M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2\"></path><path d=\"M7 8l0 .01\"></path><path d=\"M7 16l0 .01\"></path><path d=\"M11 8h6\"></path><path d=\"M11 16h6\"></path>",
+        "graph": "<path d=\"M10 19a2 2 0 1 0 -4 0a2 2 0 0 0 4 0\"></path><path d=\"M18 5a2 2 0 1 0 -4 0a2 2 0 0 0 4 0\"></path><path d=\"M10 5a2 2 0 1 0 -4 0a2 2 0 0 0 4 0\"></path><path d=\"M6 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0\"></path><path d=\"M18 19a2 2 0 1 0 -4 0a2 2 0 0 0 4 0\"></path><path d=\"M14 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0\"></path><path d=\"M22 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0\"></path><path d=\"M6 12h4\"></path><path d=\"M14 12h4\"></path><path d=\"M15 7l-2 3\"></path><path d=\"M9 7l2 3\"></path><path d=\"M11 14l-2 3\"></path><path d=\"M13 14l2 3\"></path>",
+        "hex": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"></path><path d=\"M9 13a1 1 0 0 1 1 -1h1a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1l0 -3\"></path><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2\"></path><path d=\"M15 12v5\"></path>",
+        "cube": "<path d=\"M6 17.6l-2 -1.1v-2.5\"></path><path d=\"M4 10v-2.5l2 -1.1\"></path><path d=\"M10 4.1l2 -1.1l2 1.1\"></path><path d=\"M18 6.4l2 1.1v2.5\"></path><path d=\"M20 14v2.5l-2 1.12\"></path><path d=\"M14 19.9l-2 1.1l-2 -1.1\"></path><path d=\"M12 12l2 -1.1\"></path><path d=\"M18 8.6l2 -1.1\"></path><path d=\"M12 12l0 2.5\"></path><path d=\"M12 18.5l0 2.5\"></path><path d=\"M12 12l-2 -1.12\"></path><path d=\"M6 8.6l-2 -1.1\"></path>",
+        "keyboard": "<path d=\"M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2l0 -8\"></path><path d=\"M6 10l0 .01\"></path><path d=\"M10 10l0 .01\"></path><path d=\"M14 10l0 .01\"></path><path d=\"M18 10l0 .01\"></path><path d=\"M6 14l0 .01\"></path><path d=\"M18 14l0 .01\"></path><path d=\"M10 14l4 .01\"></path>",
+        "mouse": "<path d=\"M6 7a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4l0 -10\"></path><path d=\"M12 7l0 4\"></path>",
+        "monitor": "<path d=\"M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10\"></path><path d=\"M7 20h10\"></path><path d=\"M9 16v4\"></path><path d=\"M15 16v4\"></path>",
+        "gauge": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"></path><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"></path><path d=\"M13.41 10.59l2.59 -2.59\"></path><path d=\"M7 12a5 5 0 0 1 5 -5\"></path>",
+        "camera": "<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\"></path><path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"></path>",
+        "microphone": "<path d=\"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5\"></path><path d=\"M5 10a7 7 0 0 0 14 0\"></path><path d=\"M8 21l8 0\"></path><path d=\"M12 17l0 4\"></path>"
+    },
+    "categories": [
+        {
+            "id": "images",
+            "name": {
+                "en": "Images & PDF",
+                "bn": "ছবি ও PDF"
+            }
+        },
+        {
+            "id": "ai",
+            "name": {
+                "en": "AI",
+                "bn": "এআই"
+            }
+        },
+        {
+            "id": "text",
+            "name": {
+                "en": "Text",
+                "bn": "টেক্সট"
+            }
+        },
+        {
+            "id": "calculators",
+            "name": {
+                "en": "Calculators",
+                "bn": "ক্যালকুলেটর"
+            }
+        },
+        {
+            "id": "internet",
+            "name": {
+                "en": "Internet & Network",
+                "bn": "ইন্টারনেট ও নেটওয়ার্ক"
+            }
+        },
+        {
+            "id": "security",
+            "name": {
+                "en": "Passwords & Security",
+                "bn": "পাসওয়ার্ড ও সিকিউরিটি"
+            }
+        },
+        {
+            "id": "devices",
+            "name": {
+                "en": "Device Tests",
+                "bn": "ডিভাইস টেস্ট"
+            }
+        },
+        {
+            "id": "developer",
+            "name": {
+                "en": "Developer",
+                "bn": "ডেভেলপার"
+            }
+        }
+    ],
+    "tools": [
+        {
+            "id": "uuid",
+            "href": "/tools/uuid",
+            "category": "developer",
+            "tier": "local",
+            "icon": "fingerprint",
+            "studio": null,
+            "name": {
+                "en": "UUID Generator",
+                "bn": "UUID জেনারেটর"
+            },
+            "description": {
+                "en": "Generate v1, v4, and v7 UUIDs in bulk, then copy or export them.",
+                "bn": "v1, v4 ও v7 UUID একসাথে তৈরি করুন, তারপর কপি বা এক্সপোর্ট করুন।"
+            },
+            "operations": [
+                "toolforge_uuid_generate"
+            ]
+        },
+        {
+            "id": "base64",
+            "href": "/tools/base64",
+            "category": "developer",
+            "tier": "local",
+            "icon": "binary",
+            "studio": null,
+            "name": {
+                "en": "Base64 Encoder / Decoder",
+                "bn": "Base64 এনকোডার / ডিকোডার"
+            },
+            "description": {
+                "en": "Encode and decode Base64 and Base64URL, including files.",
+                "bn": "ফাইলসহ Base64 ও Base64URL এনকোড এবং ডিকোড করুন।"
+            },
+            "operations": [
+                "toolforge_base64_convert"
+            ]
+        },
+        {
+            "id": "jwt",
+            "href": "/tools/jwt",
+            "category": "security",
+            "tier": "local",
+            "icon": "key",
+            "studio": null,
+            "name": {
+                "en": "JWT Encoder / Decoder",
+                "bn": "JWT এনকোডার / ডিকোডার"
+            },
+            "description": {
+                "en": "Decode and verify tokens, or sign new ones — without sending anything anywhere.",
+                "bn": "কিছু কোথাও না পাঠিয়েই টোকেন ডিকোড ও যাচাই করুন, কিংবা নতুন টোকেন সাইন করুন।"
+            },
+            "operations": [
+                "toolforge_jwt_decode",
+                "toolforge_jwt_sign",
+                "toolforge_jwt_verify"
+            ]
+        },
+        {
+            "id": "hash",
+            "href": "/tools/hash",
+            "category": "security",
+            "tier": "local",
+            "icon": "hash",
+            "studio": null,
+            "name": {
+                "en": "Hash Generator / Verifier",
+                "bn": "হ্যাশ জেনারেটর ও ভেরিফায়ার"
+            },
+            "description": {
+                "en": "Hash text with MD5 or SHA, or a password with bcrypt or Argon2 — then check one.",
+                "bn": "MD5 বা SHA দিয়ে টেক্সট, কিংবা bcrypt বা Argon2 দিয়ে পাসওয়ার্ড হ্যাশ করুন — তারপর মিলিয়ে দেখুন।"
+            },
+            "operations": [
+                "toolforge_hash_compare",
+                "toolforge_hash_detect",
+                "toolforge_hash_generate"
+            ]
+        },
+        {
+            "id": "aes",
+            "href": "/tools/aes",
+            "category": "security",
+            "tier": "local",
+            "icon": "shield",
+            "studio": null,
+            "name": {
+                "en": "AES Encryption / Decryption",
+                "bn": "AES এনক্রিপশন / ডিক্রিপশন"
+            },
+            "description": {
+                "en": "Encrypt and decrypt text or a file with AES in CBC, GCM or CTR mode, with every parameter on screen.",
+                "bn": "CBC, GCM বা CTR মোডে AES দিয়ে টেক্সট বা ফাইল এনক্রিপ্ট ও ডিক্রিপ্ট করুন, প্রতিটি প্যারামিটার চোখের সামনে।"
+            },
+            "operations": [
+                "toolforge_aes_crypt"
+            ]
+        },
+        {
+            "id": "rsa",
+            "href": "/tools/rsa",
+            "category": "security",
+            "tier": "local",
+            "icon": "certificate",
+            "studio": null,
+            "name": {
+                "en": "RSA Key Generator",
+                "bn": "RSA কী জেনারেটর"
+            },
+            "description": {
+                "en": "Generate an RSA key pair as PEM, DER or JWK, in a PKCS#8 or PKCS#1 container, at the modulus width and public exponent you pick.",
+                "bn": "PEM, DER বা JWK হিসেবে, PKCS#8 বা PKCS#1 কনটেইনারে RSA কী পেয়ার তৈরি করুন — আপনার বেছে নেওয়া মডুলাস প্রস্থ ও পাবলিক এক্সপোনেন্টে।"
+            },
+            "operations": [
+                "toolforge_rsa_generate"
+            ]
+        },
+        {
+            "id": "rsa-encrypt",
+            "href": "/tools/rsa-encrypt",
+            "category": "security",
+            "tier": "local",
+            "icon": "lock-code",
+            "studio": null,
+            "name": {
+                "en": "RSA Encrypt / Decrypt",
+                "bn": "RSA এনক্রিপ্ট / ডিক্রিপ্ট"
+            },
+            "description": {
+                "en": "Encrypt a short payload with an RSA public key and decrypt it with the private half, using OAEP with the hash you pick.",
+                "bn": "RSA পাবলিক কী দিয়ে ছোট পেলোড এনক্রিপ্ট করুন এবং প্রাইভেট অংশ দিয়ে ডিক্রিপ্ট করুন — আপনার বেছে নেওয়া হ্যাশ সহ OAEP ব্যবহার করে।"
+            },
+            "operations": [
+                "toolforge_rsa_encrypt_crypt"
+            ]
+        },
+        {
+            "id": "json",
+            "href": "/tools/json",
+            "category": "developer",
+            "tier": "local",
+            "icon": "braces",
+            "studio": null,
+            "name": {
+                "en": "JSON Formatter",
+                "bn": "JSON ফরম্যাটার"
+            },
+            "description": {
+                "en": "Prettify, minify, and validate JSON with precise error positions.",
+                "bn": "নির্ভুল ত্রুটি-অবস্থানসহ JSON সাজান, ছোট করুন ও যাচাই করুন।"
+            },
+            "operations": [
+                "toolforge_json_format"
+            ]
+        },
+        {
+            "id": "url",
+            "href": "/tools/url",
+            "category": "developer",
+            "tier": "local",
+            "icon": "link",
+            "studio": null,
+            "name": {
+                "en": "URL Encoder / Decoder",
+                "bn": "URL এনকোডার / ডিকোডার"
+            },
+            "description": {
+                "en": "Percent-encode and decode URLs, query values, and form data, with repeated decoding for doubly-encoded links.",
+                "bn": "URL, কোয়েরি ভ্যালু ও ফর্ম ডেটা পার্সেন্ট-এনকোড ও ডিকোড করুন, দুইবার এনকোড হওয়া লিংকের জন্য বারবার ডিকোডসহ।"
+            },
+            "operations": [
+                "toolforge_url_convert"
+            ]
+        },
+        {
+            "id": "url-parser",
+            "href": "/tools/url-parser",
+            "category": "developer",
+            "tier": "local",
+            "icon": "world",
+            "studio": null,
+            "name": {
+                "en": "URL Parser",
+                "bn": "URL পার্সার"
+            },
+            "description": {
+                "en": "Break a link into its protocol, host, port, path, query and fragment, and edit its query parameters in place.",
+                "bn": "একটি লিংককে তার প্রোটোকল, হোস্ট, পোর্ট, পাথ, কোয়েরি ও ফ্র্যাগমেন্টে ভেঙে দেখুন, আর কোয়েরি প্যারামিটার সেখানেই সম্পাদনা করুন।"
+            },
+            "operations": [
+                "toolforge_url_parser_parse"
+            ]
+        },
+        {
+            "id": "curl",
+            "href": "/tools/curl",
+            "category": "developer",
+            "tier": "local",
+            "icon": "terminal",
+            "studio": null,
+            "name": {
+                "en": "cURL ↔ Fetch Converter",
+                "bn": "cURL ↔ Fetch কনভার্টার"
+            },
+            "description": {
+                "en": "Turn a cURL command into working fetch, axios or node:https — and back again. Headers, query, cookies, auth, every body form, redirects, timeouts and TLS flags, with a plain list of anything that could not carry across.",
+                "bn": "cURL কমান্ডকে কাজ করা fetch, axios বা node:https-এ বদলান — আর ফিরিয়েও আনুন। হেডার, কোয়েরি, কুকি, অথ, সব ধরনের বডি, রিডাইরেক্ট, টাইমআউট আর TLS ফ্ল্যাগ, সঙ্গে যা যেতে পারেনি তার স্পষ্ট তালিকা।"
+            },
+            "operations": [
+                "toolforge_curl_convert"
+            ]
+        },
+        {
+            "id": "docker-compose",
+            "href": "/tools/docker-compose",
+            "category": "developer",
+            "tier": "local",
+            "icon": "docker",
+            "studio": null,
+            "name": {
+                "en": "Docker Run ↔ Compose",
+                "bn": "Docker Run ↔ Compose"
+            },
+            "description": {
+                "en": "Turn docker run commands into a compose.yaml — and a compose file back into commands. Ports, volumes, environment, networks, healthchecks and limits, with a plain list of anything that has no equivalent.",
+                "bn": "docker run কমান্ডকে compose.yaml-এ বদলান — আর compose ফাইলকে আবার কমান্ডে। পোর্ট, ভলিউম, এনভায়রনমেন্ট, নেটওয়ার্ক, হেলথচেক আর সীমা, সঙ্গে যার সমতুল্য নেই তার স্পষ্ট তালিকা।"
+            },
+            "operations": [
+                "toolforge_docker_compose_convert"
+            ]
+        },
+        {
+            "id": "markdown",
+            "href": "/tools/markdown",
+            "category": "developer",
+            "tier": "local",
+            "icon": "markdown",
+            "studio": null,
+            "name": {
+                "en": "Markdown Preview",
+                "bn": "Markdown প্রিভিউ"
+            },
+            "description": {
+                "en": "Write markdown and watch it render — Mermaid diagrams, LaTeX maths, and export to HTML or PDF.",
+                "bn": "Markdown লিখুন আর সাথে সাথে রেন্ডার হতে দেখুন — Mermaid ডায়াগ্রাম, LaTeX গণিত, এবং HTML বা PDF-এ এক্সপোর্ট।"
+            },
+            "operations": [
+                "toolforge_markdown_analyze"
+            ]
+        },
+        {
+            "id": "html-markdown",
+            "href": "/tools/html-markdown",
+            "category": "developer",
+            "tier": "local",
+            "icon": "html",
+            "studio": null,
+            "name": {
+                "en": "HTML to Markdown",
+                "bn": "HTML থেকে Markdown"
+            },
+            "description": {
+                "en": "Convert HTML to Markdown and Markdown to HTML, with GitHub tables and full control over the output.",
+                "bn": "HTML থেকে Markdown আর Markdown থেকে HTML — GitHub টেবিল ও ফলাফলের পুরো নিয়ন্ত্রণ সহ।"
+            },
+            "operations": [
+                "toolforge_html_markdown_convert"
+            ]
+        },
+        {
+            "id": "sql-formatter",
+            "href": "/tools/sql-formatter",
+            "category": "developer",
+            "tier": "local",
+            "icon": "sql",
+            "studio": null,
+            "name": {
+                "en": "SQL Formatter",
+                "bn": "SQL ফরম্যাটার"
+            },
+            "description": {
+                "en": "Format SQL for 20 dialects — keyword case, indentation and blank lines between statements, with errors located by line.",
+                "bn": "২০টি ডায়ালেক্টের SQL সাজিয়ে নিন — কিওয়ার্ডের কেস, ইনডেন্ট আর স্টেটমেন্টের মাঝের ফাঁকা লাইন বেছে নিয়ে, ভুল থাকলে লাইনসহ জেনে।"
+            },
+            "operations": [
+                "toolforge_sql_formatter_format"
+            ]
+        },
+        {
+            "id": "pdf-converter",
+            "href": "/tools/pdf-converter",
+            "category": "images",
+            "tier": "local",
+            "icon": "file-pdf",
+            "studio": null,
+            "name": {
+                "en": "Document to PDF",
+                "bn": "নথি থেকে PDF"
+            },
+            "description": {
+                "en": "Turn Word, PowerPoint, Excel, plain text, HTML, Markdown or MDX into a PDF with real, selectable text.",
+                "bn": "Word, PowerPoint, Excel, সাধারণ লেখা, HTML, Markdown বা MDX-কে সত্যিকারের নির্বাচনযোগ্য লেখাসহ PDF-এ পরিণত করুন।"
+            },
+            "operations": [
+                "toolforge_pdf_converter_convert"
+            ]
+        },
+        {
+            "id": "regex",
+            "href": "/tools/regex",
+            "category": "text",
+            "tier": "local",
+            "icon": "regex",
+            "studio": null,
+            "name": {
+                "en": "Regex Tester",
+                "bn": "রেগেক্স টেস্টার"
+            },
+            "description": {
+                "en": "Match, explain, and replace with regular expressions — live, with every capture group listed.",
+                "bn": "রেগুলার এক্সপ্রেশন দিয়ে মেলান, ব্যাখ্যা দেখুন, বদলে নিন — লাইভ, প্রতিটি ক্যাপচার গ্রুপসহ।"
+            },
+            "operations": [
+                "toolforge_regex_test"
+            ]
+        },
+        {
+            "id": "lorem",
+            "href": "/tools/lorem",
+            "category": "text",
+            "tier": "local",
+            "icon": "text",
+            "studio": null,
+            "name": {
+                "en": "Random Text Generator",
+                "bn": "র‍্যান্ডম টেক্সট জেনারেটর"
+            },
+            "description": {
+                "en": "Lorem ipsum, pangrams, emoji and multilingual filler — by word, character, sentence or paragraph.",
+                "bn": "লোরেম ইপসাম, প্যানগ্রাম, ইমোজি ও বহুভাষিক ফিলার — শব্দ, অক্ষর, বাক্য বা অনুচ্ছেদ হিসেবে।"
+            },
+            "operations": [
+                "toolforge_lorem_generate"
+            ]
+        },
+        {
+            "id": "color",
+            "href": "/tools/color",
+            "category": "developer",
+            "tier": "local",
+            "icon": "palette",
+            "studio": null,
+            "name": {
+                "en": "Color Converter",
+                "bn": "কালার কনভার্টার"
+            },
+            "description": {
+                "en": "Convert between HEX, RGB, HSL, HSV, CMYK and OKLCH, check contrast, and generate a scale.",
+                "bn": "HEX, RGB, HSL, HSV, CMYK ও OKLCH-এর মধ্যে রূপান্তর করুন, কনট্রাস্ট যাচাই করুন, স্কেল তৈরি করুন।"
+            },
+            "operations": [
+                "toolforge_color_convert"
+            ]
+        },
+        {
+            "id": "cron",
+            "href": "/tools/cron",
+            "category": "developer",
+            "tier": "local",
+            "icon": "clock",
+            "studio": null,
+            "name": {
+                "en": "Cron Parser",
+                "bn": "ক্রন পার্সার"
+            },
+            "description": {
+                "en": "Read a cron expression in plain English and preview its next runs.",
+                "bn": "ক্রন এক্সপ্রেশন সহজ ভাষায় পড়ুন ও পরবর্তী রান দেখুন।"
+            },
+            "operations": [
+                "toolforge_cron_explain"
+            ]
+        },
+        {
+            "id": "timestamp",
+            "href": "/tools/timestamp",
+            "category": "developer",
+            "tier": "local",
+            "icon": "calendar",
+            "studio": null,
+            "name": {
+                "en": "Timestamp Converter",
+                "bn": "টাইমস্ট্যাম্প কনভার্টার"
+            },
+            "description": {
+                "en": "Move between Unix epochs, ISO-8601, and human-readable dates.",
+                "bn": "Unix epoch, ISO-8601 ও পাঠযোগ্য তারিখের মধ্যে বদল করুন।"
+            },
+            "operations": [
+                "toolforge_timestamp_convert"
+            ]
+        },
+        {
+            "id": "password",
+            "href": "/tools/password",
+            "category": "security",
+            "tier": "local",
+            "icon": "lock",
+            "studio": null,
+            "name": {
+                "en": "Password Generator",
+                "bn": "পাসওয়ার্ড জেনারেটর"
+            },
+            "description": {
+                "en": "Create strong passphrases with entropy scoring built in.",
+                "bn": "এনট্রপি স্কোরসহ শক্তিশালী পাসফ্রেজ তৈরি করুন।"
+            },
+            "operations": [
+                "toolforge_password_generate"
+            ]
+        },
+        {
+            "id": "secret",
+            "href": "/tools/secret",
+            "category": "security",
+            "tier": "local",
+            "icon": "dice",
+            "studio": null,
+            "name": {
+                "en": "Secret Key Generator",
+                "bn": "সিক্রেট কী জেনারেটর"
+            },
+            "description": {
+                "en": "Draw random bytes and spell them as base64url, hex or base32.",
+                "bn": "র‍্যান্ডম বাইট তুলে base64url, hex বা base32 হিসেবে লিখুন।"
+            },
+            "operations": [
+                "toolforge_secret_generate"
+            ]
+        },
+        {
+            "id": "qr",
+            "href": "/tools/qr",
+            "category": "internet",
+            "tier": "local",
+            "icon": "qrcode",
+            "studio": null,
+            "name": {
+                "en": "QR Code Generator / Reader",
+                "bn": "QR কোড জেনারেটর / রিডার"
+            },
+            "description": {
+                "en": "Build styled QR codes for links, Wi-Fi and contacts, then read them back.",
+                "bn": "লিংক, ওয়াই-ফাই ও কন্টাক্টের জন্য সাজানো QR কোড বানান, আবার পড়েও নিন।"
+            },
+            "operations": [
+                "toolforge_qr_generate"
+            ]
+        },
+        {
+            "id": "shortener",
+            "href": "/tools/shortener",
+            "category": "internet",
+            "tier": "signIn",
+            "icon": "scissors",
+            "studio": "links",
+            "name": {
+                "en": "URL Shortener",
+                "bn": "ইউআরএল শর্টনার"
+            },
+            "description": {
+                "en": "Short links you can re-point later, with an optional custom name, password and expiry window.",
+                "bn": "এমন শর্ট লিংক যার গন্তব্য পরে বদলানো যায়, সঙ্গে ঐচ্ছিক কাস্টম নাম, পাসওয়ার্ড আর মেয়াদের সময়সীমা।"
+            },
+            "operations": []
+        },
+        {
+            "id": "slug",
+            "href": "/tools/slug",
+            "category": "text",
+            "tier": "local",
+            "icon": "slug",
+            "studio": null,
+            "name": {
+                "en": "Slug Generator",
+                "bn": "স্লাগ জেনারেটর"
+            },
+            "description": {
+                "en": "Produce clean, URL-safe slugs from any headline.",
+                "bn": "যেকোনো শিরোনাম থেকে পরিচ্ছন্ন, URL-উপযোগী স্লাগ বানান।"
+            },
+            "operations": [
+                "toolforge_slug_create"
+            ]
+        },
+        {
+            "id": "text-case",
+            "href": "/tools/text-case",
+            "category": "text",
+            "tier": "local",
+            "icon": "case",
+            "studio": null,
+            "name": {
+                "en": "Text Case Converter",
+                "bn": "টেক্সট কেস কনভার্টার"
+            },
+            "description": {
+                "en": "Convert text between fourteen cases, from Sentence case and Title Case to camelCase and snake_case.",
+                "bn": "সেন্টেন্স কেস আর টাইটেল কেস থেকে camelCase ও snake_case — চৌদ্দ রকম কেসে টেক্সট বদলান।"
+            },
+            "operations": [
+                "toolforge_text_case_convert"
+            ]
+        },
+        {
+            "id": "sort",
+            "href": "/tools/sort",
+            "category": "text",
+            "tier": "local",
+            "icon": "sort",
+            "studio": null,
+            "name": {
+                "en": "Text Sorter",
+                "bn": "টেক্সট সর্টার"
+            },
+            "description": {
+                "en": "Sort pasted lines, remove duplicates and blanks, and write the result back as a plain, bulleted or numbered list.",
+                "bn": "পেস্ট করা লাইন সাজান, ডুপ্লিকেট আর ফাঁকা লাইন সরান, আর ফলাফল সাধারণ, বুলেট বা নম্বরযুক্ত তালিকা হিসেবে লিখুন।"
+            },
+            "operations": [
+                "toolforge_sort_lines"
+            ]
+        },
+        {
+            "id": "equation",
+            "href": "/tools/equation",
+            "category": "text",
+            "tier": "local",
+            "icon": "math",
+            "studio": null,
+            "name": {
+                "en": "Equation to LaTeX Converter",
+                "bn": "সমীকরণ থেকে LaTeX কনভার্টার"
+            },
+            "description": {
+                "en": "Turn plain-text maths into clean LaTeX, edit it, and see it rendered live by KaTeX.",
+                "bn": "সাধারণ টেক্সটে লেখা গণিতকে পরিচ্ছন্ন LaTeX-এ বদলান, সম্পাদনা করুন, আর KaTeX-এ সঙ্গে সঙ্গেই রেন্ডার দেখুন।"
+            },
+            "operations": [
+                "toolforge_equation_convert"
+            ]
+        },
+        {
+            "id": "diff",
+            "href": "/tools/diff",
+            "category": "text",
+            "tier": "local",
+            "icon": "diff",
+            "studio": null,
+            "name": {
+                "en": "Diff Checker",
+                "bn": "ডিফ চেকার"
+            },
+            "description": {
+                "en": "Compare two blocks of text with word-level highlighting.",
+                "bn": "শব্দ-পর্যায়ে হাইলাইটসহ দুই খণ্ড লেখা তুলনা করুন।"
+            },
+            "operations": [
+                "toolforge_diff_compare"
+            ]
+        },
+        {
+            "id": "image-compressor",
+            "href": "/tools/image-compressor",
+            "category": "images",
+            "tier": "local",
+            "icon": "compress",
+            "studio": "compress",
+            "name": {
+                "en": "Image Compressor",
+                "bn": "ইমেজ কম্প্রেসর"
+            },
+            "description": {
+                "en": "Shrink JPG, PNG, WebP and AVIF in your browser with the encoders Squoosh uses — batch, resize, and download the lot as a ZIP.",
+                "bn": "Squoosh যে এনকোডারগুলো ব্যবহার করে সেগুলো দিয়েই ব্রাউজারে JPG, PNG, WebP ও AVIF ছোট করুন — একগুচ্ছ একসাথে, রিসাইজসহ, আর পুরোটা ZIP-এ নামান।"
+            },
+            "operations": []
+        },
+        {
+            "id": "image-converter",
+            "href": "/tools/image-converter",
+            "category": "images",
+            "tier": "local",
+            "icon": "transform",
+            "studio": "convert",
+            "name": {
+                "en": "Image Converter",
+                "bn": "ইমেজ কনভার্টার"
+            },
+            "description": {
+                "en": "Convert between PNG, JPG, WebP, AVIF and traced SVG, or turn one picture into a favicon.ico and a full favicon pack — all in your browser.",
+                "bn": "PNG, JPG, WebP, AVIF ও ট্রেস করা SVG-র মধ্যে রূপান্তর করুন, কিংবা একটি ছবি থেকেই favicon.ico আর পুরো ফ্যাভিকন প্যাক বানান — সবই আপনার ব্রাউজারে।"
+            },
+            "operations": []
+        },
+        {
+            "id": "favicon-generator",
+            "href": "/tools/favicon-generator",
+            "category": "images",
+            "tier": "local",
+            "icon": "browser",
+            "studio": "favicon",
+            "name": {
+                "en": "Favicon Generator",
+                "bn": "ফ্যাভিকন নির্মাতা"
+            },
+            "description": {
+                "en": "Make a favicon pack from a letter, initials, Bangla or an emoji — favicon.ico, every PNG size, a web app manifest and the head tags, drawn in your browser.",
+                "bn": "একটি অক্ষর, আদ্যক্ষর, বাংলা লেখা বা ইমোজি থেকে ফ্যাভিকন প্যাক বানান — favicon.ico, সব মাপের PNG, ওয়েব অ্যাপ ম্যানিফেস্ট আর পাতার হেড ট্যাগ, সবই আপনার ব্রাউজারে আঁকা।"
+            },
+            "operations": []
+        },
+        {
+            "id": "image-resizer",
+            "href": "/tools/image-resizer",
+            "category": "images",
+            "tier": "local",
+            "icon": "crop",
+            "studio": "resize",
+            "name": {
+                "en": "Image Resizer & Cropper",
+                "bn": "ইমেজ রিসাইজার ও ক্রপার"
+            },
+            "description": {
+                "en": "Crop to any ratio by dragging, then resize in pixels, percent, inches or millimetres — passport, print and social presets included.",
+                "bn": "টেনে যেকোনো অনুপাতে ক্রপ করুন, তারপর পিক্সেল, শতাংশ, ইঞ্চি বা মিলিমিটারে রিসাইজ করুন — পাসপোর্ট, প্রিন্ট ও সোশ্যাল প্রিসেটসহ।"
+            },
+            "operations": []
+        },
+        {
+            "id": "image-filters",
+            "href": "/tools/image-filters",
+            "category": "images",
+            "tier": "local",
+            "icon": "filters",
+            "studio": "filters",
+            "name": {
+                "en": "Image Filters",
+                "bn": "ইমেজ ফিল্টার"
+            },
+            "description": {
+                "en": "Grayscale, sepia, invert, posterize, vignette, film grain and cinematic looks — pick one, set the strength, download at full resolution.",
+                "bn": "গ্রেস্কেল, সেপিয়া, ইনভার্ট, পোস্টারাইজ, ভিগনেট, ফিল্ম গ্রেইন ও সিনেমাটিক লুক — একটি বাছুন, মাত্রা ঠিক করুন, পুরো রেজোলিউশনে নামান।"
+            },
+            "operations": []
+        },
+        {
+            "id": "color-extractor",
+            "href": "/tools/color-extractor",
+            "category": "images",
+            "tier": "local",
+            "icon": "eyedropper",
+            "studio": "palette",
+            "name": {
+                "en": "Color Extractor",
+                "bn": "কালার এক্সট্র্যাক্টর"
+            },
+            "description": {
+                "en": "Pull the dominant colors out of any picture as HEX, RGB or HSL, with each color's share and a ready-to-paste CSS block. Click a pixel to sample it.",
+                "bn": "যেকোনো ছবি থেকে প্রধান রঙগুলো HEX, RGB বা HSL-এ বের করুন, প্রতিটির অংশ ও পেস্ট করার মতো CSS ব্লকসহ। একটি পিক্সেলে ক্লিক করে সেটির রঙ নিন।"
+            },
+            "operations": []
+        },
+        {
+            "id": "image-splitter",
+            "href": "/tools/image-splitter",
+            "category": "images",
+            "tier": "local",
+            "icon": "layout-grid",
+            "studio": "split",
+            "name": {
+                "en": "Image Splitter",
+                "bn": "ইমেজ স্প্লিটার"
+            },
+            "description": {
+                "en": "Cut a picture into a grid of equal tiles — 3 × 1 carousels, 3 × 3 profile grids or up to 10 × 10 — without resampling, and download them as one ZIP.",
+                "bn": "ছবিকে সমান টাইলের গ্রিডে কাটুন — ৩ × ১ ক্যারোসেল, ৩ × ৩ প্রোফাইল গ্রিড বা ১০ × ১০ পর্যন্ত — রিস্যাম্পল ছাড়া, আর সব একটি ZIP-এ নামান।"
+            },
+            "operations": []
+        },
+        {
+            "id": "image-combiner",
+            "href": "/tools/image-combiner",
+            "category": "images",
+            "tier": "local",
+            "icon": "layers",
+            "studio": "combine",
+            "name": {
+                "en": "Image Combiner",
+                "bn": "ইমেজ কম্বাইনার"
+            },
+            "description": {
+                "en": "Join several pictures into one — side by side, stacked, or as a captioned contact sheet — with matched sizes, alignment, gap and background, then download PNG, JPEG or WebP.",
+                "bn": "কয়েকটি ছবিকে একটিতে জুড়ুন — পাশাপাশি, উপর-নিচে, বা ক্যাপশনসহ কন্ট্যাক্ট শিটে — মাপ মেলানো, সারিবদ্ধ, ফাঁক ও পটভূমিসহ, তারপর PNG, JPEG বা WebP নামান।"
+            },
+            "operations": []
+        },
+        {
+            "id": "image-redact",
+            "href": "/tools/image-redact",
+            "category": "images",
+            "tier": "local",
+            "icon": "eye-off",
+            "studio": "redact",
+            "name": {
+                "en": "Blur & Redact",
+                "bn": "ব্লার ও রিড্যাক্ট"
+            },
+            "description": {
+                "en": "Blur, pixelate or black out faces, text and numbers in a picture — draw areas, move and resize them, undo and redo, and download. Black boxes replace pixels outright.",
+                "bn": "ছবির মুখ, লেখা ও নম্বর ঝাপসা, পিক্সেলেট বা কালো করুন — এলাকা এঁকে সরান ও মাপ বদলান, আনডু-রিডু করুন, তারপর নামান। কালো বাক্স পিক্সেল সরাসরি বদলে দেয়।"
+            },
+            "operations": []
+        },
+        {
+            "id": "morse",
+            "href": "/tools/morse",
+            "category": "text",
+            "tier": "local",
+            "icon": "broadcast",
+            "studio": null,
+            "name": {
+                "en": "Morse Code Translator",
+                "bn": "মোর্স কোড অনুবাদক"
+            },
+            "description": {
+                "en": "Translate text to International Morse code and back — dots, dashes, spaces and slashes, with unknown characters named.",
+                "bn": "লেখাকে ইন্টারন্যাশনাল মোর্স কোডে অনুবাদ করুন, আবার ফিরিয়েও আনুন — ডট, ড্যাশ, স্পেস ও স্ল্যাশ, অজানা অক্ষর নাম ধরে।"
+            },
+            "operations": [
+                "toolforge_morse_audio",
+                "toolforge_morse_convert"
+            ]
+        },
+        {
+            "id": "extract-info",
+            "href": "/tools/extract-info",
+            "category": "text",
+            "tier": "local",
+            "icon": "list-search",
+            "studio": null,
+            "name": {
+                "en": "Extract Information",
+                "bn": "তথ্য বের করুন"
+            },
+            "description": {
+                "en": "Pull emails, Bangladeshi and international mobile numbers, and numbers out of text or a PDF, Word or Excel file — de-duplicated, counted, and ready to copy or download as CSV.",
+                "bn": "লেখা বা PDF, Word, Excel ফাইল থেকে ইমেইল, বাংলাদেশি ও আন্তর্জাতিক মোবাইল নম্বর এবং সংখ্যা বের করুন — একবার করে, গোনা, কপি বা CSV হিসেবে নামানোর জন্য তৈরি।"
+            },
+            "operations": [
+                "toolforge_extract_info_scan"
+            ]
+        },
+        {
+            "id": "protect-pdf",
+            "href": "/tools/protect-pdf",
+            "category": "images",
+            "tier": "local",
+            "icon": "lock",
+            "studio": "protect",
+            "name": {
+                "en": "Protect PDF",
+                "bn": "PDF সুরক্ষিত করুন"
+            },
+            "description": {
+                "en": "Password-protect a PDF with AES-256 or AES-128 and choose what readers may do with it — in your browser, with the result checked before you get it.",
+                "bn": "AES-256 বা AES-128 দিয়ে PDF-এ পাসওয়ার্ড দিন আর পাঠকেরা কী করতে পারবে ঠিক করুন — ব্রাউজারেই, হাতে পাওয়ার আগে ফল যাচাই করা।"
+            },
+            "operations": []
+        },
+        {
+            "id": "background-remover",
+            "href": "/tools/background-remover",
+            "category": "ai",
+            "tier": "local",
+            "icon": "background",
+            "studio": "background",
+            "name": {
+                "en": "Background Remover",
+                "bn": "ব্যাকগ্রাউন্ড রিমুভার"
+            },
+            "description": {
+                "en": "Cut the background out of a photo in your browser, then drop in a colour, a blurred version of the original, or a free stock photograph.",
+                "bn": "ব্রাউজারেই ছবির ব্যাকগ্রাউন্ড কেটে ফেলুন, তারপর পিছনে বসান রং, আসল ছবির ঝাপসা রূপ, বা বিনামূল্যের স্টক ফটোগ্রাফ।"
+            },
+            "operations": []
+        },
+        {
+            "id": "blur-placeholder",
+            "href": "/tools/blur-placeholder",
+            "category": "images",
+            "tier": "local",
+            "icon": "blur",
+            "studio": "blurhash",
+            "name": {
+                "en": "Blur Placeholder Generator",
+                "bn": "ব্লার প্লেসহোল্ডার জেনারেটর"
+            },
+            "description": {
+                "en": "Turn a picture into a BlurHash string and a blurDataURL you can paste straight into next/image — or decode a hash back into a preview.",
+                "bn": "ছবি থেকে BlurHash স্ট্রিং আর next/image-এ সরাসরি বসানোর মতো blurDataURL বানান — অথবা কোনো হ্যাশ ডিকোড করে দেখে নিন।"
+            },
+            "operations": []
+        },
+        {
+            "id": "watermark-remover",
+            "href": "/tools/watermark-remover",
+            "category": "ai",
+            "tier": "local",
+            "icon": "eraser",
+            "studio": "watermark",
+            "name": {
+                "en": "Watermark Remover",
+                "bn": "ওয়াটারমার্ক রিমুভার"
+            },
+            "description": {
+                "en": "Brush over a watermark, logo or line of text and have that area repainted — or drop in a Gemini image or clip and have its sparkle subtracted in your browser. For work you own or have the right to edit.",
+                "bn": "ওয়াটারমার্ক, লোগো বা লেখার উপর ব্রাশ চালিয়ে সেই জায়গাটি নতুন করে আঁকিয়ে নিন — কিংবা একটি Gemini ছবি বা ক্লিপ দিন, আর তার স্পার্কলটি আপনার ব্রাউজারেই বিয়োগ হয়ে যাবে। যে কাজ আপনার নিজের বা সম্পাদনার অধিকার আপনার আছে, তার জন্য।"
+            },
+            "operations": []
+        },
+        {
+            "id": "text-to-speech",
+            "href": "/tools/text-to-speech",
+            "category": "ai",
+            "tier": "opensSite",
+            "icon": "speech",
+            "studio": null,
+            "name": {
+                "en": "Text to Speech",
+                "bn": "টেক্সট টু স্পিচ"
+            },
+            "description": {
+                "en": "Turn text — typed, pasted, or pulled out of a PDF, Word or spreadsheet file, and optionally translated first — into natural speech in 322 voices across 75 languages, with pauses and voice controls, and download it as an MP3.",
+                "bn": "লেখা — টাইপ করা, পেস্ট করা, কিংবা PDF, Word বা স্প্রেডশিট ফাইল থেকে তুলে আনা, চাইলে আগে অনুবাদ করে — ৭৫টি ভাষার ৩২২টি কণ্ঠে স্বাভাবিক কথায় রূপান্তর করুন, বিরতি আর কণ্ঠের নিয়ন্ত্রণসহ, আর MP3 হিসেবে ডাউনলোড করুন।"
+            },
+            "operations": []
+        },
+        {
+            "id": "image-to-text",
+            "href": "/tools/image-to-text",
+            "category": "ai",
+            "tier": "opensSite",
+            "icon": "scan",
+            "studio": null,
+            "name": {
+                "en": "Image to Text (OCR)",
+                "bn": "ইমেজ টু টেক্সট (OCR)"
+            },
+            "description": {
+                "en": "Pull the text out of photos, scans or screenshots — several at once, in English, Spanish, Hindi, Bangla, Arabic, Chinese or Japanese — and edit it in the box before you copy. Pictures are read in your browser.",
+                "bn": "ছবি, স্ক্যান বা স্ক্রিনশট থেকে লেখা তুলে আনুন — একসঙ্গে একাধিক, ইংরেজি, স্প্যানিশ, হিন্দি, বাংলা, আরবি, চীনা বা জাপানিতে — আর কপি করার আগে বক্সেই সম্পাদনা করুন। ছবিগুলো আপনার ব্রাউজারেই পড়া হয়।"
+            },
+            "operations": []
+        },
+        {
+            "id": "domain-inspector",
+            "href": "/tools/domain-inspector",
+            "category": "internet",
+            "tier": "signIn",
+            "icon": "radar",
+            "studio": null,
+            "name": {
+                "en": "DNS & Domain Inspector",
+                "bn": "DNS ও ডোমেইন ইনস্পেক্টর"
+            },
+            "description": {
+                "en": "Look up DNS records, registration, hosting, TLS certificate, and the stack a site is built on.",
+                "bn": "DNS রেকর্ড, রেজিস্ট্রেশন, হোস্টিং, TLS সার্টিফিকেট আর সাইটটি যা দিয়ে বানানো — সব এক জায়গায় দেখুন।"
+            },
+            "operations": [
+                "toolforge_domain_inspector_inspect"
+            ]
+        },
+        {
+            "id": "bson",
+            "href": "/tools/bson",
+            "category": "developer",
+            "tier": "local",
+            "icon": "database",
+            "studio": null,
+            "name": {
+                "en": "BSON / TOON Converter",
+                "bn": "BSON / TOON কনভার্টার"
+            },
+            "description": {
+                "en": "Convert between BSON, JSON and TOON in any direction. Canonical Extended JSON returns the exact bytes MongoDB stored, and TOON's tabular form cuts a uniform array down for an LLM prompt.",
+                "bn": "BSON, JSON আর TOON এর মধ্যে যেকোনো দিকে কনভার্ট করুন। ক্যাননিক্যাল Extended JSON হুবহু MongoDB এর রাখা বাইট ফেরত দেয়, আর TOON এর টেবিল গড়ন একরকম অ্যারেকে LLM প্রম্পটের জন্য ছোট করে।"
+            },
+            "operations": [
+                "toolforge_bson_convert"
+            ]
+        },
+        {
+            "id": "subdomain-lookup",
+            "href": "/tools/subdomain-lookup",
+            "category": "internet",
+            "tier": "signIn",
+            "icon": "sitemap",
+            "studio": null,
+            "name": {
+                "en": "Subdomain Lookup",
+                "bn": "সাবডোমেইন লুকআপ"
+            },
+            "description": {
+                "en": "Find every subdomain a public certificate transparency index holds for a domain, with the date each name was first seen. Filter, order and download the whole list as text, CSV or JSON — long answers are paged, not truncated.",
+                "bn": "একটি পাবলিক সার্টিফিকেট ট্রান্সপারেন্সি ইনডেক্সে একটি ডোমেইনের জন্য নথিভুক্ত প্রতিটি সাবডোমেইন খুঁজুন, সঙ্গে প্রতিটি নাম প্রথম কবে দেখা গিয়েছিল। ফিল্টার করুন, সাজান, আর পুরো তালিকা টেক্সট, CSV বা JSON হিসেবে নামান — লম্বা উত্তর কেটে ফেলা হয় না, পেজ করে দেখানো হয়।"
+            },
+            "operations": [
+                "toolforge_subdomain_lookup_lookup"
+            ]
+        },
+        {
+            "id": "ip-globe",
+            "href": "/tools/ip-globe",
+            "category": "internet",
+            "tier": "signIn",
+            "icon": "globe",
+            "studio": null,
+            "name": {
+                "en": "IP & Route Globe",
+                "bn": "IP ও রুট গ্লোব"
+            },
+            "description": {
+                "en": "Map an IP address, a hostname, or pasted traceroute output onto a spinning globe. Every hop is placed by the country its block was allocated to — registry data, not a geo-IP guess — with the ASN, the network operator and the reverse name in a table beside it.",
+                "bn": "একটি IP ঠিকানা, হোস্টনেম, বা পেস্ট করা traceroute আউটপুট ঘূর্ণায়মান গ্লোবে বসান। প্রতিটি হপ বসে তার ব্লক যে দেশে বরাদ্দ হয়েছিল সেই দেশে — রেজিস্ট্রির তথ্য, geo-IP-র অনুমান নয় — সঙ্গে পাশের টেবিলে ASN, নেটওয়ার্ক অপারেটর আর রিভার্স নাম।"
+            },
+            "operations": [
+                "toolforge_ip_globe_map"
+            ]
+        },
+        {
+            "id": "my-ip",
+            "href": "/tools/my-ip",
+            "category": "internet",
+            "tier": "online",
+            "icon": "world-pin",
+            "studio": "myip",
+            "name": {
+                "en": "What Is My IP",
+                "bn": "আমার IP কী"
+            },
+            "description": {
+                "en": "See your public IP address, the network that announces it, and the headers your browser sends.",
+                "bn": "আপনার পাবলিক IP ঠিকানা, যে নেটওয়ার্ক সেটি ঘোষণা করে, আর আপনার ব্রাউজার যে হেডারগুলো পাঠায় — সব দেখুন।"
+            },
+            "operations": []
+        },
+        {
+            "id": "chmod",
+            "href": "/tools/chmod",
+            "category": "calculators",
+            "tier": "local",
+            "icon": "lock-access",
+            "studio": null,
+            "name": {
+                "en": "Chmod Calculator",
+                "bn": "Chmod ক্যালকুলেটর"
+            },
+            "description": {
+                "en": "Work out a Unix file mode from checkboxes, octal or an ls -l string, and copy the chmod command.",
+                "bn": "চেকবক্স, অক্টাল বা ls -l স্ট্রিং থেকে ইউনিক্স ফাইলের মোড বের করুন, আর chmod কমান্ড কপি করুন।"
+            },
+            "operations": [
+                "toolforge_chmod_convert"
+            ]
+        },
+        {
+            "id": "bijoy-unicode",
+            "href": "/tools/bijoy-unicode",
+            "category": "text",
+            "tier": "local",
+            "icon": "bangla",
+            "studio": null,
+            "name": {
+                "en": "Bijoy ↔ Unicode Converter",
+                "bn": "বিজয় ↔ ইউনিকোড কনভার্টার"
+            },
+            "description": {
+                "en": "Convert Bangla typed in Bijoy and SutonnyMJ to Unicode, and Unicode back to Bijoy.",
+                "bn": "বিজয় ও SutonnyMJ-এ লেখা বাংলাকে ইউনিকোডে, আর ইউনিকোডকে আবার বিজয়ে রূপান্তর করুন।"
+            },
+            "operations": [
+                "toolforge_bijoy_unicode_convert"
+            ]
+        },
+        {
+            "id": "number-to-words",
+            "href": "/tools/number-to-words",
+            "category": "calculators",
+            "tier": "local",
+            "icon": "number",
+            "studio": null,
+            "name": {
+                "en": "Number to Words",
+                "bn": "সংখ্যা থেকে কথায়"
+            },
+            "description": {
+                "en": "Spell a number or a cheque amount out in English and Bangla at once, in lakhs and crores or in millions.",
+                "bn": "যেকোনো সংখ্যা বা চেকের অঙ্ক একসঙ্গে ইংরেজি ও বাংলা কথায় লিখুন — লক্ষ-কোটিতে বা মিলিয়নে।"
+            },
+            "operations": [
+                "toolforge_number_to_words_convert"
+            ]
+        },
+        {
+            "id": "land-measurement",
+            "href": "/tools/land-measurement",
+            "category": "calculators",
+            "tier": "local",
+            "icon": "land",
+            "studio": null,
+            "name": {
+                "en": "Land Measurement",
+                "bn": "জমি পরিমাপ"
+            },
+            "description": {
+                "en": "Convert land between বিঘা, কাঠা, শতাংশ, কানি, গণ্ডা, acres and square feet, with district sizes, drawn to scale on a football pitch.",
+                "bn": "বিঘা, কাঠা, শতাংশ, কানি, গণ্ডা, একর ও বর্গফুটে জমির মাপ রূপান্তর করুন, জেলাভিত্তিক মাপসহ, ফুটবল মাঠের ওপর মাপমতো আঁকা।"
+            },
+            "operations": [
+                "toolforge_land_measurement_convert"
+            ]
+        },
+        {
+            "id": "photo-exif",
+            "href": "/tools/photo-exif",
+            "category": "images",
+            "tier": "local",
+            "icon": "photo-shield",
+            "studio": null,
+            "name": {
+                "en": "Photo EXIF",
+                "bn": "ছবির EXIF"
+            },
+            "description": {
+                "en": "See the GPS location, camera, serial numbers and names hidden in a photo, and remove them without re-encoding.",
+                "bn": "ছবিতে লুকানো GPS লোকেশন, ক্যামেরা, সিরিয়াল নম্বর ও নাম দেখুন, আর রি-এনকোড ছাড়াই সেগুলো মুছে ফেলুন।"
+            },
+            "operations": [
+                "toolforge_photo_exif_read",
+                "toolforge_photo_exif_strip"
+            ]
+        },
+        {
+            "id": "speed-test",
+            "href": "/tools/speed-test",
+            "category": "internet",
+            "tier": "online",
+            "icon": "speedtest",
+            "studio": "speed",
+            "name": {
+                "en": "Internet Speed Test",
+                "bn": "ইন্টারনেট স্পিড টেস্ট"
+            },
+            "description": {
+                "en": "Download, upload and latency, plus lag under load, what the line can handle, your plan vs reality, and the hours it slows down.",
+                "bn": "ডাউনলোড, আপলোড ও ল্যাটেন্সি, সঙ্গে লোডে ল্যাগ, লাইন কী সামলাতে পারে, প্যাকেজ বনাম বাস্তব, আর কখন গতি কমে।"
+            },
+            "operations": []
+        },
+        {
+            "id": "age-calculator",
+            "href": "/tools/age-calculator",
+            "category": "calculators",
+            "tier": "local",
+            "icon": "calendar-user",
+            "studio": null,
+            "name": {
+                "en": "Age & Bangla Date",
+                "bn": "বয়স ও বঙ্গাব্দ তারিখ"
+            },
+            "description": {
+                "en": "Work out an age on a job circular's cut-off date to the day, check it against the age limit, and convert dates between English, বঙ্গাব্দ and Hijri.",
+                "bn": "চাকরির বিজ্ঞপ্তির নির্ধারিত তারিখে বয়স দিন পর্যন্ত হিসাব করুন, বয়সসীমার সঙ্গে মিলিয়ে নিন, আর যেকোনো তারিখ ইংরেজি, বঙ্গাব্দ ও হিজরিতে রূপান্তর করুন।"
+            },
+            "operations": [
+                "toolforge_age_calculator_calculate",
+                "toolforge_age_calculator_convert"
+            ]
+        },
+        {
+            "id": "zakat-calculator",
+            "href": "/tools/zakat-calculator",
+            "category": "calculators",
+            "tier": "local",
+            "icon": "coins",
+            "studio": null,
+            "name": {
+                "en": "Zakat Calculator",
+                "bn": "যাকাত ক্যালকুলেটর"
+            },
+            "description": {
+                "en": "Work out zakat on cash, gold and silver, savings, shares, crypto and business stock at today’s gold, silver and BAJUS prices — weighed in vori, ana and rati, under the Hanafi or majority view, with every rule shown and your Hijri due dates.",
+                "bn": "আজকের সোনা, রুপা ও বাজুসের দামে নগদ, সোনা-রুপা, সঞ্চয়, শেয়ার, ক্রিপ্টো ও ব্যবসার মালের যাকাত হিসাব করুন — ভরি, আনা ও রতিতে ওজন, হানাফি বা সংখ্যাগরিষ্ঠ মতে, প্রতিটি নিয়ম দেখিয়ে আর হিজরি তারিখে যাকাতের দিনসহ।"
+            },
+            "operations": [
+                "toolforge_zakat_calculator_calculate",
+                "toolforge_zakat_calculator_prices"
+            ]
+        },
+        {
+            "id": "link-preview",
+            "href": "/tools/link-preview",
+            "category": "internet",
+            "tier": "local",
+            "icon": "share",
+            "studio": null,
+            "name": {
+                "en": "Link Preview Checker",
+                "bn": "লিংক প্রিভিউ চেকার"
+            },
+            "description": {
+                "en": "See how a link will look when it is shared on Facebook, X, LinkedIn, WhatsApp, Slack, Discord, Telegram and Google — which title, description and picture each one picks, and every Open Graph and Twitter Card tag that is missing, duplicated or too big.",
+                "bn": "Facebook, X, LinkedIn, WhatsApp, Slack, Discord, Telegram ও Google-এ শেয়ার করলে একটি লিংক কেমন দেখাবে দেখুন — প্রতিটি কোন শিরোনাম, বিবরণ ও ছবি নেয়, আর কোন Open Graph ও Twitter Card ট্যাগ নেই, দুবার আছে বা মাপে বড়।"
+            },
+            "operations": [
+                "toolforge_link_preview_parse",
+                "toolforge_link_preview_inspect"
+            ]
+        },
+        {
+            "id": "mock-server",
+            "href": "/mock",
+            "category": "developer",
+            "tier": "signIn",
+            "icon": "server",
+            "studio": "hosted",
+            "name": {
+                "en": "Mock Server Studio",
+                "bn": "মক সার্ভার স্টুডিও"
+            },
+            "description": {
+                "en": "Build mock REST APIs visually and call them from a real URL. No account — a recovery key moves a workspace between browsers.",
+                "bn": "ভিজ্যুয়ালি মক REST API বানান এবং সত্যিকারের URL থেকে কল করুন। অ্যাকাউন্ট লাগে না — রিকভারি কি দিয়ে ওয়ার্কস্পেস এক ব্রাউজার থেকে অন্যটিতে নেওয়া যায়।"
+            },
+            "operations": []
+        },
+        {
+            "id": "json-server",
+            "href": "/json",
+            "category": "developer",
+            "tier": "signIn",
+            "icon": "database",
+            "studio": "hosted",
+            "name": {
+                "en": "JSON Server",
+                "bn": "JSON সার্ভার"
+            },
+            "description": {
+                "en": "Turn a db.json into a hosted REST API with full CRUD, filtering, sorting and relations. No account — a recovery key brings a server back in any browser.",
+                "bn": "একটি db.json থেকে হোস্ট করা REST API — সম্পূর্ণ CRUD, ফিল্টার, সর্ট ও রিলেশনসহ। অ্যাকাউন্ট লাগে না — রিকভারি কি যেকোনো ব্রাউজারে সার্ভার ফিরিয়ে আনে।"
+            },
+            "operations": []
+        },
+        {
+            "id": "graphql-server",
+            "href": "/graphql",
+            "category": "developer",
+            "tier": "signIn",
+            "icon": "graph",
+            "studio": "hosted",
+            "name": {
+                "en": "GraphQL Server",
+                "bn": "GraphQL সার্ভার"
+            },
+            "description": {
+                "en": "Turn a db.json into a hosted GraphQL API with a derived schema, typed filters, relations and mutations. No account — a recovery key brings a server back in any browser.",
+                "bn": "একটি db.json থেকে হোস্ট করা GraphQL API বানান — ডেটা থেকে তৈরি স্কিমা, টাইপ করা ফিল্টার, রিলেশন আর মিউটেশন সহ। অ্যাকাউন্ট নয় — একটি রিকভারি কী যেকোনো ব্রাউজারে সার্ভার ফিরিয়ে আনে।"
+            },
+            "operations": []
+        },
+        {
+            "id": "hex-editor",
+            "href": "/tools/hex-editor",
+            "category": "developer",
+            "tier": "local",
+            "icon": "hex",
+            "studio": null,
+            "name": {
+                "en": "Hex Editor",
+                "bn": "হেক্স এডিটর"
+            },
+            "description": {
+                "en": "Open a file and read or edit it byte by byte — hex and ASCII columns side by side, a data inspector that decodes every integer, float and GUID at the caret, search by text or hex, and undo.",
+                "bn": "একটি ফাইল খুলে বাইট ধরে পড়ুন বা সম্পাদনা করুন — পাশাপাশি হেক্স ও ASCII কলাম, ক্যারেটের প্রতিটি ইন্টিজার, ফ্লোট ও GUID পড়া ডাটা ইনসপেক্টর, টেক্সট বা হেক্সে খোঁজা, আর আনডু।"
+            },
+            "operations": [
+                "toolforge_hex_editor_dump",
+                "toolforge_hex_editor_find",
+                "toolforge_hex_editor_inspect"
+            ]
+        },
+        {
+            "id": "image-to-3d",
+            "href": "/tools/image-to-3d",
+            "category": "ai",
+            "tier": "local",
+            "icon": "cube",
+            "studio": null,
+            "name": {
+                "en": "Image to 3D Model",
+                "bn": "ইমেজ থেকে ৩ডি মডেল"
+            },
+            "description": {
+                "en": "Turn a photo of an object into a real 3D model — a vision model describes it as named, coloured parts, your browser builds the mesh, and it downloads as GLB, OBJ, STL or PLY for Blender, a game or a 3D printer.",
+                "bn": "কোনো বস্তুর ছবিকে সত্যিকারের ৩ডি মডেলে বদলান — একটি ভিশন মডেল একে নামযুক্ত, রঙিন অংশে বর্ণনা করে, আপনার ব্রাউজার মেশ গড়ে, আর Blender, গেম বা ৩ডি প্রিন্টারের জন্য GLB, OBJ, STL বা PLY হিসেবে নামে।"
+            },
+            "operations": [
+                "toolforge_image_to_3d_build"
+            ]
+        },
+        {
+            "id": "keyboard-tester",
+            "href": "/tools/keyboard-tester",
+            "category": "devices",
+            "tier": "local",
+            "icon": "keyboard",
+            "studio": "keyboard",
+            "name": {
+                "en": "Keyboard Tester",
+                "bn": "কীবোর্ড টেস্টার"
+            },
+            "description": {
+                "en": "Test every key of a full-size, tenkeyless, 75%, 65% or 60% board, ANSI or ISO, in any layout — with chatter detection, ghosting chords, a 6KRO or NKRO reading, a downloadable report and a typing speed test in English or Bangla.",
+                "bn": "ফুল-সাইজ, টেনকীলেস, ৭৫%, ৬৫% বা ৬০% বোর্ডের প্রতিটি কী পরীক্ষা করুন, ANSI বা ISO, যেকোনো লেআউটে — চ্যাটার শনাক্তকরণ, ঘোস্টিং কর্ড, 6KRO বা NKRO পাঠ, ডাউনলোডযোগ্য রিপোর্ট আর ইংরেজি বা বাংলায় টাইপিং স্পিড টেস্টসহ।"
+            },
+            "operations": []
+        },
+        {
+            "id": "mouse-tester",
+            "href": "/tools/mouse-tester",
+            "category": "devices",
+            "tier": "local",
+            "icon": "mouse",
+            "studio": "mouse",
+            "name": {
+                "en": "Mouse Tester",
+                "bn": "মাউস টেস্টার"
+            },
+            "description": {
+                "en": "Test every button, the wheel and the polling rate inside a capture area that blocks Back and Forward, get a verdict on chatter, drag drops and wheel jump-back, and measure your aim with a Fitts’s-law aim trainer.",
+                "bn": "এমন একটি ক্যাপচার এলাকায় প্রতিটি বোতাম, হুইল ও পোলিং রেট পরীক্ষা করুন যেখানে Back ও Forward আটকানো, চ্যাটার, ড্র্যাগ ছুটে যাওয়া ও হুইলের উল্টো লাফের রায় পান, আর ফিটসের সূত্রের নিশানা অনুশীলনে হাতের নিশানা মাপুন।"
+            },
+            "operations": []
+        },
+        {
+            "id": "screen-tester",
+            "href": "/tools/screen-tester",
+            "category": "devices",
+            "tier": "local",
+            "icon": "monitor",
+            "studio": "screen",
+            "name": {
+                "en": "Dead Pixel & Screen Tester",
+                "bn": "ডেড পিক্সেল ও স্ক্রিন টেস্টার"
+            },
+            "description": {
+                "en": "Fill the screen with black, white, red, green, blue, grey or your own colour, a black-to-white gradient and a one-pixel checkerboard to find dead, stuck and hot pixels, backlight bleed and banding — with no flashing.",
+                "bn": "পুরো পর্দা কালো, সাদা, লাল, সবুজ, নীল, ধূসর বা নিজের বেছে নেওয়া রঙে ভরিয়ে দিন, সঙ্গে কালো থেকে সাদা গ্রেডিয়েন্ট আর এক-পিক্সেলের দাবার ছক — ডেড, আটকে থাকা ও জ্বলে থাকা পিক্সেল, কিনারা দিয়ে চুঁইয়ে পড়া আলো আর ব্যান্ডিং ধরতে, কোনো ঝলকানি ছাড়াই।"
+            },
+            "operations": []
+        },
+        {
+            "id": "refresh-rate-tester",
+            "href": "/tools/refresh-rate-tester",
+            "category": "devices",
+            "tier": "local",
+            "icon": "gauge",
+            "studio": "refresh",
+            "name": {
+                "en": "Refresh Rate Tester",
+                "bn": "রিফ্রেশ রেট টেস্টার"
+            },
+            "description": {
+                "en": "Measure the refresh rate of the screen your browser is on from real frame times, with the nearest common rate, dropped frames, jitter and a moving-block motion test.",
+                "bn": "আসল ফ্রেমের সময় থেকে মাপুন আপনার ব্রাউজার যে স্ক্রিনে আছে তার রিফ্রেশ রেট — সঙ্গে নিকটতম প্রচলিত রেট, বাদ পড়া ফ্রেম, জিটার আর চলমান ব্লকের একটি মোশন টেস্ট।"
+            },
+            "operations": []
+        },
+        {
+            "id": "webcam-tester",
+            "href": "/tools/webcam-tester",
+            "category": "devices",
+            "tier": "opensSite",
+            "icon": "camera",
+            "studio": null,
+            "name": {
+                "en": "Webcam Tester",
+                "bn": "ওয়েবক্যাম টেস্টার"
+            },
+            "description": {
+                "en": "Check a webcam in your browser: switch between cameras, mirror the preview, see the resolution, frame rate and aspect ratio it really sends and the ranges it supports, and save a PNG snapshot. Nothing leaves your device.",
+                "bn": "ব্রাউজারেই ওয়েবক্যাম যাচাই করুন: এক ক্যামেরা থেকে আরেকটিতে যান, প্রিভিউ আয়নার মতো উল্টে দেখুন, ক্যামেরা আসলে কোন রেজোলিউশন, ফ্রেম রেট ও অনুপাতে ছবি পাঠাচ্ছে আর কী কী সমর্থন করে তা দেখুন, এবং একটি PNG স্ন্যাপশট সেভ করুন। কিছুই আপনার ডিভাইসের বাইরে যায় না।"
+            },
+            "operations": []
+        },
+        {
+            "id": "mic-tester",
+            "href": "/tools/mic-tester",
+            "category": "devices",
+            "tier": "opensSite",
+            "icon": "microphone",
+            "studio": null,
+            "name": {
+                "en": "Microphone Tester",
+                "bn": "মাইক্রোফোন টেস্টার"
+            },
+            "description": {
+                "en": "Check a microphone in your browser: switch between microphones, watch its level in dBFS and its spectrum, turn echo cancellation, noise suppression and automatic gain on or off, and record a short clip to play back. Nothing leaves your device.",
+                "bn": "ব্রাউজারেই মাইক্রোফোন যাচাই করুন: এক মাইক্রোফোন থেকে আরেকটিতে যান, dBFS-এ তার লেভেল আর স্পেকট্রাম দেখুন, প্রতিধ্বনি দূর করা, পেছনের আওয়াজ কমানো ও স্বয়ংক্রিয় ভলিউম সমন্বয় চালু বা বন্ধ করুন, আর ছোট একটি ক্লিপ রেকর্ড করে শুনে নিন। কিছুই আপনার ডিভাইসের বাইরে যায় না।"
+            },
+            "operations": []
+        }
+    ]
+}

@@ -47,8 +47,9 @@ same checks.
 4. **Both locales, every key.** `en.json` and `bn.json` change in the same edit.
 5. **Light and dark via semantic tokens only.** No raw colours, ever.
 6. **Every server-runnable tool is exposed over MCP**, in the same change. See *Step 8b*.
-7. **Never commit, branch, or push.** Note that `git mv` stages — say so in the handoff.
-8. **Never start a dev server, build, or browser without asking that time.**
+7. **Every tool addition, change, rename or removal is reflected in the VS Code extension, the Discord bot and the Telegram bot**, in the same change (CLAUDE.md rule 20a). See *Step 8c*.
+8. **Never commit, branch, or push.** Note that `git mv` stages — say so in the handoff.
+9. **Never start a dev server, build, or browser without asking that time.**
 
 ---
 
@@ -247,6 +248,21 @@ Then: nothing else. The `/mcp` guide page's table, the tool count and the regist
 the SDK's own client.
 
 Read [`docs/case-studies/mcp.md`](../../../docs/case-studies/mcp.md) before the first one.
+
+## Step 8c — reflect it in the extension and both bots
+
+Mandatory (CLAUDE.md rule 20a). The VS Code extension, the Discord bot and the Telegram bot are
+generated from `MCP_TOOLS` plus a classification of what MCP leaves out.
+
+- Has an MCP adapter: the registry entry feeds all three. Run the surfaces' sync tests.
+- No adapter: add it to each surface's classification (extension tier C/D/excluded, bots
+  link-out/excluded) so it is classified exactly once.
+- Renamed or removed: rename or remove it in all three, including command titles, slash-command
+  choices and favourites keys.
+- Changed options, behaviour, name or description: update what each surface shows or sends.
+
+Say in the handoff which surfaces changed and which tests prove it. A surface that has not shipped
+yet is an open item in `docs/plans/vscode-extension-and-bots.md`.
 
 ## Step 9 — update the documentation
 

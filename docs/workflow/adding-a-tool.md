@@ -105,6 +105,33 @@ renders `ArticleSkeleton` in the article's place.
 A tool is not shipped until the docs stop describing the repository as it was
 before it. See [`documentation.md`](documentation.md) for exactly what to touch.
 
+## 8c. Reflect it in the extension and both bots
+
+Adding, changing, renaming or removing a tool is not finished until the VS Code
+extension, the Discord bot and the Telegram bot agree with the site. This is
+mandatory (rule 20a in [`CLAUDE.md`](../../CLAUDE.md)).
+
+- **Has an MCP adapter** (step 8b): the registry entry is what feeds all three.
+  Regenerate what is generated and run the surfaces' sync tests; a tool missing
+  from, or stale in, any surface fails them. **The bots also need a decision:**
+  add each new operation to `plain`, `secret` or `network` in
+  `src/modules/bots/domain/handling.ts` (does its input or output hold a key,
+  does it reach another host?), give a multi-operation tool a default verb in
+  `DEFAULT_VERBS` in `operations.ts`, and name an operation that reads a file in
+  `FILE_INPUTS`. `bun test src/modules/bots` fails until the first is done.
+- **Has no MCP adapter** (browser-only, link-out, excluded): add it to each
+  surface's classification — the extension's tier C, D or excluded map, and the
+  bots' link-out or excluded list — so it is classified exactly once.
+- **Renamed or removed:** rename or remove it in all three, including command
+  titles, menus, slash-command choices and any saved favourites key. A command
+  that points at a deleted tool is a defect.
+- **Changed** options, behaviour, name or description: check what each surface
+  shows or sends, and update it.
+
+Say plainly in the handoff which surfaces were touched and which tests prove it.
+Until a surface has shipped, its half is an open item in
+[`docs/plans/vscode-extension-and-bots.md`](../plans/vscode-extension-and-bots.md).
+
 ## 9. Verify before calling it done
 
 These four are cheap — always run them:

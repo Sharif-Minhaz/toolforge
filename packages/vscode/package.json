@@ -1,0 +1,711 @@
+{
+    "name": "toolforge",
+    "displayName": "ToolForge",
+    "description": "ToolForge's developer and utility tools inside the editor.",
+    "version": "0.1.0",
+    "publisher": "toolforge",
+    "license": "MIT",
+    "private": true,
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "categories": [
+        "Other",
+        "Formatters"
+    ],
+    "main": "./dist/extension.js",
+    "icon": "media/icon.png",
+    "galleryBanner": {
+        "color": "#0f1320",
+        "theme": "dark"
+    },
+    "scripts": {
+        "build": "bun esbuild.config.ts",
+        "manifest": "bun ../../scripts/build-vscode-manifest.ts",
+        "typecheck": "tsc -p . --noEmit"
+    },
+    "devDependencies": {
+        "@types/vscode": "1.90.0",
+        "esbuild": "^0.28.2"
+    },
+    "contributes": {
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "toolforge",
+                    "title": "%toolforge.view.container%",
+                    "icon": "media/activity-bar-v2.png"
+                }
+            ]
+        },
+        "views": {
+            "toolforge": [
+                {
+                    "type": "webview",
+                    "id": "toolforge.workbench",
+                    "name": "%toolforge.view.workbench%"
+                },
+                {
+                    "id": "toolforge.tools",
+                    "name": "%toolforge.view.tools%"
+                }
+            ]
+        },
+        "menus": {
+            "view/title": [
+                {
+                    "command": "toolforge.workbench.home",
+                    "when": "view == toolforge.workbench",
+                    "group": "navigation@1"
+                },
+                {
+                    "command": "toolforge.workbench.clear",
+                    "when": "view == toolforge.workbench",
+                    "group": "navigation@2"
+                },
+                {
+                    "command": "toolforge.openInEditorArea",
+                    "when": "view == toolforge.workbench",
+                    "group": "navigation@3"
+                }
+            ],
+            "view/item/context": [
+                {
+                    "command": "toolforge.favourite",
+                    "when": "view == toolforge.tools && viewItem =~ /\\.plain$/",
+                    "group": "inline"
+                },
+                {
+                    "command": "toolforge.unfavourite",
+                    "when": "view == toolforge.tools && viewItem =~ /\\.favourite$/",
+                    "group": "inline"
+                },
+                {
+                    "command": "toolforge.openOnWebsite",
+                    "when": "view == toolforge.tools && viewItem =~ /^tool\\./",
+                    "group": "navigation"
+                }
+            ],
+            "explorer/context": [
+                {
+                    "submenu": "toolforge.fileMenu",
+                    "when": "!explorerResourceIsFolder && resourceExtname =~ /^\\.(png|jpg|jpeg|webp|gif|bmp|avif|pdf|json|md|markdown|html|htm|sql|txt|log|csv|tsv|xml|yml|yaml|ini|toml|conf)$/i",
+                    "group": "7_modification@1"
+                }
+            ],
+            "toolforge.fileMenu": [
+                {
+                    "command": "toolforge.file.suggest",
+                    "when": "resourceExtname =~ /^\\.(png|jpg|jpeg|webp|gif|bmp|avif|pdf|json|md|markdown|html|htm|sql|txt|log|csv|tsv|xml|yml|yaml|ini|toml|conf)$/i",
+                    "group": "0_suggest@1"
+                },
+                {
+                    "command": "toolforge.file.image.compress",
+                    "when": "resourceExtname =~ /^\\.(png|jpg|jpeg|webp|gif|bmp|avif)$/i",
+                    "group": "1_image@1"
+                },
+                {
+                    "command": "toolforge.file.image.toWebp",
+                    "when": "resourceExtname =~ /^\\.(png|jpg|jpeg|gif|bmp|avif)$/i",
+                    "group": "1_image@2"
+                },
+                {
+                    "command": "toolforge.file.image.toPng",
+                    "when": "resourceExtname =~ /^\\.(jpg|jpeg|webp|gif|bmp|avif)$/i",
+                    "group": "1_image@3"
+                },
+                {
+                    "command": "toolforge.file.image.toJpeg",
+                    "when": "resourceExtname =~ /^\\.(png|webp|gif|bmp|avif)$/i",
+                    "group": "1_image@4"
+                },
+                {
+                    "command": "toolforge.file.image.resize",
+                    "when": "resourceExtname =~ /^\\.(png|jpg|jpeg|webp|gif|bmp|avif)$/i",
+                    "group": "1_image@5"
+                },
+                {
+                    "command": "toolforge.file.image.stripMetadata",
+                    "when": "resourceExtname =~ /^\\.(png|jpg|jpeg|webp)$/i",
+                    "group": "1_image@6"
+                },
+                {
+                    "command": "toolforge.file.pdf.protect",
+                    "when": "resourceExtname =~ /^\\.(pdf)$/i",
+                    "group": "2_document@7"
+                },
+                {
+                    "command": "toolforge.file.text.toPdf",
+                    "when": "resourceExtname =~ /^\\.(txt|log|csv|tsv|xml|yml|yaml|ini|toml|conf|md|markdown|html|htm)$/i",
+                    "group": "2_document@8"
+                },
+                {
+                    "command": "toolforge.file.markdown.toHtml",
+                    "when": "resourceExtname =~ /^\\.(md|markdown)$/i",
+                    "group": "2_document@9"
+                },
+                {
+                    "command": "toolforge.file.html.toMarkdown",
+                    "when": "resourceExtname =~ /^\\.(html|htm)$/i",
+                    "group": "2_document@10"
+                },
+                {
+                    "command": "toolforge.file.json.beautify",
+                    "when": "resourceExtname =~ /^\\.(json)$/i",
+                    "group": "3_text@11"
+                },
+                {
+                    "command": "toolforge.file.json.minify",
+                    "when": "resourceExtname =~ /^\\.(json)$/i",
+                    "group": "3_text@12"
+                },
+                {
+                    "command": "toolforge.file.sql.format",
+                    "when": "resourceExtname =~ /^\\.(sql)$/i",
+                    "group": "3_text@13"
+                },
+                {
+                    "command": "toolforge.file.text.sortLines",
+                    "when": "resourceExtname =~ /^\\.(txt|log|csv|tsv|xml|yml|yaml|ini|toml|conf|sql)$/i",
+                    "group": "3_text@14"
+                },
+                {
+                    "command": "toolforge.file.text.base64Encode",
+                    "when": "resourceExtname =~ /^\\.(json|md|markdown|html|htm|sql|txt|log|csv|tsv|xml|yml|yaml|ini|toml|conf)$/i",
+                    "group": "3_text@15"
+                },
+                {
+                    "command": "toolforge.file.text.base64Decode",
+                    "when": "resourceExtname =~ /^\\.(json|md|markdown|html|htm|sql|txt|log|csv|tsv|xml|yml|yaml|ini|toml|conf)$/i",
+                    "group": "3_text@16"
+                },
+                {
+                    "command": "toolforge.file.file.checksum",
+                    "when": "resourceExtname =~ /^\\.(png|jpg|jpeg|webp|gif|bmp|avif|pdf|json|md|markdown|html|htm|sql|txt|log|csv|tsv|xml|yml|yaml|ini|toml|conf)$/i",
+                    "group": "4_file@17"
+                }
+            ],
+            "commandPalette": [
+                {
+                    "command": "toolforge.openTool",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.favourite",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.unfavourite",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.openOnWebsite",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.workbench.home",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.workbench.clear",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.suggest",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.image.compress",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.image.toWebp",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.image.toPng",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.image.toJpeg",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.image.resize",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.image.stripMetadata",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.pdf.protect",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.text.toPdf",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.markdown.toHtml",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.html.toMarkdown",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.json.beautify",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.json.minify",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.sql.format",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.text.sortLines",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.text.base64Encode",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.text.base64Decode",
+                    "when": "false"
+                },
+                {
+                    "command": "toolforge.file.file.checksum",
+                    "when": "false"
+                }
+            ]
+        },
+        "commands": [
+            {
+                "command": "toolforge.openWorkbench",
+                "title": "%toolforge.cmd.openWorkbench.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.openInEditorArea",
+                "title": "%toolforge.cmd.openInEditorArea.title%",
+                "category": "ToolForge",
+                "icon": "$(go-to-file)"
+            },
+            {
+                "command": "toolforge.workbench.home",
+                "title": "%toolforge.cmd.home.title%",
+                "category": "ToolForge",
+                "icon": "$(home)"
+            },
+            {
+                "command": "toolforge.workbench.clear",
+                "title": "%toolforge.cmd.clear.title%",
+                "category": "ToolForge",
+                "icon": "$(clear-all)"
+            },
+            {
+                "command": "toolforge.openTool",
+                "title": "%toolforge.cmd.openTool.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.favourite",
+                "title": "%toolforge.cmd.favourite.title%",
+                "category": "ToolForge",
+                "icon": "$(star-empty)"
+            },
+            {
+                "command": "toolforge.unfavourite",
+                "title": "%toolforge.cmd.unfavourite.title%",
+                "category": "ToolForge",
+                "icon": "$(star-full)"
+            },
+            {
+                "command": "toolforge.openOnWebsite",
+                "title": "%toolforge.cmd.openOnWebsite.title%",
+                "category": "ToolForge",
+                "icon": "$(link-external)"
+            },
+            {
+                "command": "toolforge.run.aes_crypt",
+                "title": "%toolforge.cmd.aes_crypt.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.age_calculator_calculate",
+                "title": "%toolforge.cmd.age_calculator_calculate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.age_calculator_convert",
+                "title": "%toolforge.cmd.age_calculator_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.base64_convert",
+                "title": "%toolforge.cmd.base64_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.bijoy_unicode_convert",
+                "title": "%toolforge.cmd.bijoy_unicode_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.bson_convert",
+                "title": "%toolforge.cmd.bson_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.chmod_convert",
+                "title": "%toolforge.cmd.chmod_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.color_convert",
+                "title": "%toolforge.cmd.color_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.cron_explain",
+                "title": "%toolforge.cmd.cron_explain.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.curl_convert",
+                "title": "%toolforge.cmd.curl_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.diff_compare",
+                "title": "%toolforge.cmd.diff_compare.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.docker_compose_convert",
+                "title": "%toolforge.cmd.docker_compose_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.equation_convert",
+                "title": "%toolforge.cmd.equation_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.extract_info_scan",
+                "title": "%toolforge.cmd.extract_info_scan.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.hash_compare",
+                "title": "%toolforge.cmd.hash_compare.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.hash_detect",
+                "title": "%toolforge.cmd.hash_detect.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.hash_generate",
+                "title": "%toolforge.cmd.hash_generate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.hex_editor_dump",
+                "title": "%toolforge.cmd.hex_editor_dump.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.hex_editor_find",
+                "title": "%toolforge.cmd.hex_editor_find.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.hex_editor_inspect",
+                "title": "%toolforge.cmd.hex_editor_inspect.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.html_markdown_convert",
+                "title": "%toolforge.cmd.html_markdown_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.image_to_3d_build",
+                "title": "%toolforge.cmd.image_to_3d_build.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.json_format",
+                "title": "%toolforge.cmd.json_format.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.jwt_decode",
+                "title": "%toolforge.cmd.jwt_decode.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.jwt_sign",
+                "title": "%toolforge.cmd.jwt_sign.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.jwt_verify",
+                "title": "%toolforge.cmd.jwt_verify.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.land_measurement_convert",
+                "title": "%toolforge.cmd.land_measurement_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.link_preview_parse",
+                "title": "%toolforge.cmd.link_preview_parse.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.lorem_generate",
+                "title": "%toolforge.cmd.lorem_generate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.markdown_analyze",
+                "title": "%toolforge.cmd.markdown_analyze.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.morse_audio",
+                "title": "%toolforge.cmd.morse_audio.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.morse_convert",
+                "title": "%toolforge.cmd.morse_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.number_to_words_convert",
+                "title": "%toolforge.cmd.number_to_words_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.password_generate",
+                "title": "%toolforge.cmd.password_generate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.pdf_converter_convert",
+                "title": "%toolforge.cmd.pdf_converter_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.photo_exif_read",
+                "title": "%toolforge.cmd.photo_exif_read.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.photo_exif_strip",
+                "title": "%toolforge.cmd.photo_exif_strip.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.qr_generate",
+                "title": "%toolforge.cmd.qr_generate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.regex_test",
+                "title": "%toolforge.cmd.regex_test.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.rsa_encrypt_crypt",
+                "title": "%toolforge.cmd.rsa_encrypt_crypt.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.rsa_generate",
+                "title": "%toolforge.cmd.rsa_generate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.secret_generate",
+                "title": "%toolforge.cmd.secret_generate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.slug_create",
+                "title": "%toolforge.cmd.slug_create.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.sort_lines",
+                "title": "%toolforge.cmd.sort_lines.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.sql_formatter_format",
+                "title": "%toolforge.cmd.sql_formatter_format.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.text_case_convert",
+                "title": "%toolforge.cmd.text_case_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.timestamp_convert",
+                "title": "%toolforge.cmd.timestamp_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.url_convert",
+                "title": "%toolforge.cmd.url_convert.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.url_parser_parse",
+                "title": "%toolforge.cmd.url_parser_parse.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.uuid_generate",
+                "title": "%toolforge.cmd.uuid_generate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.run.zakat_calculator_calculate",
+                "title": "%toolforge.cmd.zakat_calculator_calculate.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.suggest",
+                "title": "%toolforge.file.suggest.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.image.compress",
+                "title": "%toolforge.file.image.compress.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.image.toWebp",
+                "title": "%toolforge.file.image.toWebp.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.image.toPng",
+                "title": "%toolforge.file.image.toPng.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.image.toJpeg",
+                "title": "%toolforge.file.image.toJpeg.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.image.resize",
+                "title": "%toolforge.file.image.resize.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.image.stripMetadata",
+                "title": "%toolforge.file.image.stripMetadata.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.pdf.protect",
+                "title": "%toolforge.file.pdf.protect.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.text.toPdf",
+                "title": "%toolforge.file.text.toPdf.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.markdown.toHtml",
+                "title": "%toolforge.file.markdown.toHtml.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.html.toMarkdown",
+                "title": "%toolforge.file.html.toMarkdown.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.json.beautify",
+                "title": "%toolforge.file.json.beautify.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.json.minify",
+                "title": "%toolforge.file.json.minify.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.sql.format",
+                "title": "%toolforge.file.sql.format.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.text.sortLines",
+                "title": "%toolforge.file.text.sortLines.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.text.base64Encode",
+                "title": "%toolforge.file.text.base64Encode.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.text.base64Decode",
+                "title": "%toolforge.file.text.base64Decode.title%",
+                "category": "ToolForge"
+            },
+            {
+                "command": "toolforge.file.file.checksum",
+                "title": "%toolforge.file.file.checksum.title%",
+                "category": "ToolForge"
+            }
+        ],
+        "submenus": [
+            {
+                "id": "toolforge.fileMenu",
+                "label": "%toolforge.fileMenu%"
+            }
+        ],
+        "configuration": {
+            "title": "%toolforge.config.title%",
+            "properties": {
+                "toolforge.output": {
+                    "type": "string",
+                    "default": "ask",
+                    "enum": [
+                        "ask",
+                        "replace",
+                        "newDocument",
+                        "clipboard"
+                    ],
+                    "description": "%toolforge.config.output%"
+                },
+                "toolforge.serverUrl": {
+                    "type": "string",
+                    "default": "https://toolforge.minhaz.bond",
+                    "description": "%toolforge.config.serverUrl%"
+                }
+            }
+        }
+    },
+    "dependencies": {
+        "preact": "^11.3.0"
+    }
+}

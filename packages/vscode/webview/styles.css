@@ -1,0 +1,700 @@
+/*
+ * Only the editor's own variables, so every theme — dark, light, high contrast —
+ * is handled by VS Code. No raw colours: a fixed colour is wrong in one of them.
+ */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    color: var(--vscode-foreground);
+    background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+}
+
+:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: 1px;
+}
+
+h1 {
+    margin: 8px 0 2px;
+    font-size: 1.3em;
+    font-weight: 600;
+}
+
+h2 {
+    margin: 0 0 6px;
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--vscode-descriptionForeground);
+}
+
+.pad,
+.tool,
+.search {
+    padding: 8px 12px;
+}
+
+.muted,
+.hint,
+.meta .muted {
+    color: var(--vscode-descriptionForeground);
+}
+
+.hint {
+    margin: 0 0 4px;
+    font-size: 0.9em;
+}
+
+.problem {
+    color: var(--vscode-errorForeground);
+}
+
+.notice {
+    padding: 6px 8px;
+    border-left: 3px solid var(--vscode-editorInfo-foreground);
+    background: var(--vscode-textBlockQuote-background);
+}
+
+/* Home */
+
+.section {
+    margin-bottom: 12px;
+}
+
+.section > h2 {
+    padding: 0 12px;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 4px 12px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.row:hover {
+    background: var(--vscode-list-hoverBackground);
+}
+
+.row-name {
+    flex: 1;
+    min-width: 0;
+    text-align: start;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.row-tier {
+    flex: none;
+    font-size: 0.8em;
+    color: var(--vscode-descriptionForeground);
+}
+
+/* Fields */
+
+.field,
+.code-input-text,
+select {
+    width: 100%;
+    padding: 4px 6px;
+    border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, transparent));
+    color: var(--vscode-input-foreground);
+    background: var(--vscode-input-background);
+    font: inherit;
+}
+
+.control {
+    margin: 10px 0;
+}
+
+.control > label {
+    display: block;
+    margin-bottom: 3px;
+}
+
+.req {
+    color: var(--vscode-descriptionForeground);
+    font-size: 0.85em;
+}
+
+.check {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.meta {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    min-height: 1.2em;
+    font-size: 0.85em;
+}
+
+/* Code: the text is a textarea laid over a coloured copy of itself. */
+
+.code,
+.code-input-paint,
+.code-input-text {
+    font-family: var(--vscode-editor-font-family);
+    font-size: var(--vscode-editor-font-size);
+    line-height: 1.5;
+    tab-size: 4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * The coloured copy sits in the flow and gives the box its height, so the box
+ * is as tall as what is typed (never the old fixed block), up to 40% of the
+ * view, then scrolls as one. The textarea lies over the same grid cell.
+ */
+.code-input {
+    display: grid;
+    max-height: 40vh;
+    overflow: auto;
+    border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, transparent));
+    background: var(--vscode-input-background);
+}
+
+.code-input-paint,
+.code-input-text {
+    grid-area: 1 / 1;
+    min-height: calc(var(--rows, 3) * 1.5em + 8px);
+    margin: 0;
+    padding: 4px 6px;
+    border: 0;
+}
+
+.code-input-paint {
+    pointer-events: none;
+    color: var(--vscode-input-foreground);
+}
+
+.code-input-text {
+    overflow: hidden;
+    resize: none;
+    color: transparent;
+    background: transparent;
+    caret-color: var(--vscode-input-foreground);
+}
+
+.code-input-text:focus-visible {
+    outline: none;
+}
+
+.code-input:focus-within {
+    outline: 1px solid var(--vscode-focusBorder);
+}
+
+.code-input-text::selection {
+    color: transparent;
+    background: var(--vscode-editor-selectionBackground);
+}
+
+.output {
+    max-height: 40vh;
+    margin: 0;
+    padding: 6px 8px;
+    overflow: auto;
+    border: 1px solid var(--vscode-widget-border, transparent);
+    background: var(--vscode-textCodeBlock-background);
+}
+
+.tok-comment {
+    color: var(--vscode-descriptionForeground);
+    font-style: italic;
+}
+.tok-string {
+    color: var(--vscode-debugTokenExpression-string);
+}
+.tok-number {
+    color: var(--vscode-debugTokenExpression-number);
+}
+.tok-keyword {
+    color: var(--vscode-symbolIcon-keywordForeground);
+}
+.tok-command,
+.tok-function {
+    color: var(--vscode-symbolIcon-functionForeground);
+}
+.tok-flag {
+    color: var(--vscode-symbolIcon-variableForeground);
+}
+.tok-property {
+    color: var(--vscode-symbolIcon-propertyForeground);
+}
+.tok-operator {
+    color: var(--vscode-symbolIcon-operatorForeground);
+}
+.tok-url {
+    color: var(--vscode-textLink-foreground);
+    text-decoration: underline;
+}
+
+/* Buttons */
+
+button {
+    font: inherit;
+}
+
+.primary,
+.secondary {
+    padding: 4px 12px;
+    border: 1px solid var(--vscode-button-border, transparent);
+    cursor: pointer;
+}
+
+.primary {
+    color: var(--vscode-button-foreground);
+    background: var(--vscode-button-background);
+}
+
+.primary:hover:not(:disabled) {
+    background: var(--vscode-button-hoverBackground);
+}
+
+.secondary {
+    color: var(--vscode-button-secondaryForeground);
+    background: var(--vscode-button-secondaryBackground);
+}
+
+.secondary:hover {
+    background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.link,
+.icon {
+    border: 0;
+    color: var(--vscode-textLink-foreground);
+    background: transparent;
+    cursor: pointer;
+}
+
+.icon {
+    padding: 2px 6px;
+    color: var(--vscode-icon-foreground);
+}
+
+.icon[aria-pressed="true"] {
+    color: var(--vscode-editorWarning-foreground);
+}
+
+.tool-bar,
+.selection,
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.grow {
+    flex: 1;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 8px 0;
+    border-bottom: 1px solid var(--vscode-widget-border, transparent);
+}
+
+.tab {
+    padding: 4px 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--vscode-descriptionForeground);
+    background: transparent;
+    cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+    color: var(--vscode-foreground);
+    border-bottom-color: var(--vscode-focusBorder);
+}
+
+.options {
+    margin: 10px 0;
+}
+
+.options > summary {
+    cursor: pointer;
+}
+
+.result {
+    margin-top: 14px;
+    padding-top: 8px;
+    border-top: 1px solid var(--vscode-widget-border, transparent);
+}
+
+.refusal {
+    padding: 6px 8px;
+    border-left: 3px solid var(--vscode-errorForeground);
+    background: var(--vscode-textBlockQuote-background);
+}
+
+.actions {
+    margin-top: 8px;
+}
+
+/* Icons and the image studio */
+
+.glyph {
+    flex: none;
+    vertical-align: -3px;
+    color: var(--vscode-icon-foreground);
+}
+
+.row {
+    align-items: center;
+}
+
+h1 .glyph {
+    vertical-align: -4px;
+}
+
+.studio-row {
+    display: flex;
+    gap: 8px;
+}
+
+.studio-row .control {
+    flex: 1;
+}
+
+.drop {
+    padding: 12px;
+    border: 1px dashed var(--vscode-widget-border, var(--vscode-input-border, currentColor));
+    text-align: center;
+}
+
+.file-button {
+    display: inline-block;
+    cursor: pointer;
+}
+
+.range {
+    width: 100%;
+    accent-color: var(--vscode-button-background);
+}
+
+.preview {
+    display: block;
+    max-width: 100%;
+    max-height: 40vh;
+    margin: 6px 0;
+    border: 1px solid var(--vscode-widget-border, transparent);
+    background: var(--vscode-textCodeBlock-background);
+}
+
+/* An answer with several parts, each with its own Copy */
+
+.part {
+    margin-bottom: 10px;
+}
+
+.part-head {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.part-head h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 0.95em;
+    font-weight: 600;
+}
+
+.small {
+    padding: 1px 8px;
+    font-size: 0.9em;
+}
+
+.part .output {
+    margin-top: 4px;
+}
+
+/* The other image studios */
+
+.swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.swatch {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 64px;
+    padding: 6px;
+    border: 1px solid var(--vscode-widget-border, transparent);
+    font: inherit;
+    font-size: 0.85em;
+    text-align: start;
+    cursor: pointer;
+}
+
+/* The ink is chosen for contrast with the colour under it, not from the theme. */
+.swatch-dark {
+    color: #111;
+}
+
+.swatch-light {
+    color: #fff;
+}
+
+.tiles {
+    display: grid;
+    gap: 4px;
+    grid-template-columns: repeat(var(--columns, 2), 1fr);
+}
+
+.tile {
+    width: 100%;
+    border: 1px solid var(--vscode-widget-border, transparent);
+}
+
+.redact-canvas {
+    max-width: 100%;
+    height: auto;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.blurhash-preview {
+    width: 96px;
+    height: 96px;
+    border: 1px solid var(--vscode-widget-border, transparent);
+}
+
+.colour {
+    padding: 0;
+    height: 28px;
+}
+
+.file-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.file-list li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 2px 0;
+}
+
+.favicon-thumb {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--vscode-widget-border, transparent);
+}
+
+/* Hardware testers */
+
+.stat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.stat strong {
+    font-size: 1.2em;
+}
+
+.big {
+    margin: 0 0 4px;
+    font-size: 2em;
+    font-weight: 600;
+}
+
+.kb-pane {
+    padding: 6px;
+    border: 1px solid var(--vscode-widget-border, transparent);
+    background: var(--vscode-textCodeBlock-background);
+}
+
+/* The board is laid out in key units and scales with the view through container units. */
+.kb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--w) / var(--h);
+    container-type: inline-size;
+}
+
+.kb-key {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--vscode-widget-border, var(--vscode-input-border, currentColor));
+    border-radius: 3px;
+    background: var(--vscode-input-background);
+    font-size: calc(100cqw / var(--w) * 0.34);
+    line-height: 1;
+}
+
+/* Tested: tinted green so a pressed key stays readable against an untouched one. */
+.kb-done {
+    border-color: var(--vscode-testing-iconPassed, #3fb950);
+    background: color-mix(
+        in srgb,
+        var(--vscode-testing-iconPassed, #3fb950) 40%,
+        var(--vscode-input-background)
+    );
+    color: var(--vscode-foreground);
+}
+
+/* Held right now: the accent colour, bold, so it stands out from the tested ones. */
+.kb-held {
+    border-color: var(--vscode-focusBorder);
+    background: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+    font-weight: 700;
+}
+
+.mouse-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 140px;
+    border: 1px dashed var(--vscode-widget-border, var(--vscode-input-border, currentColor));
+    background: var(--vscode-input-background);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+}
+
+.chip {
+    display: flex;
+    flex-direction: column;
+    min-width: 72px;
+    padding: 4px 8px;
+    border: 1px solid var(--vscode-widget-border, transparent);
+    font-size: 0.9em;
+}
+
+.chip-on {
+    border-color: var(--vscode-focusBorder);
+    background: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+}
+
+.screen-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    cursor: pointer;
+}
+
+.screen-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+.screen-legend {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 8px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 0.85em;
+}
+
+.track {
+    height: 40px;
+    margin: 8px 0;
+    overflow: hidden;
+    border: 1px solid var(--vscode-widget-border, transparent);
+    background: var(--vscode-textCodeBlock-background);
+}
+
+.block {
+    width: 36px;
+    height: 100%;
+    background: var(--vscode-button-background);
+    will-change: transform;
+}
+
+/* A transparent result is shown over a chequerboard drawn from the editor's own colours. */
+.checker {
+    display: inline-block;
+    max-width: 100%;
+    background-color: var(--vscode-editor-background);
+    background-image:
+        linear-gradient(45deg, var(--vscode-textCodeBlock-background) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--vscode-textCodeBlock-background) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--vscode-textCodeBlock-background) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--vscode-textCodeBlock-background) 75%);
+    background-size: 16px 16px;
+    background-position:
+        0 0,
+        0 8px,
+        8px -8px,
+        -8px 0;
+}
+
+.kv {
+    border-collapse: collapse;
+    margin: 4px 0 8px;
+    width: 100%;
+}
+
+.kv th {
+    color: var(--vscode-descriptionForeground);
+    font-weight: normal;
+    padding: 2px 12px 2px 0;
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.kv td {
+    overflow-wrap: anywhere;
+    padding: 2px 0;
+}

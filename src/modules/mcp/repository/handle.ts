@@ -15,6 +15,8 @@ import { ANONYMOUS_CALLER, type CallerIdentity } from "../domain/caller";
 import { MAX_MCP_BODY_BYTES, MCP_RESOURCE_METADATA_PATH } from "../domain/constants";
 import { buildChallenge } from "../domain/oauth-token";
 import type { McpRateBucket } from "../domain/rate-limit";
+import { looksLikeGithubToken } from "../domain/github-token";
+import { authenticateGithub } from "./github-identity";
 import { verifyAccountToken } from "./oauth-identity";
 import { spendMcpQuota, sweepMcpQuotaRows } from "./rate-limit";
 import { buildMcpServer } from "./server";
@@ -242,6 +244,82 @@ async function authenticateAccount(
     );
 }
 
+/**
+ * The GitHub user behind a bearer on the open endpoint, when the bearer is one.
+ *
+ * Only a token shaped like GitHub's is considered, so the operator's shared token
+ * and junk never cause an outbound call. Each outcome is its own status and its
+ * own `data.reason` (rule 28): a token GitHub rejects is a `401` the extension
+ * answers by signing in again, GitHub being unreachable is a `503` it answers by
+ * waiting, a too-new account is a `403`, and a spent allowance is a `429`.
+ */
+async function authenticateGithubCaller(
+    token: string,
+    address: string,
+): Promise<{ readonly caller: CallerIdentity } | { readonly refusal: Response }> {
+    const result = await authenticateGithub(token, address);
+
+    if (result.ok) {
+        return { caller: result.caller };
+    }
+
+    logEvent("warn", "mcp.github_refused", { reason: result.reason });
+
+    switch (result.reason) {
+        case "github_unverified": {
+            const headers = baseHeaders();
+
+            headers.set("www-authenticate", 'Bearer error="invalid_token"');
+
+            return {
+                refusal: problem(
+                    401,
+                    -32001,
+                    "GitHub did not accept that sign-in. Sign in again.",
+                    headers,
+                    result.reason,
+                ),
+            };
+        }
+        case "github_account_too_new":
+            return {
+                refusal: problem(
+                    403,
+                    -32000,
+                    "That GitHub account is too new to use the network tools yet.",
+                    undefined,
+                    result.reason,
+                ),
+            };
+        case "rate_limited": {
+            const headers = baseHeaders();
+
+            headers.set("retry-after", "60");
+
+            return {
+                refusal: problem(
+                    429,
+                    -32000,
+                    "Too many sign-in checks. Try again shortly.",
+                    headers,
+                    result.reason,
+                ),
+            };
+        }
+        case "github_unreachable":
+        case "unconfigured":
+            return {
+                refusal: problem(
+                    503,
+                    -32000,
+                    "Sign-in cannot be checked right now. Try again shortly.",
+                    undefined,
+                    result.reason,
+                ),
+            };
+    }
+}
+
 export async function handleMcpRequest(
     request: Request,
     endpoint: McpEndpoint = "open",
@@ -290,6 +368,21 @@ export async function handleMcpRequest(
     }
 
     const address = resolveRemoteIp(request.headers) ?? "unknown";
+    const presented =
+        endpoint === "open" ? readBearerToken(request.headers.get("authorization")) : null;
+
+    // A GitHub sign-in is checked after the body is known to be sane and before the call is
+    // metered, so what is metered is the person and not whoever typed a guess.
+    if (presented !== null && looksLikeGithubToken(presented)) {
+        const gate = await authenticateGithubCaller(presented, address);
+
+        if ("refusal" in gate) {
+            return gate.refusal;
+        }
+
+        caller = gate.caller;
+    }
+
     const spend = await spendMcpQuota(address, meteredName(body), caller);
 
     // `null` means the limiter could not run. See `rate-limit.ts`: an unmetered
@@ -330,8 +423,7 @@ export async function handleMcpRequest(
     // The operator token is a credential of the open endpoint only. On the
     // account endpoint the bearer is an OAuth token, which has already been
     // verified above and must never be mistaken for the shared secret.
-    const operatorToken =
-        endpoint === "open" ? readBearerToken(request.headers.get("authorization")) : null;
+    const operatorToken = endpoint === "open" && caller.kind === "anonymous" ? presented : null;
 
     const server = buildMcpServer(operatorToken, caller);
 
