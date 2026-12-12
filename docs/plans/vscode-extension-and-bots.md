@@ -884,6 +884,20 @@ codecs, so a compression is a little less tight than on the website.
 
 ### Phase 4: publishing
 
+**Status (2026-12-12): packaging done and checked; not published.** `bun run package`
+in `packages/vscode` makes a 3 MB VSIX (163 files: the minified host and page, QPDF's
+wasm, the PDF font packs, the Bangla bundle, the tree icons). `.vscodeignore` ships
+only that, `README.md`, `CHANGELOG.md` and `LICENSE`.
+`.github/workflows/vscode-extension.yml` runs the checks and builds the VSIX on a
+pull request, and publishes to both marketplaces on a `vscode-v*` tag when
+`VSCE_PAT` / `OVSX_PAT` exist. The workflow has never run. Still the owner's: the
+publisher (the manifest says `toolforge`; use whatever you can actually reserve, and
+change it before the first publish — a publisher cannot be renamed), the two tokens,
+and the first tag. Host-side prompts and notifications go through `vscode.l10n`
+(`l10n/bundle.l10n.bn.json`, held complete by a test); what a _tool_ says stays
+English, and the file-action menu's own messages (`core/files.ts`, `file-actions.ts`)
+and Protect PDF's refusal text (`pdf.ts`) are not yet translated.
+
 - One CI job, triggered by a `vscode-v*` tag:
   `vsce package --no-dependencies` → `vsce publish --packagePath <vsix>` →
   `ovsx publish <vsix>`. The same file goes to both marketplaces.

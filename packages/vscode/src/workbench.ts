@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 
+import { t } from "./l10n";
 import { CATALOGUE, currentLanguage } from "./catalogue";
 import {
     parseWebviewMessage,
@@ -43,22 +44,22 @@ const OFFLINE_REMOTE: RemoteServices = {
     network: async () => ({
         kind: "refusal",
         reason: "signed_out",
-        summary: "Network tools are not available here.",
+        summary: t("Network tools are not available here."),
     }),
     lookupIp: async () => ({
         ok: false,
         reason: "no_connection",
-        summary: "Could not reach ToolForge.",
+        summary: t("Could not reach ToolForge."),
     }),
     links: async () => ({
         ok: false,
         reason: "signed_out",
-        summary: "The shortener is not available here.",
+        summary: t("The shortener is not available here."),
     }),
     hosted: async () => ({
         ok: false,
         reason: "signed_out",
-        summary: "Hosted servers are not available here.",
+        summary: t("Hosted servers are not available here."),
     }),
 };
 
@@ -131,7 +132,7 @@ export class Workbench {
     }
 
     resolveView(view: vscode.WebviewView): void {
-        this.attach(view.webview, vscode.l10n.t("ToolForge"));
+        this.attach(view.webview, t("ToolForge"));
         view.onDidDispose(() => this.webviews.delete(view.webview));
     }
 
@@ -171,7 +172,7 @@ export class Workbench {
     async openCover(custom: string): Promise<void> {
         const panel = vscode.window.createWebviewPanel(
             "toolforge.cover",
-            vscode.l10n.t("ToolForge screen test"),
+            t("ToolForge screen test"),
             vscode.ViewColumn.Active,
             {
                 enableScripts: true,
@@ -199,7 +200,7 @@ export class Workbench {
     openPictureJobs(): { readonly jobs: PictureJobs; readonly close: () => void } {
         const panel = vscode.window.createWebviewPanel(
             "toolforge.jobs",
-            vscode.l10n.t("ToolForge is working"),
+            t("ToolForge is working"),
             { viewColumn: vscode.ViewColumn.Active, preserveFocus: true },
             {
                 enableScripts: true,
@@ -373,7 +374,7 @@ export class Workbench {
                 return;
             case "copyText":
                 await vscode.env.clipboard.writeText(message.text);
-                void vscode.window.setStatusBarMessage("ToolForge: copied", 2500);
+                void vscode.window.setStatusBarMessage(t("ToolForge: copied"), 2500);
 
                 return;
             case "favourite":
@@ -516,7 +517,7 @@ export class Workbench {
                 result: {
                     kind: "refusal",
                     reason: "unknown_operation",
-                    summary: "That tool is not available.",
+                    summary: t("That tool is not available."),
                 },
             });
 

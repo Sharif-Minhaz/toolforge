@@ -151,7 +151,7 @@ async function handleCommand(
     }
 
     if (data.name === "help") {
-        return say(chrome(language, "help", { bot: "ToolForge" }));
+        return say(chrome(language, "helpDiscord"));
     }
 
     if (data.name === "tools") {

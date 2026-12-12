@@ -1,5 +1,7 @@
 import * as vscode from "vscode";
 
+import { t } from "./l10n";
+
 import { currentLanguage } from "./catalogue";
 import { runFileAction, suggestionsFor, type FilePorts } from "./file-actions";
 import { FILE_ACTIONS, RESIZE_CHOICES, type FileAction, type FileActionId } from "./core/files";
@@ -27,14 +29,16 @@ function portsFor(workbench: Workbench): FilePorts<vscode.Uri> {
                     label:
                         choice.kind === "percent"
                             ? `${choice.percent}%`
-                            : `${choice.pixels} px wide`,
+                            : t("{0} px wide", choice.pixels),
                     description:
-                        choice.kind === "percent" ? "of the original size" : "height follows",
+                        choice.kind === "percent" ? t("of the original size") : t("height follows"),
                     choice,
                 })),
                 {
-                    title: "Resize to…",
-                    placeHolder: "Pictures already smaller than this are skipped, never enlarged.",
+                    title: t("Resize to…"),
+                    placeHolder: t(
+                        "Pictures already smaller than this are skipped, never enlarged.",
+                    ),
                 },
             );
 
@@ -43,11 +47,13 @@ function portsFor(workbench: Workbench): FilePorts<vscode.Uri> {
         askPassword: () =>
             Promise.resolve(
                 vscode.window.showInputBox({
-                    title: "Protect with a password",
-                    prompt: "The PDF will need this password to open. It is not stored or shown again.",
+                    title: t("Protect with a password"),
+                    prompt: t(
+                        "The PDF will need this password to open. It is not stored or shown again.",
+                    ),
                     password: true,
                     validateInput: (value) =>
-                        value.length === 0 ? "Enter a password." : undefined,
+                        value.length === 0 ? t("Enter a password.") : undefined,
                 }),
             ),
         progress: (title, task) =>
@@ -105,8 +111,8 @@ async function suggestFor(workbench: Workbench, files: readonly vscode.Uri[]): P
             id: entry.action.id as FileActionId,
         })),
         {
-            title: `ToolForge · ${ports.nameOf(first)}`,
-            placeHolder: "Pick what to make. The original is not changed.",
+            title: t("ToolForge · {0}", ports.nameOf(first)),
+            placeHolder: t("Pick what to make. The original is not changed."),
         },
     );
 

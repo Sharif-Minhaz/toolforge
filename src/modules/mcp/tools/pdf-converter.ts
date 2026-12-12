@@ -44,7 +44,28 @@ const MAX_MCP_PDF_SOURCE_BYTES = 1_048_576;
 const MAX_MCP_PDF_OUTPUT_BYTES = 1_572_864;
 
 /**
- * Font packs come off the deployment's own disk.
+ * Where the font packs are read from, when it is not the deployment's own
+ * `public/fonts`.
+ *
+ * The site's working directory is its repository root, so `process.cwd()` finds
+ * the packs. The VS Code extension runs this same adapter inside the editor's
+ * extension host, where the working directory is whatever the editor was started
+ * from, and the packs travel inside the extension instead. A document with
+ * Bengali or code in it would have failed there while an English one worked,
+ * which is the kind of bug that ships. The extension calls this once at
+ * activation; nothing on the site does.
+ *
+ * Module state rather than an environment variable: an extension host is shared
+ * between extensions, and a variable set there is everybody's.
+ */
+let fontDirectory: string | null = null;
+
+export function setPdfFontDirectory(directory: string | null): void {
+    fontDirectory = directory;
+}
+
+/**
+ * Font packs come off the disk — the deployment's, or the extension's.
  *
  * Imported lazily so `node:fs` never enters the module graph of anything that
  * merely lists the registry — the `/mcp` guide page reads `MCP_TOOLS` for its
@@ -52,9 +73,9 @@ const MAX_MCP_PDF_OUTPUT_BYTES = 1_572_864;
  */
 async function loadFontFile(filename: string): Promise<Uint8Array> {
     const { readFile } = await import("node:fs/promises");
-    const buffer = await readFile(
-        join(process.cwd(), "public", PDF_FONT_DIRECTORY.replace(/^\//, ""), filename),
-    );
+    const directory =
+        fontDirectory ?? join(process.cwd(), "public", PDF_FONT_DIRECTORY.replace(/^\//, ""));
+    const buffer = await readFile(join(directory, filename));
 
     return new Uint8Array(buffer);
 }

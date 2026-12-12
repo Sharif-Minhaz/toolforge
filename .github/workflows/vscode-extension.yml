@@ -1,0 +1,68 @@
+# Builds, checks and publishes the VS Code extension.
+#
+# A tag named `vscode-v<version>` runs the checks, packages one VSIX and sends the
+# same file to both marketplaces. A pull request or a manual run does everything
+# except publish, and keeps the VSIX as a build artifact so it can be installed and
+# tried first. Publishing needs two repository secrets, `VSCE_PAT` (Visual Studio
+# Marketplace) and `OVSX_PAT` (Open VSX); a step is skipped when its secret is
+# missing rather than failing the run. See docs/plans/vscode-extension-and-bots.md §11.
+name: VS Code extension
+
+on:
+    push:
+        tags: ["vscode-v*"]
+    pull_request:
+        paths:
+            ["packages/vscode/**", "src/modules/mcp/**", "src/modules/bots/**", "public/fonts/**"]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    package:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: oven-sh/setup-bun@v2
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - run: bun install --frozen-lockfile
+            - run: bunx prisma generate
+            - run: bun test
+            - run: bunx tsc --noEmit
+            - run: bunx tsc -p packages/vscode --noEmit
+            - run: bunx eslint .
+            - run: bunx prettier --check "src/**/*.{ts,tsx,css,json}" "packages/vscode/**/*.{ts,tsx,css}"
+            - name: Package
+              working-directory: packages/vscode
+              run: |
+                  bun esbuild.config.ts --minify
+                  bunx @vscode/vsce package --no-dependencies --out toolforge.vsix
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: toolforge-vsix
+                  path: packages/vscode/toolforge.vsix
+
+    publish:
+        needs: package
+        if: startsWith(github.ref, 'refs/tags/vscode-v')
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - uses: actions/download-artifact@v4
+              with:
+                  name: toolforge-vsix
+            - name: Visual Studio Marketplace
+              env:
+                  VSCE_PAT: ${{ secrets.VSCE_PAT }}
+              if: env.VSCE_PAT != ''
+              run: npx --yes @vscode/vsce publish --packagePath toolforge.vsix
+            - name: Open VSX
+              env:
+                  OVSX_PAT: ${{ secrets.OVSX_PAT }}
+              if: env.OVSX_PAT != ''
+              run: npx --yes ovsx publish toolforge.vsix -p "$OVSX_PAT"

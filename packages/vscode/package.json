@@ -14,6 +14,7 @@
         "Formatters"
     ],
     "main": "./dist/extension.js",
+    "l10n": "./l10n",
     "icon": "media/icon.png",
     "galleryBanner": {
         "color": "#0f1320",
@@ -22,7 +23,8 @@
     "scripts": {
         "build": "bun esbuild.config.ts",
         "manifest": "bun ../../scripts/build-vscode-manifest.ts",
-        "typecheck": "tsc -p . --noEmit"
+        "typecheck": "tsc -p . --noEmit",
+        "package": "bun esbuild.config.ts --minify && bunx @vscode/vsce package --no-dependencies"
     },
     "devDependencies": {
         "@types/vscode": "1.90.0",
@@ -707,5 +709,32 @@
     },
     "dependencies": {
         "preact": "^11.3.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/Sharif-Minhaz/toolforge.git",
+        "directory": "packages/vscode"
+    },
+    "homepage": "https://toolforge.minhaz.bond",
+    "bugs": {
+        "url": "https://github.com/Sharif-Minhaz/toolforge/issues"
+    },
+    "keywords": [
+        "base64",
+        "json",
+        "jwt",
+        "hash",
+        "uuid",
+        "regex",
+        "formatter",
+        "encoder",
+        "developer tools",
+        "utilities"
+    ],
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": true
+        },
+        "virtualWorkspaces": true
     }
 }

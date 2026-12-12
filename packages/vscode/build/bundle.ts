@@ -1,5 +1,5 @@
 import { build, type BuildResult, type Plugin } from "esbuild";
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -98,6 +98,18 @@ export function copyExtensionAssets(packageRoot: string): void {
         join(repoRoot, "node_modules", "@neslinesli93", "qpdf-wasm", "dist", "qpdf.wasm"),
         join(packageRoot, "dist", "qpdf.wasm"),
     );
+
+    // The PDF converter's font packs (Bengali, monospace) and their licences. The
+    // site serves these from `public/fonts`; the extension has no such folder, so
+    // they travel beside the bundle and `activate` points the converter at them.
+    const fonts = join(repoRoot, "public", "fonts");
+    const target = join(packageRoot, "dist", "fonts");
+
+    mkdirSync(target, { recursive: true });
+
+    for (const name of readdirSync(fonts)) {
+        copyFileSync(join(fonts, name), join(target, name));
+    }
 }
 
 export type BundleOptions = {

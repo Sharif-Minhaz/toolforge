@@ -174,9 +174,6 @@ describe("a result is written beside the original, which is never changed", () =
 
     test("a file too large to read is skipped by name", async () => {
         files.set("/ws/big.txt", new Uint8Array(1));
-        const size = ports.size;
-
-        ports.size satisfies typeof size;
 
         const huge: FilePorts<string> = { ...ports, size: async () => 30 * 1024 * 1024 };
 

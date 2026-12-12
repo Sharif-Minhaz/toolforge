@@ -1,5 +1,7 @@
 import * as vscode from "vscode";
 
+import { t } from "./l10n";
+
 import { looksLikeGithubToken } from "@/modules/mcp/domain/github-token";
 
 import type { SignIn, SignInResult } from "./core/remote";
@@ -53,14 +55,16 @@ export class GithubSignIn implements SignIn {
 
     private async askForToken(): Promise<SignInResult> {
         const typed = await vscode.window.showInputBox({
-            title: "Sign in to ToolForge with a GitHub token",
-            prompt: "This editor has no GitHub sign-in. Paste a fine-grained personal access token with no permissions; it only proves who you are.",
+            title: t("Sign in to ToolForge with a GitHub token"),
+            prompt: t(
+                "This editor has no GitHub sign-in. Paste a fine-grained personal access token with no permissions; it only proves who you are.",
+            ),
             password: true,
             ignoreFocusOut: true,
             validateInput: (value) =>
                 looksLikeGithubToken(value.trim())
                     ? undefined
-                    : "That does not look like a GitHub token.",
+                    : t("That does not look like a GitHub token."),
         });
 
         if (typed === undefined) {

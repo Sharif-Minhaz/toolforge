@@ -30,7 +30,7 @@ class Emitter<T> {
     dispose(): void {}
 }
 
-const uri = (path: string) => ({ path, toString: () => path });
+const uri = (path: string) => ({ path, fsPath: path, toString: () => path });
 
 mock.module("vscode", () => ({
     EventEmitter: Emitter,
@@ -52,7 +52,10 @@ mock.module("vscode", () => ({
         joinPath: (base: { path: string }, ...parts: string[]) =>
             uri([base.path, ...parts].join("/")),
     },
-    l10n: { t: (message: string) => message },
+    l10n: {
+        t: (message: string, ...args: unknown[]) =>
+            message.replace(/\{(\d+)\}/g, (_whole, index: string) => String(args[Number(index)])),
+    },
     commands: {
         registerCommand: (id: string, handler: (...args: unknown[]) => unknown) => {
             registered.set(id, handler);

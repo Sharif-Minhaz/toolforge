@@ -12329,7 +12329,8 @@
     },
     "bots": {
         "start": "Hi! I run ToolForge's developer tools right here in chat.\n\nTry /base64 hello, reply to any message with /jwt, or open /tools to browse. /help lists every option.",
-        "help": "ToolForge in chat\n\n/tools: browse by category\n/<command> text: run a tool, for example /base64 hello\n/<command> --flag value text: set an option, for example /hash_generate --algorithm sha256 abc\nReply to a message with a command to use that message's text.\n/settings: language, and how long a secret stays in this chat\n\nIn any chat, type @{bot} <command> <text> for an inline answer.",
+        "help": "ToolForge in chat\n\n/tools: browse by category\n/tool text: run a tool, for example /base64 hello\n/tool --flag value text: set an option, for example /hash_generate --algorithm sha256 abc\nReply to a message with a command to use that message's text.\n/settings: language, and how long a secret stays in this chat\n\nIn any chat, type @{bot} tool text for an inline answer.",
+        "helpDiscord": "ToolForge in Discord\n\n/tools: every tool, with a link to its page\n/developer, /security, /text and the other category commands: pick a tool, set its options, and leave the text empty to paste a longer input in a form.\nRight-click a message, then Apps, to decode, format or explain its text.\nReplies are visible only to you. Press Share to channel to post one for everyone.",
         "unknownCommand": "I don't know /{command}. Open /tools to see what is available.",
         "pickCategory": "Pick a category",
         "pickTool": "Pick a tool",

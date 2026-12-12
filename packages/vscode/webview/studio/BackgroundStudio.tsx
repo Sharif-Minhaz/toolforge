@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
 import {
     COMPOSITE_EXTENSIONS,
@@ -70,12 +70,15 @@ export function BackgroundStudio({ language }: { language: Language }) {
     const settledColour = useDebounced(colour);
     const settledBlur = useDebounced(blur);
 
-    const background: BackgroundChoice =
-        kind === "color"
-            ? { kind: "color", color: settledColour }
-            : kind === "blur"
-              ? { kind: "blur", strength: settledBlur }
-              : { kind: "transparent" };
+    const background = useMemo<BackgroundChoice>(
+        () =>
+            kind === "color"
+                ? { kind: "color", color: settledColour }
+                : kind === "blur"
+                  ? { kind: "blur", strength: settledBlur }
+                  : { kind: "transparent" },
+        [kind, settledColour, settledBlur],
+    );
 
     useEffect(() => {
         if (picture === null) {
@@ -132,8 +135,7 @@ export function BackgroundStudio({ language }: { language: Language }) {
         return () => {
             live = false;
         };
-        // `background` is rebuilt every render from the settled values below.
-    }, [source, mask, kind, settledColour, settledBlur, format]);
+    }, [source, mask, background, format]);
 
     const run = async (): Promise<void> => {
         if (source === null) {

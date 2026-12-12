@@ -1,5 +1,7 @@
 import * as vscode from "vscode";
 
+import { t } from "./l10n";
+
 import type { DeliverAction } from "./core/messages";
 import { decodeBase64 } from "./core/output";
 import type { OutputPlan } from "./core/output";
@@ -19,7 +21,7 @@ export async function deliver(
 ): Promise<void> {
     if (plan.kind === "refusal") {
         // The domain's own name for the refusal, never an engine's message.
-        void vscode.window.showErrorMessage(`ToolForge: ${plan.summary} (${plan.reason})`);
+        void vscode.window.showErrorMessage(t("ToolForge: {0} ({1})", plan.summary, plan.reason));
 
         return;
     }
@@ -47,7 +49,7 @@ export async function deliver(
 
     if (mode === "clipboard") {
         await vscode.env.clipboard.writeText(plan.text);
-        void vscode.window.setStatusBarMessage("ToolForge: copied", 2500);
+        void vscode.window.setStatusBarMessage(t("ToolForge: copied"), 2500);
 
         return;
     }
@@ -64,13 +66,13 @@ type Choice = vscode.QuickPickItem & { readonly mode: OutputMode };
 
 async function askMode(hasSelection: boolean): Promise<OutputMode | undefined> {
     const items: Choice[] = [
-        ...(hasSelection ? [{ label: "Replace selection", mode: "replace" as const }] : []),
-        { label: "Open in a new document", mode: "newDocument" },
-        { label: "Copy to clipboard", mode: "clipboard" },
+        ...(hasSelection ? [{ label: t("Replace selection"), mode: "replace" as const }] : []),
+        { label: t("Open in a new document"), mode: "newDocument" },
+        { label: t("Copy to clipboard"), mode: "clipboard" },
     ];
 
     const picked = await vscode.window.showQuickPick(items, {
-        placeHolder: "What should happen to the result?",
+        placeHolder: t("What should happen to the result?"),
     });
 
     return picked?.mode;
@@ -79,7 +81,7 @@ async function askMode(hasSelection: boolean): Promise<OutputMode | undefined> {
 async function saveFile(filename: string, bytes: Uint8Array): Promise<void> {
     const target = await vscode.window.showSaveDialog({
         defaultUri: vscode.Uri.file(filename),
-        saveLabel: "Save",
+        saveLabel: t("Save"),
     });
 
     if (target === undefined) {
@@ -87,7 +89,7 @@ async function saveFile(filename: string, bytes: Uint8Array): Promise<void> {
     }
 
     await vscode.workspace.fs.writeFile(target, bytes);
-    void vscode.window.showInformationMessage(`ToolForge: saved ${target.fsPath}`);
+    void vscode.window.showInformationMessage(t("ToolForge: saved {0}", target.fsPath));
 }
 
 /**
@@ -114,13 +116,13 @@ export async function applyAction(
     switch (action) {
         case "copy":
             await vscode.env.clipboard.writeText(plan.text);
-            void vscode.window.setStatusBarMessage("ToolForge: copied", 2500);
+            void vscode.window.setStatusBarMessage(t("ToolForge: copied"), 2500);
 
             return;
         case "insert":
         case "replace":
             if (editor === undefined) {
-                void vscode.window.showWarningMessage("ToolForge: open a file to insert into.");
+                void vscode.window.showWarningMessage(t("ToolForge: open a file to insert into."));
 
                 return;
             }
@@ -176,7 +178,7 @@ export async function saveManyBase64(
         canSelectFiles: false,
         canSelectFolders: true,
         canSelectMany: false,
-        openLabel: "Save here",
+        openLabel: t("Save here"),
     });
 
     const folder = folders?.[0];
@@ -198,5 +200,5 @@ export async function saveManyBase64(
         );
     }
 
-    void vscode.window.showInformationMessage(`ToolForge: saved ${files.length} files.`);
+    void vscode.window.showInformationMessage(t("ToolForge: saved {0} files.", files.length));
 }

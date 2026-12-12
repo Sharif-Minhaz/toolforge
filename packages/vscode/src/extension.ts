@@ -1,3 +1,4 @@
+import { setPdfFontDirectory } from "@/modules/mcp/tools/pdf-converter";
 import { GithubSignIn } from "./auth";
 import { runHosted } from "./core/hosted";
 import { runLinks } from "./core/links";
@@ -6,6 +7,7 @@ import { runNetworkTool } from "./core/remote";
 import { registerFileCommands } from "./files";
 import { hostedSecretStore } from "./hosted-store";
 import { linkTokenStore } from "./links-store";
+import { join } from "node:path";
 import * as vscode from "vscode";
 
 import { CATALOGUE } from "./catalogue";
@@ -48,6 +50,9 @@ function callFetch(url: string, init: RequestInit): Promise<Response> {
  * the saved favourites: the tools run in this process.
  */
 export function activate(context: vscode.ExtensionContext): void {
+    // The PDF converter's Bengali and monospace packs ship inside the extension.
+    setPdfFontDirectory(join(context.extensionUri.fsPath, "dist", "fonts"));
+
     const store = new Store(context.globalState);
     const signIn = new GithubSignIn(context.secrets);
     const secrets = hostedSecretStore(context.secrets);

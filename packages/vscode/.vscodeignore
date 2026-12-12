@@ -1,0 +1,14 @@
+# What ships in the VSIX is `dist/` (the bundled host, the page, the PDF engine's
+# wasm and the font packs), `media/`, `l10n/`, the manifest and its two
+# translation files, and the README and licence. Everything else is source.
+**
+!package.json
+!package.nls.json
+!package.nls.bn.json
+!README.md
+!LICENSE
+!CHANGELOG.md
+!l10n/**
+!media/**
+!dist/**
+dist/**/*.map

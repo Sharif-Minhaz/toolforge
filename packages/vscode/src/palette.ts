@@ -1,5 +1,7 @@
 import * as vscode from "vscode";
 
+import { t } from "./l10n";
+
 import { missingRequired, optionalControls, parseAnswer } from "./core/arguments";
 import { buildControls, primaryTextKey, type Control } from "./core/controls";
 import { planOutput } from "./core/output";
@@ -56,7 +58,7 @@ export async function runFromPalette(operation: ExtensionOperation): Promise<voi
     }
 
     const outcome = await vscode.window.withProgress(
-        { location: vscode.ProgressLocation.Window, title: `ToolForge: ${operation.title}` },
+        { location: vscode.ProgressLocation.Window, title: t("ToolForge: {0}", operation.title) },
         () => operation.run(args),
     );
 
@@ -66,10 +68,10 @@ export async function runFromPalette(operation: ExtensionOperation): Promise<voi
 async function wantsOptions(title: string): Promise<boolean> {
     const picked = await vscode.window.showQuickPick(
         [
-            { label: "Run with defaults", choose: false },
-            { label: "Choose options…", choose: true },
+            { label: t("Run with defaults"), choose: false },
+            { label: t("Choose options…"), choose: true },
         ],
-        { title: `ToolForge: ${title}` },
+        { title: t("ToolForge: {0}", title) },
     );
 
     return picked?.choose === true;
@@ -77,13 +79,13 @@ async function wantsOptions(title: string): Promise<boolean> {
 
 /** The answer as an argument value, or `undefined` when the prompt was dismissed. */
 async function ask(control: Control, title: string): Promise<unknown> {
-    const heading = `ToolForge: ${title}`;
+    const heading = t("ToolForge: {0}", title);
 
     if (control.kind === "choice") {
         const picked = await vscode.window.showQuickPick(
             control.options.map((option) => ({
                 label: option,
-                description: option === control.defaultValue ? "default" : undefined,
+                description: option === control.defaultValue ? t("default") : undefined,
             })),
             { title: heading, placeHolder: control.label },
         );
@@ -94,8 +96,8 @@ async function ask(control: Control, title: string): Promise<unknown> {
     if (control.kind === "boolean") {
         const picked = await vscode.window.showQuickPick(
             [
-                { label: "Yes", value: "true" },
-                { label: "No", value: "false" },
+                { label: t("Yes"), value: "true" },
+                { label: t("No"), value: "false" },
             ],
             { title: heading, placeHolder: control.label },
         );
