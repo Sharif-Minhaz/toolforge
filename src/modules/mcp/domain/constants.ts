@@ -31,6 +31,24 @@ export const MCP_TOOL_PREFIX = "toolforge";
 export const MCP_ENDPOINT_PATH = "/api/mcp";
 
 /**
+ * The endpoint that requires sign-in on every request.
+ *
+ * A second endpoint rather than a mode of the first, because a client learns it
+ * must sign in from a `401` when it **connects**. If the anonymous connection
+ * succeeds, claude.ai never offers sign-in later, so one endpoint would force
+ * every reader to sign in just to encode Base64. See `docs/case-studies/mcp.md`.
+ */
+export const MCP_ACCOUNT_ENDPOINT_PATH = "/api/mcp/account";
+
+/**
+ * Where a client finds out which authorization server protects the account
+ * endpoint (RFC 9728). The resource's own path is appended to the well-known
+ * prefix, which is how a client that was only told the endpoint's address
+ * derives it.
+ */
+export const MCP_RESOURCE_METADATA_PATH = `/.well-known/oauth-protected-resource${MCP_ACCOUNT_ENDPOINT_PATH}`;
+
+/**
  * Ceiling on one JSON-RPC message.
  *
  * Well under `serverActions.bodySizeLimit`, because nothing exposed here takes

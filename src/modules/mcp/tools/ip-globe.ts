@@ -34,7 +34,7 @@ export const ipGlobeMapTool = defineMcpTool({
     verb: "map",
     title: "Locate the hops of a route",
     description:
-        "Look up where the addresses on a network route were allocated. Takes either a list of hosts (one per line) or pasted traceroute, tracert, or mtr --report output, and returns one entry per hop with its address, reverse name, ASN, network operator, allocation country and that country's centroid coordinates. Passive: it queries public DNS, Team Cymru's ASN zones and the RDAP registries, and never contacts the hosts themselves — it cannot run a traceroute, only read one you already have. Coordinates are COUNTRY CENTROIDS from the routing registry's allocation record, not a geo-IP position: they say which country a block was assigned to, never where a machine is. Makes outbound requests from the ToolForge server, so it requires the MCP access token.",
+        "Look up where the addresses on a network route were allocated. Takes either a list of hosts (one per line) or pasted traceroute, tracert, or mtr --report output, and returns one entry per hop with its address, reverse name, ASN, network operator, allocation country and that country's centroid coordinates. Passive: it queries public DNS, Team Cymru's ASN zones and the RDAP registries, and never contacts the hosts themselves — it cannot run a traceroute, only read one you already have. Coordinates are COUNTRY CENTROIDS from the routing registry's allocation record, not a geo-IP position: they say which country a block was assigned to, never where a machine is. Makes outbound requests from the ToolForge server, so it needs a signed-in caller (the /api/mcp/account endpoint) or the MCP access token.",
     kind: "network",
     inputSchema: z.object({
         input: z

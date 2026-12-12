@@ -19,7 +19,7 @@
  * assault on one tool cannot take the other thirty down with it.
  */
 
-export const MCP_RATE_BUCKETS = ["address", "tool"] as const;
+export const MCP_RATE_BUCKETS = ["address", "account", "tool"] as const;
 
 export type McpRateBucket = (typeof MCP_RATE_BUCKETS)[number];
 
@@ -31,6 +31,18 @@ export type McpRateBucket = (typeof MCP_RATE_BUCKETS)[number];
  * Sixty covers both and still refuses a script.
  */
 export const MCP_RATE_LIMIT_PER_ADDRESS = 60;
+
+/**
+ * Per signed-in account, per minute, **instead of** the per-address ceiling.
+ *
+ * The same number as the address ceiling, on purpose: a signed-in person is
+ * metered as a person, not as whichever network they are on. A household or an
+ * office sharing one address no longer shares one budget, and a script that
+ * rotates addresses still meets this one. Replacing the address counter rather
+ * than adding a third is forced by the shared counter statement, which writes a
+ * fixed pair of rows (see `rate-counter.ts`).
+ */
+export const MCP_RATE_LIMIT_PER_ACCOUNT = 60;
 
 /**
  * Per tool name, per minute, across every caller.
@@ -45,5 +57,12 @@ export const MCP_RATE_LIMIT_PER_TOOL = 600;
 export const MCP_RATE_NAMESPACE = "mcp:call";
 
 export function mcpRateLimitFor(bucket: McpRateBucket): number {
-    return bucket === "address" ? MCP_RATE_LIMIT_PER_ADDRESS : MCP_RATE_LIMIT_PER_TOOL;
+    switch (bucket) {
+        case "address":
+            return MCP_RATE_LIMIT_PER_ADDRESS;
+        case "account":
+            return MCP_RATE_LIMIT_PER_ACCOUNT;
+        case "tool":
+            return MCP_RATE_LIMIT_PER_TOOL;
+    }
 }

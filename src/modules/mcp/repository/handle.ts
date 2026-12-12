@@ -8,9 +8,14 @@ import { describeError, logEvent } from "@/modules/observability/domain/logger";
 import type { RateVerdict } from "@/modules/tools/domain/rate-window";
 import { resolveRemoteIp } from "@/modules/tools/repository/turnstile";
 
+import { absoluteUrl } from "@/modules/seo/domain/site";
+
 import { readBearerToken } from "../domain/access";
-import { MAX_MCP_BODY_BYTES } from "../domain/constants";
+import { ANONYMOUS_CALLER, type CallerIdentity } from "../domain/caller";
+import { MAX_MCP_BODY_BYTES, MCP_RESOURCE_METADATA_PATH } from "../domain/constants";
+import { buildChallenge } from "../domain/oauth-token";
 import type { McpRateBucket } from "../domain/rate-limit";
+import { verifyAccountToken } from "./oauth-identity";
 import { spendMcpQuota, sweepMcpQuotaRows } from "./rate-limit";
 import { buildMcpServer } from "./server";
 
@@ -73,7 +78,13 @@ const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
         "access-control-allow-headers",
         "content-type, authorization, mcp-protocol-version, mcp-session-id, last-event-id",
     ],
-    ["access-control-expose-headers", "mcp-session-id, x-ratelimit-remaining, x-ratelimit-reset"],
+    // `www-authenticate` is exposed because a browser-based client (claude.ai,
+    // ChatGPT) cannot read it from a 401 otherwise, and would see a bare network
+    // failure instead of the sign-in hint it needs to start OAuth.
+    [
+        "access-control-expose-headers",
+        "mcp-session-id, www-authenticate, x-ratelimit-remaining, x-ratelimit-reset",
+    ],
     ["access-control-max-age", "86400"],
     ["vary", "origin"],
 ];
@@ -89,6 +100,16 @@ function baseHeaders(): Headers {
 }
 
 /**
+ * Which of the two endpoints a request arrived at.
+ *
+ * `open` is `/api/mcp`: anonymous callers are served, and the networked tools
+ * need the shared operator token. `account` is `/api/mcp/account`: every
+ * request, the handshake included, must carry an OAuth token, because a client
+ * only offers sign-in when it is refused at connection time.
+ */
+export type McpEndpoint = "open" | "account";
+
+/**
  * A refusal in the JSON-RPC shape, so a client renders it as a protocol error
  * rather than as a broken connection.
  *
@@ -97,11 +118,22 @@ function baseHeaders(): Headers {
  * the transport's own: `-32600` for a malformed request, `-32000` for a server
  * refusal that is not about the shape of the message.
  */
-function problem(status: number, code: number, message: string, extra?: Headers): Response {
+function problem(
+    status: number,
+    code: number,
+    message: string,
+    extra?: Headers,
+    reason?: string,
+): Response {
     const headers = extra ?? baseHeaders();
     headers.set("content-type", "application/json");
 
-    return new Response(JSON.stringify({ jsonrpc: "2.0", error: { code, message }, id: null }), {
+    // `data.reason` carries the refusal's own name (rule 28), so a client that
+    // reads the body can tell `oauth_expired` from `oauth_invalid` without
+    // parsing prose.
+    const error = reason === undefined ? { code, message } : { code, message, data: { reason } };
+
+    return new Response(JSON.stringify({ jsonrpc: "2.0", error, id: null }), {
         status,
         headers,
     });
@@ -140,11 +172,96 @@ function meteredName(body: unknown): string {
     return typeof message.method === "string" ? message.method : "malformed";
 }
 
-export async function handleMcpRequest(request: Request): Promise<Response> {
+/**
+ * The signed-in caller behind a request to the account endpoint, or the
+ * response that refuses it.
+ *
+ * Ahead of everything except `OPTIONS`, so that *every* method — a `GET` probe
+ * included — meets the same `401` with the same pointer to the authorization
+ * server. Discovery depends on it: a client that is shown a `405` instead has
+ * no way to learn that a sign-in exists.
+ *
+ * No token is refused before any key is touched. A token that is present is
+ * checked against the project's keys, and only a verified one goes on to be
+ * metered, so volume is bounded per person rather than per whoever typed a
+ * guess. A key set that cannot be reached is a `503`, not a `401`: telling a
+ * client its token is bad would send it through the sign-in again to no effect.
+ */
+async function authenticateAccount(
+    request: Request,
+): Promise<{ readonly caller: CallerIdentity } | { readonly refusal: Response }> {
+    const token = readBearerToken(request.headers.get("authorization"));
+    const metadataUrl = absoluteUrl(MCP_RESOURCE_METADATA_PATH);
+
+    const refuse = (
+        reason: "oauth_required" | "oauth_invalid" | "oauth_expired",
+        message: string,
+    ): { readonly refusal: Response } => {
+        const headers = baseHeaders();
+        headers.set("www-authenticate", buildChallenge(reason, metadataUrl));
+
+        if (reason !== "oauth_required") {
+            logEvent("warn", "mcp.oauth_refused", { reason });
+        }
+
+        return { refusal: problem(401, -32001, message, headers, reason) };
+    };
+
+    if (token === null) {
+        return refuse(
+            "oauth_required",
+            "Sign in to use this endpoint: it needs an OAuth access token.",
+        );
+    }
+
+    const verified = await verifyAccountToken(token);
+
+    if (verified.ok) {
+        return { caller: verified.caller };
+    }
+
+    if (verified.reason === "oauth_unavailable") {
+        logEvent("error", "mcp.oauth_unavailable", {});
+
+        return {
+            refusal: problem(
+                503,
+                -32000,
+                "Sign-in cannot be checked right now. Try again shortly.",
+                undefined,
+                "oauth_unavailable",
+            ),
+        };
+    }
+
+    return refuse(
+        verified.reason,
+        verified.reason === "oauth_expired"
+            ? "The access token expired. Refresh it or sign in again."
+            : "The access token is not valid for this endpoint. Sign in again.",
+    );
+}
+
+export async function handleMcpRequest(
+    request: Request,
+    endpoint: McpEndpoint = "open",
+): Promise<Response> {
     const method = request.method.toUpperCase();
 
     if (method === "OPTIONS") {
         return new Response(null, { status: 204, headers: baseHeaders() });
+    }
+
+    let caller: CallerIdentity = ANONYMOUS_CALLER;
+
+    if (endpoint === "account") {
+        const gate = await authenticateAccount(request);
+
+        if ("refusal" in gate) {
+            return gate.refusal;
+        }
+
+        caller = gate.caller;
     }
 
     // A stateless server has no standalone stream to open and no session to
@@ -173,7 +290,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     }
 
     const address = resolveRemoteIp(request.headers) ?? "unknown";
-    const spend = await spendMcpQuota(address, meteredName(body));
+    const spend = await spendMcpQuota(address, meteredName(body), caller);
 
     // `null` means the limiter could not run. See `rate-limit.ts`: an unmetered
     // endpoint that will generate 4096-bit keys on demand is not something to
@@ -210,7 +327,13 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
         enableJsonResponse: true,
     });
 
-    const server = buildMcpServer(readBearerToken(request.headers.get("authorization")));
+    // The operator token is a credential of the open endpoint only. On the
+    // account endpoint the bearer is an OAuth token, which has already been
+    // verified above and must never be mistaken for the shared secret.
+    const operatorToken =
+        endpoint === "open" ? readBearerToken(request.headers.get("authorization")) : null;
+
+    const server = buildMcpServer(operatorToken, caller);
 
     try {
         await server.connect(transport);

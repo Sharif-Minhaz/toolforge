@@ -653,6 +653,12 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             serverErrors: messages.mockServer.serverErrors,
             toast: messages.mockServer.toast,
         },
+        // The two MCP address cards are client islands (they copy to the
+        // clipboard). Only their own slice crosses; the rest of the guide page,
+        // the article and the connection recipes, is rendered on the server.
+        mcp: {
+            endpoints: messages.mcp.endpoints,
+        },
         // The vocabulary both hosted-server studios share: the document editor,
         // the usage bar, the base-URL row and the reasons reading a document can
         // fail. One entry rather than one per studio, because the components

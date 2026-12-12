@@ -4,8 +4,11 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { logEvent } from "@/modules/observability/domain/logger";
 import type { JsonValue } from "@/modules/tools/types/json-document";
 
+import { absoluteUrl } from "@/modules/seo/domain/site";
+
 import { decideMcpAccess } from "../domain/access";
-import { MCP_TOKEN_ENV } from "../domain/constants";
+import { ANONYMOUS_CALLER, type CallerIdentity } from "../domain/caller";
+import { MCP_ACCOUNT_ENDPOINT_PATH, MCP_TOKEN_ENV } from "../domain/constants";
 import { buildMcpIdentity } from "../domain/identity";
 import type { McpTool, McpToolOutcome } from "../types";
 import { MCP_TOOLS } from "../tools";
@@ -93,32 +96,77 @@ function asRecord(data: JsonValue): Record<string, JsonValue> {
  * Read from the environment on every call rather than captured at module load,
  * so a deployment that sets the variable does not need a restart to mean it.
  */
-function checkAccess(tool: McpTool, token: string | null): McpToolOutcome | null {
-    const decision = decideMcpAccess(tool.kind, token, process.env[MCP_TOKEN_ENV] ?? "");
+function checkAccess(
+    tool: McpTool,
+    token: string | null,
+    caller: CallerIdentity,
+): McpToolOutcome | null {
+    const decision = decideMcpAccess(tool.kind, caller, token, process.env[MCP_TOKEN_ENV] ?? "");
 
     if (decision.allowed) {
         return null;
     }
+
+    // Every refusal names the way out. A model that reads only "requires a
+    // token" tells the reader to go and find one, and there is nothing for an
+    // ordinary reader to find; a model that is told to add the account endpoint
+    // can say exactly what to click.
+    const signIn = `Sign in instead: add ${absoluteUrl(MCP_ACCOUNT_ENDPOINT_PATH)} as the connector and sign in with Google.`;
 
     return {
         ok: false,
         reason: decision.reason,
         summary:
             decision.reason === "token_missing"
-                ? `${tool.name} makes outbound requests and this deployment has no ${MCP_TOKEN_ENV} configured, so it is refused.`
-                : `${tool.name} makes outbound requests and requires a bearer token in the Authorization header.`,
-        data: { reason: decision.reason, tool: tool.name },
+                ? `${tool.name} makes outbound requests and needs a signed-in caller. ${signIn}`
+                : `${tool.name} makes outbound requests and needs a signed-in caller or the operator's bearer token. ${signIn}`,
+        data: {
+            reason: decision.reason,
+            tool: tool.name,
+            signIn: absoluteUrl(MCP_ACCOUNT_ENDPOINT_PATH),
+        },
     };
 }
 
-export function buildMcpServer(bearerToken: string | null): McpServer {
+/**
+ * Whether this caller is offered the networked tools at all.
+ *
+ * **Not offering them is the better refusal.** A tool the caller can see but not
+ * use sends a model into a loop — it lists, calls, is refused, and explains the
+ * refusal to somebody who cannot act on it. An anonymous connection to the open
+ * endpoint therefore lists only the offline tools, and the networked ones appear
+ * exactly where they work: on the sign-in endpoint, or on the open one for a
+ * caller who presented the operator's token. The per-tool check below stays as
+ * the second lock, because the first is only about what is advertised.
+ *
+ * The decision is made once per request, when the server is built, which is the
+ * only moment a stateless server can make it: there is no later `tools/list` to
+ * answer differently.
+ */
+function offersNetworkTools(token: string | null, caller: CallerIdentity): boolean {
+    return decideMcpAccess("network", caller, token, process.env[MCP_TOKEN_ENV] ?? "").allowed;
+}
+
+export function buildMcpServer(
+    bearerToken: string | null,
+    caller: CallerIdentity = ANONYMOUS_CALLER,
+): McpServer {
+    const networkOffered = offersNetworkTools(bearerToken, caller);
+
     const server = new McpServer(buildMcpIdentity(), {
         capabilities: { tools: {} },
-        instructions:
-            "ToolForge exposes developer utilities that run on the server: encoding, hashing, encryption, JWTs, formatting, text comparison and domain lookups. Call toolforge_catalog_list to see every tool the site offers, including the image tools that only run in a browser tab and are therefore not callable here.",
+        instructions: `ToolForge exposes developer utilities that run on the server: encoding, hashing, encryption, JWTs, formatting and text comparison. Call toolforge_catalog_list to see every tool the site offers, including the image tools that only run in a browser tab and are therefore not callable here.${
+            networkOffered
+                ? ""
+                : ` The tools that look up domains, subdomains, IP addresses, link previews and gold prices make outbound requests and are not offered on this connection. They are on ${absoluteUrl(MCP_ACCOUNT_ENDPOINT_PATH)}, which asks the user to sign in once with Google.`
+        }`,
     });
 
     for (const tool of MCP_TOOLS) {
+        if (tool.kind === "network" && !networkOffered) {
+            continue;
+        }
+
         server.registerTool(
             tool.name,
             {
@@ -140,7 +188,7 @@ export function buildMcpServer(bearerToken: string | null): McpServer {
                 },
             },
             async (rawArguments: unknown): Promise<CallToolResult> => {
-                const refusal = checkAccess(tool, bearerToken);
+                const refusal = checkAccess(tool, bearerToken, caller);
 
                 if (refusal !== null) {
                     return toCallToolResult(refusal);

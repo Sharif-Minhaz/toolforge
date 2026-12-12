@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArticleSection, InlineCode, PROSE } from "@/modules/tools/components/article-section";
 import { getToolById } from "@/modules/tools/domain/tool-catalog";
 
+import { listMcpToolsOfKind } from "../domain/registry";
 import { MCP_TOOLS } from "../tools";
 
 /**
@@ -31,7 +32,13 @@ export async function McpToolTable() {
     return (
         <ArticleSection id="tools" title={tSection("tools.title")}>
             <div className={PROSE}>
-                <p>{t("body", { count: MCP_TOOLS.length })}</p>
+                <p>
+                    {t("body", {
+                        count: MCP_TOOLS.length,
+                        offline: listMcpToolsOfKind(MCP_TOOLS, "offline").length,
+                        network: listMcpToolsOfKind(MCP_TOOLS, "network").length,
+                    })}
+                </p>
             </div>
 
             <div className="ring-border/70 mt-5 overflow-x-auto rounded-xl ring-1 ring-inset">

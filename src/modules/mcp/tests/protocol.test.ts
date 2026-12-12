@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, test } from "bun:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
-import { MCP_SERVER_NAME } from "@/modules/mcp/domain/constants";
+import { MCP_SERVER_NAME, MCP_TOKEN_ENV } from "@/modules/mcp/domain/constants";
+import { listMcpToolsOfKind } from "@/modules/mcp/domain/registry";
 import { buildMcpServer } from "@/modules/mcp/repository/server";
 import { MCP_TOOLS } from "@/modules/mcp/tools";
 
@@ -56,10 +57,10 @@ describe("the handshake", () => {
 });
 
 describe("tools/list", () => {
-    test("publishes every registered tool, with a schema and a description", async () => {
+    test("publishes every offline tool, with a schema and a description", async () => {
         const { tools } = await client.listTools();
 
-        expect(tools.length).toBe(MCP_TOOLS.length);
+        expect(tools.length).toBe(listMcpToolsOfKind(MCP_TOOLS, "offline").length);
 
         for (const tool of tools) {
             expect(tool.description ?? "").not.toBe("");
@@ -73,8 +74,81 @@ describe("tools/list", () => {
         const { tools } = await client.listTools();
 
         expect(tools.map((tool) => tool.name).toSorted()).toEqual(
-            MCP_TOOLS.map((tool) => tool.name).toSorted(),
+            listMcpToolsOfKind(MCP_TOOLS, "offline")
+                .map((tool) => tool.name)
+                .toSorted(),
         );
+    });
+});
+
+/*
+ * Who is offered what.
+ *
+ * An anonymous connection lists only the offline tools: a networked tool the
+ * caller can see but not use sends a model round a loop of call, refusal and
+ * apology. They appear where they work — for a signed-in caller, and for
+ * whoever presents the operator's token. Each case gets its own client because
+ * the decision is made once, when the server is built.
+ */
+async function connectAs(
+    token: string | null,
+    caller: Parameters<typeof buildMcpServer>[1],
+): Promise<Client> {
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const other = new Client({ name: "toolforge-tests", version: "0.0.0" });
+
+    await buildMcpServer(token, caller).connect(serverSide);
+    await other.connect(clientSide);
+
+    return other;
+}
+
+describe("which tools a connection is offered", () => {
+    const networkNames = listMcpToolsOfKind(MCP_TOOLS, "network").map((tool) => tool.name);
+
+    test("an anonymous caller is offered no networked tool", async () => {
+        const { tools } = await client.listTools();
+        const names = tools.map((tool) => tool.name);
+
+        expect(networkNames.length).toBeGreaterThan(0);
+
+        for (const name of networkNames) {
+            expect(names).not.toContain(name);
+        }
+    });
+
+    test("tells an anonymous caller where the networked tools are", () => {
+        expect(client.getInstructions()).toContain("/api/mcp/account");
+    });
+
+    test("a signed-in caller is offered every tool", async () => {
+        const signedIn = await connectAs(null, { kind: "account", userId: "user-1" });
+        const { tools } = await signedIn.listTools();
+
+        expect(tools.length).toBe(MCP_TOOLS.length);
+        expect(signedIn.getInstructions()).not.toContain("not offered on this connection");
+    });
+
+    test("the operator's token offers them on the open endpoint, and a wrong one does not", async () => {
+        const previous = process.env[MCP_TOKEN_ENV];
+
+        process.env[MCP_TOKEN_ENV] = "operator-secret";
+
+        try {
+            const operator = await connectAs("operator-secret", { kind: "anonymous" });
+            const stranger = await connectAs("guess", { kind: "anonymous" });
+
+            expect((await operator.listTools()).tools.length).toBe(MCP_TOOLS.length);
+            expect((await stranger.listTools()).tools.length).toBe(
+                listMcpToolsOfKind(MCP_TOOLS, "offline").length,
+            );
+        } finally {
+            if (previous === undefined) {
+                delete process.env[MCP_TOKEN_ENV];
+            } else {
+                process.env[MCP_TOKEN_ENV] = previous;
+            }
+        }
     });
 });
 
@@ -166,16 +240,6 @@ describe("tools/call", () => {
             expect(parsed[field]).toBeDefined();
             expect(parsed).toEqual(result.structuredContent as unknown as Record<string, unknown>);
         }
-    });
-
-    test("refuses a networked tool when no token was presented", async () => {
-        const result = await client.callTool({
-            name: "toolforge_domain_inspector_inspect",
-            arguments: { host: "example.com" },
-        });
-
-        expect(result.isError).toBe(true);
-        expect((result.structuredContent as { reason: string }).reason).toBe("token_missing");
     });
 
     test("rejects arguments that do not match the schema", async () => {

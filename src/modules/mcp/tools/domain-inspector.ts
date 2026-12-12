@@ -32,7 +32,7 @@ export const domainInspectTool = defineMcpTool({
     verb: "inspect",
     title: "Inspect a domain",
     description:
-        "Look up everything public about a hostname: DNS records across resolvers, WHOIS/RDAP registration and expiry, hosting and ASN, TLS certificate and its expiry, HTTP redirect chain and security headers, and detected technologies. Makes outbound requests from the ToolForge server, so it requires the MCP access token. Private and link-local addresses are refused.",
+        "Look up everything public about a hostname: DNS records across resolvers, WHOIS/RDAP registration and expiry, hosting and ASN, TLS certificate and its expiry, HTTP redirect chain and security headers, and detected technologies. Makes outbound requests from the ToolForge server, so it needs a signed-in caller (the /api/mcp/account endpoint) or the MCP access token. Private and link-local addresses are refused.",
     kind: "network",
     inputSchema: z.object({
         host: hostInputSchema.describe("A hostname or a public IP address"),

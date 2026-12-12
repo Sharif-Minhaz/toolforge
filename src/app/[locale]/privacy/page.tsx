@@ -1,8 +1,7 @@
-import { IconChevronRight } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import Link from "next/link";
 
+import { LegalDocument } from "@/components/layout/legal-document";
 import { buildPageMetadata } from "@/modules/seo/domain/metadata";
 import { enterLocale, type LocaleParams } from "@/i18n/route-locale";
 
@@ -13,7 +12,7 @@ const PAGE_PATH = "/privacy";
  * every build claim a new revision. A UTC timestamp, so no server offset can
  * move it to the day before.
  */
-const LAST_UPDATED = Date.UTC(2026, 11, 6);
+const LAST_UPDATED = Date.UTC(2026, 11, 12);
 
 /** Literal so every message key below is checked against the catalogue. */
 const SECTIONS = [
@@ -22,6 +21,7 @@ const SECTIONS = [
     "stored",
     "addresses",
     "thirdParties",
+    "accounts",
     "cookies",
     "retention",
     "children",
@@ -52,11 +52,7 @@ export async function generateMetadata({ params }: { params: LocaleParams }): Pr
  */
 export default async function PrivacyPage({ params }: { params: LocaleParams }) {
     await enterLocale(params);
-    const [t, tNav, format] = await Promise.all([
-        getTranslations("privacy"),
-        getTranslations("nav"),
-        getFormatter(),
-    ]);
+    const [t, format] = await Promise.all([getTranslations("privacy"), getFormatter()]);
 
     const updated = format.dateTime(LAST_UPDATED, {
         dateStyle: "long",
@@ -64,77 +60,32 @@ export default async function PrivacyPage({ params }: { params: LocaleParams }) 
     });
 
     return (
-        <div className="flex flex-col gap-10 lg:gap-12">
-            <header className="flex flex-col gap-4">
-                <nav aria-label={tNav("breadcrumb")}>
-                    <ol className="text-muted-foreground flex items-center gap-1 text-xs">
-                        <li>
-                            <Link
-                                href="/"
-                                className="hover:text-foreground focus-visible:ring-ring rounded transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none"
-                            >
-                                {tNav("overview")}
-                            </Link>
-                        </li>
-                        <li aria-hidden="true">
-                            <IconChevronRight className="size-3.5" stroke={2} />
-                        </li>
-                        <li className="text-foreground">{t("hero.eyebrow")}</li>
-                    </ol>
-                </nav>
-
-                <div className="flex flex-col gap-3">
-                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                        {t("hero.title")}
-                    </h1>
-                    <p className="text-muted-foreground text-[0.9375rem] leading-7 sm:text-base">
-                        {t("hero.subtitle")}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                        {t("hero.updated", { date: updated })}
-                    </p>
-                </div>
-            </header>
-
-            <article className="flex flex-col gap-8">
-                {SECTIONS.map((section) => (
-                    <section
-                        key={section}
-                        aria-labelledby={`privacy-${section}`}
-                        className="flex flex-col gap-2"
-                    >
-                        <h2
-                            id={`privacy-${section}`}
-                            className="text-lg font-semibold tracking-tight"
+        <LegalDocument
+            idPrefix="privacy"
+            eyebrow={t("hero.eyebrow")}
+            title={t("hero.title")}
+            subtitle={t("hero.subtitle")}
+            updated={t("hero.updated", { date: updated })}
+            sections={SECTIONS.map((section) => ({
+                id: section,
+                title: t(`sections.${section}.title`),
+                body: t(`sections.${section}.body`),
+            }))}
+            contact={{
+                title: t("contact.title"),
+                body: t.rich("contact.body", {
+                    link: (chunks) => (
+                        <a
+                            href="https://github.com/Sharif-Minhaz/toolforge/issues"
+                            className="text-primary focus-visible:ring-ring rounded underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                            rel="noopener noreferrer"
+                            target="_blank"
                         >
-                            {t(`sections.${section}.title`)}
-                        </h2>
-                        <p className="text-muted-foreground text-[0.9375rem] leading-7">
-                            {t(`sections.${section}.body`)}
-                        </p>
-                    </section>
-                ))}
-
-                <section aria-labelledby="privacy-contact" className="flex flex-col gap-2">
-                    <h2 id="privacy-contact" className="text-lg font-semibold tracking-tight">
-                        {t("contact.title")}
-                    </h2>
-                    <p className="text-muted-foreground text-[0.9375rem] leading-7">
-                        {t.rich("contact.body", {
-                            link: (chunks) => (
-                                <a
-                                    href="https://github.com/Sharif-Minhaz/toolforge/issues"
-                                    className="text-primary focus-visible:ring-ring rounded underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
-                                    rel="noopener noreferrer"
-                                    target="_blank"
-                                >
-                                    {chunks}
-                                </a>
-                            ),
-                        })}
-                    </p>
-                </section>
-            </article>
-        </div>
+                            {chunks}
+                        </a>
+                    ),
+                }),
+            }}
+        />
     );
 }

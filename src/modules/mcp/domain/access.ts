@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "@/modules/tools/domain/timing-safe";
 
 import type { McpAccessDecision, McpToolKind } from "../types";
+import type { CallerIdentity } from "./caller";
 
 /**
  * Who may call what, decided before any handler runs.
@@ -21,16 +22,24 @@ import type { McpAccessDecision, McpToolKind } from "../types";
  * refusal, and *no token configured* is also a refusal, rather than a service
  * that quietly waves everyone through because an environment variable is blank.
  *
+ * **A signed-in caller needs no token.** Somebody who signed in through OAuth
+ * (`/api/mcp/account`) has an identity the limiter can meter, which is the
+ * thing the shared token was standing in for. It is the only credential that
+ * can be obtained by an ordinary client such as claude.ai, which has no way to
+ * send a fixed header, and is therefore the one that makes the networked tools
+ * usable at all. Everyone else is on the shared-token path, unchanged.
+ *
  * The comparison is timing-safe. The window is small — a token is compared once
  * per request against an attacker who controls the guess — but the fix is one
  * import.
  */
 export function decideMcpAccess(
     kind: McpToolKind,
+    caller: CallerIdentity,
     presented: string | null,
     configured: string,
 ): McpAccessDecision {
-    if (kind === "offline") {
+    if (kind === "offline" || caller.kind === "account") {
         return { allowed: true };
     }
 

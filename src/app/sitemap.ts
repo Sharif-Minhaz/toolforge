@@ -39,6 +39,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: "yearly" as const,
             priority: 0.3,
         },
+        {
+            url: absoluteUrl("/terms"),
+            lastModified: new Date(),
+            changeFrequency: "yearly" as const,
+            priority: 0.3,
+        },
         ...tools,
     ];
 }

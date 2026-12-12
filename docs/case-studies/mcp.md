@@ -82,6 +82,73 @@ needs the token.
 It also refuses when _no token is configured_, not just when the wrong one is
 sent. A gate that opens because an environment variable is blank is not a gate.
 
+### Two endpoints, because a client decides to sign in when it connects
+
+The shared `MCP_ACCESS_TOKEN` cannot be used by an ordinary client. A claude.ai
+connector authenticates with OAuth, and fixed request headers are a beta only
+some organisations see, so the five network tools answered `token_required` to
+everyone who was not running Claude Code with a header. The gate behaved
+correctly; the deployment simply had no credential a normal client could get.
+
+The fix is MCP's own auth model, and it forced a second endpoint:
+
+| Endpoint           | Auth                                               | Network tools                                |
+| ------------------ | -------------------------------------------------- | -------------------------------------------- |
+| `/api/mcp`         | none; the operator token still works               | **not listed** (an operator token adds them) |
+| `/api/mcp/account` | OAuth on **every** request, the handshake included | metered per signed-in account                |
+
+The open endpoint does not even list the network tools. A tool a caller can see
+but not use sends a model round a loop of call, refusal and apology, so they
+appear only where they work (`offersNetworkTools` in `repository/server.ts`),
+and the server `instructions` tell a model where to find the rest. The per-tool
+refusal stays as the second lock.
+
+A client learns it must sign in from a `401` **at connection time**. If the
+anonymous connect succeeds, claude.ai never offers sign-in later. One endpoint
+would therefore have forced every reader to sign in just to encode Base64, which
+is the thing the open endpoint exists to avoid. The open endpoint also carries
+**no** `/.well-known/oauth-protected-resource` document, on purpose: a client
+that finds one treats the server as OAuth-only and refuses to connect without
+it. Only `/api/mcp/account` has metadata, and every other `.well-known` path
+stays a real 404.
+
+The authorization server is Supabase Auth's OAuth 2.1 server (Google as the
+identity provider). We hold no tokens, no clients and no passwords; the site's
+part is the consent page and the verification.
+
+Three decisions inside it that were not obvious:
+
+- **`jose`, not `supabase.auth.getClaims()`.** `getClaims` quietly falls back to
+  asking the auth server to vouch for a token (`getUser`) for a symmetric
+  algorithm, a missing `kid` or an unknown `kid`. Each is a way for an
+  unauthenticated caller to make this endpoint call Supabase for them, and for a
+  legacy HS256 token to be accepted at all. `verifyOAuthToken` accepts ES256 and
+  RS256 only, against the project's remote key set, whose refetch is rate
+  limited by a cooldown. It never makes a second request to find out.
+- **A token must carry `client_id`.** The authorization server adds it to a token
+  issued to an OAuth client and not to an ordinary session. Without this check,
+  a session minted by anyone who signed up by email on the same project would
+  unlock the endpoint. It is the one check that is about authorization rather
+  than authenticity.
+- **Revocation is not instant.** The JWT is verified from its signature, so a
+  token already issued stays good until it expires, up to an hour. Disconnecting
+  an app on `/account` stops it renewing. Checking the session on every call
+  would make it instant at the price of a round trip to Supabase per request;
+  the `/account` page says "up to an hour" rather than promising more.
+
+Refusals keep their own names: `oauth_required` (no token → `401` +
+`WWW-Authenticate` pointing at the resource metadata), `oauth_invalid` and
+`oauth_expired` (both `401` with `error="invalid_token"`, which is what tells a
+client to refresh instead of giving up), and `oauth_unavailable` (the key set
+cannot be fetched → `503`, because telling a client its token is bad would send
+it round the sign-in forever). The gate fails closed: no project URL or no keys
+is a refusal, never an anonymous pass.
+
+A signed-in caller is metered by `acct:<userId>` **instead of** the address
+counter. The shared counter statement writes a fixed pair of rows, so a third
+bucket was not an option, and metering a person as a person means a household
+behind one address no longer shares a budget.
+
 ### The Turnstile substitution
 
 On the page, the Domain Inspector is protected by a Turnstile challenge — a

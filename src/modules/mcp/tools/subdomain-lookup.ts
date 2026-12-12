@@ -37,7 +37,7 @@ export const subdomainLookupTool = defineMcpTool({
     verb: "lookup",
     title: "Find subdomains of a domain",
     description:
-        "List the subdomains of a domain from a public certificate transparency index, with the date each name was first seen. Passive: it reads an index and never contacts the domain, opens a port, or issues a DNS query. The domain must be a registrable domain (eTLD+1); a subdomain or URL is widened to one and the result says so. Large domains return far more names than fit in a reply, so filter with `contains` and read `total` and `matched` before assuming the list is complete. Makes an outbound request from the ToolForge server, so it requires the MCP access token.",
+        "List the subdomains of a domain from a public certificate transparency index, with the date each name was first seen. Passive: it reads an index and never contacts the domain, opens a port, or issues a DNS query. The domain must be a registrable domain (eTLD+1); a subdomain or URL is widened to one and the result says so. Large domains return far more names than fit in a reply, so filter with `contains` and read `total` and `matched` before assuming the list is complete. Makes an outbound request from the ToolForge server, so it needs a signed-in caller (the /api/mcp/account endpoint) or the MCP access token.",
     kind: "network",
     inputSchema: z.object({
         apex: apexInputSchema.describe(

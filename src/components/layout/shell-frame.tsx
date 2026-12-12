@@ -23,6 +23,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { cn } from "@/lib/utils";
 import { recordRecentTool } from "@/modules/preferences/components/use-recent-tools";
 import { readSidebarCollapsed, writeSidebarCollapsed } from "@/modules/preferences/domain/sidebar";
+import { OAUTH_PREFIX } from "@/modules/account/domain/constants";
 import { UNLOCK_PREFIX } from "@/modules/short-links/domain/constants";
 import { BackToTop } from "./back-to-top";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -42,8 +43,11 @@ const SWIPE_CLOSE_THRESHOLD = 72;
  * the link, and the visitor arrived by following one. A rail full of tools they
  * never asked for is noise in front of the single thing they came to do, so the
  * gate gets the whole viewport and nothing to wander off into.
+ *
+ * `/oauth/consent` is the same case: an app sent the visitor here to answer one
+ * question, and the answer should not compete with a rail of tools.
  */
-const STANDALONE_PREFIXES: readonly string[] = [UNLOCK_PREFIX];
+const STANDALONE_PREFIXES: readonly string[] = [UNLOCK_PREFIX, OAUTH_PREFIX];
 
 function isStandalonePath(pathname: string): boolean {
     return STANDALONE_PREFIXES.some(

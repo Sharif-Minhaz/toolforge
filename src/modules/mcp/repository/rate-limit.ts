@@ -6,7 +6,9 @@ import {
     type RateLimitOutcome,
 } from "@/modules/tools/repository/rate-counter";
 
+import { callerRateKey, type CallerIdentity } from "../domain/caller";
 import {
+    MCP_RATE_LIMIT_PER_ACCOUNT,
     MCP_RATE_LIMIT_PER_ADDRESS,
     MCP_RATE_LIMIT_PER_TOOL,
     MCP_RATE_NAMESPACE,
@@ -43,20 +45,26 @@ export function isMcpQuotaConfigured(): boolean {
 export async function spendMcpQuota(
     address: string,
     toolName: string,
+    caller: CallerIdentity,
     now = new Date(),
 ): Promise<RateLimitOutcome<McpRateBucket> | null> {
     if (!isMcpQuotaConfigured()) {
         return null;
     }
 
+    // A signed-in caller is metered as themselves; everybody else by address.
+    const accountKey = callerRateKey(caller);
+
+    const who =
+        accountKey === null
+            ? { bucket: "address" as const, value: address, limit: MCP_RATE_LIMIT_PER_ADDRESS }
+            : { bucket: "account" as const, value: accountKey, limit: MCP_RATE_LIMIT_PER_ACCOUNT };
+
     return spendRateCounters<McpRateBucket>({
         salt: process.env.MCP_IP_SALT ?? "",
         namespace: MCP_RATE_NAMESPACE,
-        counters: [
-            { bucket: "address", value: address, limit: MCP_RATE_LIMIT_PER_ADDRESS },
-            { bucket: "tool", value: toolName, limit: MCP_RATE_LIMIT_PER_TOOL },
-        ],
-        fallback: { bucket: "address", limit: MCP_RATE_LIMIT_PER_ADDRESS },
+        counters: [who, { bucket: "tool", value: toolName, limit: MCP_RATE_LIMIT_PER_TOOL }],
+        fallback: { bucket: who.bucket, limit: who.limit },
         now,
     });
 }

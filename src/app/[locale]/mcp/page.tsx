@@ -12,11 +12,13 @@ import {
 } from "@/modules/mcp/components/mcp-article";
 import { McpConnection } from "@/modules/mcp/components/mcp-connection";
 import { McpToolTable } from "@/modules/mcp/components/mcp-tool-table";
-import { MCP_ENDPOINT_PATH, MCP_TOKEN_ENV } from "@/modules/mcp/domain/constants";
+import { MCP_TOKEN_ENV } from "@/modules/mcp/domain/constants";
+import { listMcpToolsOfKind } from "@/modules/mcp/domain/registry";
 import { isMcpQuotaConfigured } from "@/modules/mcp/repository/rate-limit";
+import { MCP_TOOLS } from "@/modules/mcp/tools";
 import { JsonLd } from "@/modules/seo/components/json-ld";
 import { buildPageMetadata } from "@/modules/seo/domain/metadata";
-import { absoluteUrl } from "@/modules/seo/domain/site";
+import { SITE_URL } from "@/modules/seo/domain/site";
 import { buildToolJsonLd } from "@/modules/seo/domain/structured-data";
 import { ArticleToc } from "@/modules/tools/components/article-toc";
 import { enterLocale, type LocaleParams } from "@/i18n/route-locale";
@@ -143,7 +145,9 @@ export default async function McpPage({ params }: { params: LocaleParams }) {
                         <article className="flex min-w-0 flex-col gap-12 xl:order-1">
                             <McpIntroduction />
                             <McpConnection
-                                endpoint={absoluteUrl(MCP_ENDPOINT_PATH)}
+                                origin={new URL(SITE_URL).origin}
+                                offlineCount={listMcpToolsOfKind(MCP_TOOLS, "offline").length}
+                                totalCount={MCP_TOOLS.length}
                                 tokenConfigured={tokenConfigured}
                                 quotaConfigured={isMcpQuotaConfigured()}
                             />

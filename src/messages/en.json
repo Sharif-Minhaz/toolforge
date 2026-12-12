@@ -11747,22 +11747,22 @@
             "subtitle": "Connect Claude, ChatGPT, Cursor or any MCP client to one address and call ToolForge's tools by name.",
             "badgeProtocol": "Streamable HTTP",
             "badgeServer": "Runs on the server",
-            "badgeGated": "Token for outbound calls"
+            "badgeGated": "Sign in for outbound calls"
         },
         "toc": {
             "title": "On this page"
         },
         "connect": {
             "quotaMissing": "This deployment cannot serve MCP yet. The endpoint meters every caller, and metering needs both a database and MCP_IP_SALT — without them it refuses every request rather than running unmetered. Set both, then reload this page.",
-            "endpointBody": "One endpoint, for every client and every tool. It speaks Streamable HTTP and it is stateless: no session to open, nothing to keep alive, and no id to lose when a serverless instance is recycled.",
+            "endpointBody": "Two addresses, one toolbox. Both speak Streamable HTTP and both are stateless: no session to open, nothing to keep alive, and no id to lose when a serverless instance is recycled.",
             "endpointTransport": "Set the transport to HTTP, not SSE — the older Server-Sent Events transport is a different shape and this endpoint does not answer it.",
-            "clientsBody": "Every offline tool works with nothing but the address. A token is only needed for the tools that make outbound requests, and those are named further down.",
+            "clientsBody": "Every offline tool works with nothing but the address. The tools that make outbound requests need you to sign in or to send a token; both are explained further down.",
             "probeTitle": "Checking it by hand",
             "probeBody": "One request, no client. A working endpoint answers with its name, version and protocol version.",
             "tokenBody": "Most of what ToolForge exposes is arithmetic on your own input — encoding, hashing, parsing — and costs this deployment a few milliseconds of CPU. Those tools are open to anyone, bounded by the rate limit rather than by a password.",
-            "tokenScope": "One tool is different. The domain inspector reaches other people's hosts, from this server's address, with this site's name on the packets. Left open, that is a scanner a stranger's assistant can drive. So it is gated on a bearer token — and when no token is configured it is refused rather than served, because a gate that opens when its configuration is missing is not a gate.",
+            "tokenScope": "A few tools are different: the domain inspector, subdomain lookup, IP globe, link preview and the gold-price lookup reach other people's hosts, from this server's address, with this site's name on the packets. Left open, that is a scanner a stranger's assistant can drive. So they need to know who is asking: sign in (above), or send a bearer token (below). With neither available they are refused rather than served, because a gate that opens when its configuration is missing is not a gate.",
             "tokenPresent": "This deployment has a token configured. Networked tools will work for a client that sends it.",
-            "tokenAbsent": "This deployment has no MCP_ACCESS_TOKEN set. Every offline tool works; the domain inspector will refuse with token_missing until one is configured.",
+            "tokenAbsent": "This deployment has no MCP_ACCESS_TOKEN set. Every offline tool works, and signing in covers the network tools; a client that sends no token and has not signed in gets token_missing from them.",
             "tokenMintTitle": "Minting one",
             "tokenRotate": "Rotating it is a one-line change and takes effect on the next request — the value is read from the environment per call, not captured at startup. Clients holding the old token start failing immediately, which is the point.",
             "tokenPath": "The token is only ever sent as an Authorization header to {path}. It never appears in a URL, so it cannot end up in browser history, a proxy log or a Referer header.",
@@ -11783,17 +11783,25 @@
                     "name": "Cursor and other editors",
                     "hint": "Add it to .cursor/mcp.json in the project, or to the global config for every project."
                 }
-            }
+            },
+            "signinBody": "The tools that reach other websites need to know who is asking. Everything else stays open at the address above. For these, add a second address as the connector and sign in with Google once; there is nothing to copy and no token to keep.",
+            "signinSteps": {
+                "one": "In your client, add a connector with this address. In claude.ai that is Settings → Connectors → Add custom connector; in ChatGPT, add an MCP server that uses OAuth.",
+                "two": "The client opens a sign-in window. Continue with Google, read the request, and press Allow.",
+                "three": "Ask for a domain lookup or today's gold price. The call runs as you."
+            },
+            "signinLimit": "Each signed-in account has its own limit of {limit} calls a minute, so one person's use never counts against another's.",
+            "signinManage": "See or remove the apps you connected on <link>the account page</link>. Disconnecting stops an app renewing its access; access it already holds lasts up to an hour."
         },
         "tools": {
-            "body": "{count} tools, all running on the server. Every one of them is the same code the tool page runs, so an answer here and an answer there cannot disagree.",
+            "body": "{count} tools, all running on the server: {offline} open to anyone and {network} that need you to sign in. Every one of them is the same code the tool page runs, so an answer here and an answer there cannot disagree.",
             "columnName": "MCP tool",
             "columnTool": "ToolForge tool",
             "columnAccess": "Access",
             "catalogRow": "The catalogue itself",
             "access": {
                 "offline": "Open",
-                "network": "Token"
+                "network": "Sign in"
             }
         },
         "article": {
@@ -11805,10 +11813,13 @@
                 "p3": "Everything here runs on the ToolForge server rather than in your browser, which is a real departure from how the rest of this site works — the tool pages do their work in the tab and upload nothing. Over MCP, whatever you pass as an argument reaches this server, and the tools that reach the network reach it from here."
             },
             "endpoint": {
-                "title": "The address"
+                "title": "Pick an address"
             },
             "clients": {
                 "title": "Connecting a client"
+            },
+            "signin": {
+                "title": "Signing in"
             },
             "token": {
                 "title": "The access token"
@@ -11877,7 +11888,7 @@
             "faq": {
                 "title": "Frequently asked questions",
                 "q1": "Do I need an API key?",
-                "a1": "Not for most of it. Every offline tool — encoding, hashing, encryption, JWTs, formatting, diffing, colours, cron, timestamps — works with nothing but the address. Only the domain inspector asks for a bearer token, because it is the only one that makes outbound requests. Set <code>MCP_ACCESS_TOKEN</code> on the deployment and send it as <code>Authorization: Bearer</code>.",
+                "a1": "Not for most of it. Every offline tool — encoding, hashing, encryption, JWTs, formatting, diffing, colours, cron, timestamps — works with nothing but the address. The five tools that make outbound requests (domain inspector, subdomain lookup, IP globe, link preview and gold prices) need you to sign in with Google: add the second address and sign in once. If you run the deployment, a bearer token works too: set <code>MCP_ACCESS_TOKEN</code> and send it as <code>Authorization: Bearer</code>.",
                 "q2": "Is my data private here?",
                 "a2": "Less private than on the tool pages, and that is worth being exact about. A tool page does its work in your browser and uploads nothing. Over MCP, arguments travel to this server, are used, and are discarded — nothing is stored — but they also travel through your assistant, and whoever runs that assistant keeps the conversation. Do not pass a production secret through a chat you would not want retained.",
                 "q3": "Which MCP clients work?",
@@ -11887,8 +11898,39 @@
                 "q5": "Can I run this against my own deployment?",
                 "a5": "Yes, and that is the intended arrangement for anything sensitive. ToolForge is MIT-licensed and self-hostable; point the client at your own host and both the token and the rate limit are yours to set.",
                 "q6": "Does calling a tool cost me anything?",
-                "a6": "No. There is no billing, no account and no sign-up. The rate limit exists so one caller cannot spend the whole deployment's budget, not to sell you a larger one."
+                "a6": "No. There is no billing and nothing to buy. Signing in with Google is only needed for the network tools, and exists so each person gets their own limit, not to sell you a larger one."
             }
+        },
+        "endpoints": {
+            "choose": "Not sure which? Pick All tools. It is the same toolbox plus the lookups, and costs one Google sign-in.",
+            "address": "Address",
+            "recommended": "Recommended",
+            "copy": "Copy",
+            "copied": "Copied",
+            "copyFailed": "Could not copy. Select the address and copy it by hand.",
+            "offline": {
+                "name": "Offline tools",
+                "badge": "No sign-in",
+                "body": "{count} tools that work on your own input: encoding, hashing, encryption, JWTs, formatting, diffing, text. Works the moment you add it."
+            },
+            "account": {
+                "name": "All tools",
+                "badge": "Sign in with Google",
+                "body": "All {count} tools, including the five that look up domains, subdomains, IP addresses, link previews and gold prices. You sign in once, and each account gets its own limit."
+            },
+            "prompt": {
+                "button": "Copy setup prompt",
+                "copied": "Prompt copied",
+                "hint": "Paste it into Claude Code, Codex, Cursor or another coding agent and it adds the server for you.",
+                "preview": "Read what it says before you paste it"
+            },
+            "chatApps": {
+                "title": "ChatGPT and claude.ai",
+                "body": "A prompt cannot set these up. Both add a connector only from their settings screens, and neither publishes a link that fills the form in. Copy the address above and add it there:",
+                "claudeAi": "claude.ai: Settings → Connectors → Add custom connector.",
+                "chatgpt": "ChatGPT: Settings → Apps → Advanced settings → turn on Developer mode, then create a connector."
+            },
+            "signInNote": "After you add the All tools address, your client opens a Google sign-in window or shows a Sign in button beside the server. In Claude Code, run /mcp and choose toolforge."
         }
     },
     "linkPreview": {
@@ -12114,7 +12156,7 @@
         "hero": {
             "eyebrow": "Privacy",
             "title": "Privacy Policy",
-            "subtitle": "ToolForge needs no account and sells nothing. This page says exactly what leaves your device, what we keep, and for how long.",
+            "subtitle": "No tool needs an account, and ToolForge sells nothing. This page says what leaves your device, what we keep, and for how long.",
             "updated": "Last updated {date}"
         },
         "sections": {
@@ -12138,13 +12180,17 @@
                 "title": "Services that may see your data",
                 "body": "Google Analytics counts page views, and only after you press Allow on the consent prompt. Cloudflare Turnstile checks for bots on some actions. AI-powered tools send the image or text you submit to Cloudflare Workers AI for processing. Text to speech sends your text to Microsoft's speech service, and to Google Translate when you ask for a translation. Domain tools query public DNS resolvers with the names you look up. Our hosting and database providers process data on our behalf. We do not sell or share your data for advertising."
             },
+            "accounts": {
+                "title": "Signing in (MCP only)",
+                "body": "No tool needs an account. The one exception is connecting an AI app to ToolForge's network tools over MCP, which asks you to sign in with Google. For that, our sign-in provider keeps your Google email address, name and account identifier, and which apps you allowed. We use them to tell accounts apart and to count each account's use of the network tools. Nothing else is read from your Google account, and we never see your Google password. Deleting your account on the account page removes this data."
+            },
             "cookies": {
                 "title": "Cookies and local storage",
-                "body": "We set a cookie for your language, one for your analytics choice, and one per studio (Mock, JSON or GraphQL servers) so your workspace opens again on your next visit. Preferences such as theme and recently used tools are kept in your browser's local storage. There are no advertising cookies."
+                "body": "We set a cookie for your language, one for your analytics choice, and one per studio (Mock, JSON or GraphQL servers) so your workspace opens again on your next visit. Preferences such as theme and recently used tools are kept in your browser's local storage. There are no advertising cookies. If you sign in with Google for MCP, a session cookie keeps you signed in until you sign out."
             },
             "retention": {
                 "title": "How long we keep it",
-                "body": "Rate-limit hashes are discarded when their window ends. Short links last until they expire or you delete them with their edit token. Studio servers, their variables and their request logs last until you delete them, or until we remove workspaces that have been inactive for a long time."
+                "body": "Rate-limit hashes are discarded when their window ends. Short links last until they expire or you delete them with their edit token. Studio servers, their variables and their request logs last until you delete them, or until we remove workspaces that have been inactive for a long time. A signed-in account and its connected apps last until you delete the account."
             },
             "children": {
                 "title": "Children",
@@ -12152,7 +12198,7 @@
             },
             "choices": {
                 "title": "Your choices",
-                "body": "You can decline analytics, clear cookies and local storage at any time from your browser, and delete anything you created in a studio or a short link. To have something else removed, contact us below."
+                "body": "You can decline analytics, clear cookies and local storage at any time from your browser, and delete anything you created in a studio or a short link. To have something else removed, contact us below. Signed-in people can disconnect any app or delete their account on the account page."
             },
             "changes": {
                 "title": "Changes to this policy",
@@ -12162,6 +12208,133 @@
         "contact": {
             "title": "Contact",
             "body": "Questions or a removal request? <link>Open an issue on GitHub</link>."
+        }
+    },
+    "oauth": {
+        "consent": {
+            "metaTitle": "Allow access",
+            "metaDescription": "Approve or deny an app's request to use ToolForge's tools on your behalf.",
+            "eyebrow": "Allow access",
+            "signIn": {
+                "title": "Sign in to continue",
+                "body": "An app wants to use ToolForge's tools on your behalf. Sign in with Google to see which app it is and decide.",
+                "button": "Continue with Google",
+                "hint": "ToolForge keeps only your email address and name, to tell accounts apart and to count each account's use of the network tools. You can delete them at any time on the account page.",
+                "working": "Opening Google…"
+            },
+            "request": {
+                "title": "Allow {app} to use ToolForge?",
+                "intro": "{app} is asking to run ToolForge's tools as you. If you allow it, it can:",
+                "canTools": "Run any ToolForge tool, including the ones that reach other websites: domain, subdomain, IP and link lookups, and gold prices.",
+                "canLimit": "Count that use against your own account's limit of {limit} calls a minute, not your network's.",
+                "cannot": "It cannot see your Google password or read anything else from your Google account.",
+                "scopesTitle": "Permissions requested",
+                "scopes": {
+                    "openid": "Confirm who you are",
+                    "email": "See your email address",
+                    "profile": "See your name",
+                    "phone": "See your phone number"
+                },
+                "redirect": "After you decide you will be sent to {host}. Continue only if you started this from that app.",
+                "signedInAs": "Signed in as {email}",
+                "switch": "Not you? Use another account",
+                "allow": "Allow",
+                "deny": "Deny",
+                "working": "Working…",
+                "unknownApp": "An app"
+            },
+            "invalid": {
+                "title": "This request has expired",
+                "body": "The link is missing, already used or out of date. Go back to the app and start connecting again.",
+                "home": "Back to overview"
+            }
+        }
+    },
+    "account": {
+        "meta": {
+            "title": "Your account",
+            "description": "See the apps connected to ToolForge's MCP endpoint, disconnect them, or delete your account."
+        },
+        "eyebrow": "Account",
+        "title": "Your ToolForge account",
+        "subtitle": "No tool needs an account. This page exists for one thing: the apps you connected to ToolForge's MCP endpoint by signing in with Google.",
+        "signIn": {
+            "title": "Sign in to manage your apps",
+            "body": "Sign in with Google to see the apps you allowed, disconnect them, or delete your account.",
+            "button": "Continue with Google",
+            "working": "Opening Google…"
+        },
+        "signedInAs": "Signed in as {email}",
+        "signOut": "Sign out",
+        "apps": {
+            "title": "Connected apps",
+            "empty": "No apps are connected.",
+            "granted": "Allowed {date}",
+            "revoke": "Disconnect",
+            "note": "Disconnecting stops an app from renewing its access. Access it already holds keeps working until it expires, up to an hour.",
+            "unavailable": "Your connected apps could not be loaded. Try again shortly.",
+            "unknownApp": "An app",
+            "revoking": "Disconnecting…"
+        },
+        "delete": {
+            "title": "Delete my account",
+            "body": "This removes your Google email, name and every connected app from ToolForge. It cannot be undone.",
+            "confirm": "I understand this cannot be undone",
+            "button": "Delete my account",
+            "unavailable": "Account deletion is not available on this deployment. Use the contact link on the privacy page and we will remove it for you.",
+            "deleting": "Deleting…"
+        },
+        "deleted": "Your account was deleted.",
+        "notices": {
+            "sign_in_failed": "Signing in did not complete. Try again.",
+            "decision_failed": "That did not go through. The request may have expired, so start again from the app.",
+            "revoke_failed": "That did not go through. Try again shortly."
+        }
+    },
+    "terms": {
+        "meta": {
+            "title": "Terms of Use",
+            "description": "The terms for using ToolForge: network tools, signing in, fair use and the limits of our liability."
+        },
+        "hero": {
+            "eyebrow": "Terms",
+            "title": "Terms of Use",
+            "subtitle": "ToolForge is free and needs no account. This page says briefly what you may and may not do.",
+            "updated": "Last updated {date}"
+        },
+        "sections": {
+            "use": {
+                "title": "Use",
+                "body": "ToolForge is a free collection of developer and utility tools. You may use it for any lawful purpose, personal or commercial, without an account."
+            },
+            "networkTools": {
+                "title": "Network tools",
+                "body": "Some tools (domain, subdomain, IP, link and price lookups) make requests to other servers on your behalf. Use them only on names and addresses you are entitled to look up. Scanning or probing systems you do not own or have permission to test is not allowed."
+            },
+            "accounts": {
+                "title": "Signing in",
+                "body": "Signing in with Google exists only to connect AI apps to the network tools over MCP. You are responsible for the apps you allow, and you can disconnect them or delete your account at any time on the account page."
+            },
+            "fairUse": {
+                "title": "Fair use",
+                "body": "Every caller is rate limited. Do not try to get around the limits, to overload the service, or to use it to attack, harass or defraud anyone. We may block addresses or accounts that do."
+            },
+            "availability": {
+                "title": "Availability",
+                "body": "The service is provided as it is, free, and without a guarantee that it is available or that its results are correct. Check anything important (a conversion, a hash, a zakat figure) before relying on it."
+            },
+            "liability": {
+                "title": "Liability",
+                "body": "To the extent the law allows, ToolForge and its author are not liable for loss arising from using the service."
+            },
+            "changes": {
+                "title": "Changes",
+                "body": "We may change these terms. The date at the top shows the latest revision; continuing to use the service after a change means you accept it."
+            }
+        },
+        "contact": {
+            "title": "Contact",
+            "body": "Questions? <link>Open an issue on GitHub</link>."
         }
     }
 }

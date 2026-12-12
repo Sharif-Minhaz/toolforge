@@ -186,6 +186,68 @@ server-only import happen in that module, as their own change.
 
 ## 5A. Phase M — sign-in for network tools over MCP (fixes a live defect)
 
+### Status (2026-12-12)
+
+**Code written, not yet deployed or exercised against a live client.** Done and
+covered by `bun test`, `tsc`, `eslint` and `prettier`:
+
+- `/api/mcp/account` and its resource metadata route; `jose` verification; the
+  four named refusals; per-account metering; the two network-tool refusal
+  messages now say where to sign in;
+- the consent page (`/oauth/consent`, standalone shell), the account page
+  (`/account`), `/terms`, the privacy update, the sign-in callback
+  (`/api/auth/callback`), a "Signing in" section on `/mcp`, both catalogues;
+- docs: `docs/case-studies/mcp.md`, README, `example.env`.
+
+Still to do, in order: (1) owner steps in §11A, step 5 last; (2) deploy;
+(3) the checks in the _Done when_ list; (4) a browser pass over the three new
+pages (nothing here has been looked at in a browser: light and dark, phone
+width, the Bangla text, keyboard focus, the Allow/Deny buttons' pending state).
+
+Where the build departed from the design below, and why:
+
+- **The open endpoint does not list the network tools** (added 2026-12-12, on
+  review of the `/mcp` page). A tool the caller can see but not use sends a
+  model round a loop of call, refusal and apology. `/api/mcp` lists the offline
+  tools only, plus the network ones for a caller who presented the operator
+  token; `/api/mcp/account` lists everything. The refusal path stays as a second
+  lock, and the server `instructions` tell a model where the rest live. A client
+  that cached the full list from before this change (ChatGPT does not refresh
+  tool lists) must be removed and re-added.
+- **`jose`, not `getClaims()`.** `getClaims` falls back to calling the auth
+  server for symmetric algorithms and unknown keys, which lets an anonymous
+  caller make us call Supabase and accepts legacy HS256. See the case study.
+- **Per-account metering replaces the address counter**, rather than adding a
+  third. The shared counter statement writes a fixed pair of rows.
+- **`CallerIdentity` has two members for now** (`anonymous`, `account`). The
+  operator token never was an identity (it names nobody), and `github`,
+  `telegram` and `discord` arrive with the phases that need them.
+- **Revocation is not instant.** A JWT is verified from its signature, so an
+  already-issued token works until it expires (up to an hour). Revoking on
+  `/account` stops renewal. The _Done when_ item below is reworded to match.
+- **Deleting an account needs one new, optional variable,
+  `SUPABASE_SECRET_KEY`** (§8, §11A step 6). Without it the page hides the
+  button and says so.
+
+**The `/mcp` guide page, reworked 2026-12-12.** Both addresses now sit side by
+side as cards (name, badge, tool count, a styled address field with the path
+highlighted, copy), the sign-in card marked _Recommended_. Each card has a
+**Copy setup prompt** button: a prompt for a coding agent that adds the server,
+probes it, leaves the Google sign-in to the reader and checks the tool count
+(`domain/agent-prompt.ts`; readable before pasting via a disclosure). The
+client recipes are tabbed per endpoint.
+
+**Can ChatGPT be set up by a pasted prompt? No** (investigated 2026-12-12). A
+connector is created only from the settings screens (Settings → Apps → Advanced
+settings → Developer mode, then create); OpenAI documents no install link or
+API. claude.ai is the same (Settings → Connectors → Add custom connector).
+What an agent _can_ do is any client with a CLI or a config file: Claude Code
+(`claude mcp add`), Codex (`codex mcp add --url`), Cursor (`mcp.json`), VS Code
+(`code --add-mcp`). The prompt says this and tells a chat-app agent to hand the
+address back. Not done, and unverified: Cursor's `cursor://…/mcp/install`
+deeplink (its docs moved and could not be read) and VS Code's `vscode:mcp/install`
+URL (absent from its current docs). Add them only after reading their pages.
+
 ### The defect
 
 Confirmed on 2026-12-11 from the claude.ai ToolForge connector:
@@ -216,10 +278,10 @@ it **connects**. If the anonymous connection succeeds, claude.ai never offers
 sign-in later. One endpoint would therefore force everyone to sign in just to
 encode Base64.
 
-| Endpoint           | Auth                                                          | Tools                                                                                       |
-| ------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `/api/mcp`         | none; the shared operator token still works for network tools | all; network tools refuse without the token, as today, but the refusal now says where to go |
-| `/api/mcp/account` | **OAuth required on every request**, including `initialize`   | all 57 operations; network tools metered per signed-in user                                 |
+| Endpoint           | Auth                                                          | Tools                                                                              |
+| ------------------ | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `/api/mcp`         | none; the shared operator token still works for network tools | **offline tools only** (network tools are not listed); an operator token adds them |
+| `/api/mcp/account` | **OAuth required on every request**, including `initialize`   | all 57 operations; network tools metered per signed-in user                        |
 
 The `token_required` refusal's summary changes to name the fix, so the model
 can tell the reader: _"Network tools need sign-in: add
@@ -251,10 +313,11 @@ PKCE and discovery at `/.well-known/oauth-authorization-server/auth/v1`.
   routes before writing it (AGENTS.md).
 - `src/app/api/mcp/account/route.ts`: same plumbing as `/api/mcp`; the
   difference lives in `handle.ts`.
-- `mcp/repository/oauth-identity.ts`: verifies the JWT with
-  `supabase.auth.getClaims()` (checks the signature against the project's JWKS,
-  so the project needs **asymmetric signing keys**), plus issuer, expiry, and
-  that the token was issued to an OAuth client (not a site session token).
+- `mcp/repository/oauth-identity.ts` and `mcp/domain/oauth-token.ts`: verify the
+  JWT with `jose` against the project's JWKS (so the project needs
+  **asymmetric signing keys**: already true), ES256/RS256 only, plus issuer,
+  expiry, and that the token was issued to an OAuth client (a `client_id`
+  claim), not a site session token.
 - `mcp/domain/access.ts`: one `CallerIdentity` union shared by every surface:
 
     ```ts
@@ -365,10 +428,15 @@ beta in the Add custom connector dialog.
 - token refresh is proven: idle both connectors past the 1-hour expiry and
   watch the next network call still succeed;
 - `/api/mcp` behaves exactly as before for anonymous and operator callers;
-- every refusal above is covered by a domain test with injected verification,
-  and `tests/protocol.test.ts` asserts the 401 carries a `WWW-Authenticate`
-  header with the metadata URL;
-- revoking the app on `/account` makes the next MCP call answer 401;
+- every refusal above is covered by a domain test with a real signature and
+  an injected key (`tests/oauth-token.test.ts`), including the `WWW-Authenticate`
+  challenge that carries the metadata URL. `handle.ts` is server-only and not
+  importable under `bun test`, so the 401 and its header are checked live with
+  `curl -i -X POST <site>/api/mcp/account` (expect `401` and a
+  `www-authenticate: Bearer resource_metadata="…"` header);
+- revoking the app on `/account` stops it renewing: once the access token it
+  holds expires (up to an hour), the next MCP call answers 401 and the client
+  cannot refresh;
 - `docs/case-studies/mcp.md` records why there are two endpoints.
 
 ## 6. Phase 1–4 — the extension
@@ -877,7 +945,9 @@ Added to `example.env` and the environment table in the same change (rule 18):
 | `DISCORD_BOT_TOKEN`       | Discord follow-ups, register script |
 | `CRON_SECRET`             | `/api/bots/sweep` (Vercel Cron)     |
 
-Phase M adds no variable: verification uses the existing
+Phase M adds one **optional** variable, `SUPABASE_SECRET_KEY`, used only by
+`deleteAccount` so `/account` can delete a person's own account; without it the
+button is hidden. Verification itself uses the existing
 `NEXT_PUBLIC_SUPABASE_URL` (issuer and JWKS). The extension needs no
 server-side variables: GitHub verification uses the caller's token. CI needs
 `VSCE_PAT` and `OVSX_PAT` as GitHub Actions secrets.
@@ -1070,6 +1140,20 @@ early does no damage, but enabling it in the same deploy is cleaner.
 registration fills that list. Look there later to see which clients have
 registered.
 
+### Step 6: Supabase, a secret key for account deletion (optional)
+
+Only needed for the **Delete my account** button on `/account`.
+
+1. Project Settings → **API Keys** → **Secret keys** → create one (name it
+   `toolforge-account-delete`). Copy the `sb_secret_…` value; it is shown once.
+2. Set it as `SUPABASE_SECRET_KEY` on the production deployment (and in
+   `.env.local` to try it locally). Never prefix it with `NEXT_PUBLIC_`.
+3. Check: sign in at `/account`, and the Delete section shows a checkbox and a
+   button instead of "deletion is not available on this deployment".
+
+Skipping this costs nothing but the button: sign-in, the consent page, revoking
+and the MCP endpoint don't use it.
+
 ### Smoke test result, 2026-12-12 (production project, from the command line)
 
 | Check                                                                      | Result                                                                                               |
@@ -1162,7 +1246,7 @@ The Google client secret lives only in Supabase. The site needs only
 2. **Status-code pre-work** (§1A #2, #3) with a production build → deploy →
    `curl` sweep.
 3. **Phase M: MCP OAuth (§5A)**, including `/account`, `/privacy` and `/terms`.
-   It fixes the network-tool defect and introduces the `CallerIdentity` that
+   _Code written 2026-12-12; awaiting owner setup, deploy and live checks._ It fixes the network-tool defect and introduces the `CallerIdentity` that
    every later phase uses. It doesn't depend on Phase 0, so the two can proceed
    in parallel.
 4. Phase 0 spike → **review gate**
