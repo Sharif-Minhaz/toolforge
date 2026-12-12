@@ -1,8 +1,8 @@
 {
-    "name": "toolforge",
-    "displayName": "ToolForge",
+    "name": "toolforge-vscode",
+    "displayName": "ToolForge Developer Tools",
     "description": "ToolForge's developer and utility tools inside the editor.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "publisher": "toolforge",
     "license": "MIT",
     "private": true,
