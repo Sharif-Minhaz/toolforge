@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { describeError, logEvent } from "@/modules/observability/domain/logger";
 import type { JsonValue } from "@/modules/tools/types/json-document";
 
 import type { McpInputSchema, McpTool, McpToolKind, McpToolOutcome, McpToolOwner } from "../types";
@@ -87,7 +88,14 @@ export function defineMcpTool<Schema extends McpInputSchema>(
 
             try {
                 return await run(parsed.data as z.output<Schema>);
-            } catch {
+            } catch (error) {
+                // The caller is told nothing about the machine; the operator has
+                // to be. Cut short because an engine's message can quote its input.
+                logEvent("error", "mcp.tool_failed", {
+                    tool: buildMcpToolName(toolId, verb),
+                    error: describeError(error).slice(0, 300),
+                });
+
                 return {
                     ok: false,
                     reason: "internal_error",

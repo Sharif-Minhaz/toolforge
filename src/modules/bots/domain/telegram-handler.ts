@@ -1,3 +1,4 @@
+import { formatFromFilename } from "@/modules/pdf-converter/domain/source-format";
 import { absoluteUrl } from "@/modules/seo/domain/site";
 
 import {
@@ -17,7 +18,7 @@ import {
     type BotLanguage,
 } from "./chrome";
 import { chooseDelivery, describeSize, TELEGRAM_TEXT_LIMIT } from "./deliver";
-import { kebabName } from "./fields";
+import { kebabName, type Field } from "./fields";
 import { hasSecretInput } from "./handling";
 import {
     MAX_ATTACHMENT_BYTES,
@@ -338,6 +339,14 @@ async function runOperationFlow(
         return;
     }
 
+    const missing = missingOptions(operation, parsed.args);
+
+    if (missing.length > 0) {
+        await showUsage(context, operation, parsed.args, missing);
+
+        return;
+    }
+
     const args: Record<string, unknown> = { ...parsed.args };
     const attached = await attachFile(context, operation, args);
 
@@ -359,6 +368,122 @@ async function runOperationFlow(
     await execute(context, operation, args);
 }
 
+/**
+ * The required options nothing is going to fill: not the message's own text, not
+ * an attached file, and not a button on the prompt.
+ *
+ * Guided mode asks for one thing, the primary text. A tool that needs a second —
+ * `aes` and its passphrase — would otherwise run without it and answer with the
+ * schema's own complaint.
+ */
+function missingOptions(
+    operation: BotOperation,
+    args: Readonly<Record<string, unknown>>,
+): readonly Field[] {
+    const file = operation.fileInput;
+    const fromFile = file === null ? [] : [file.field, file.encodingField, file.nameField];
+    const prompted = operation.primary !== null && !(operation.primary in args);
+    const choice = prompted ? firstChoice(operation) : null;
+    const button = choice === null ? undefined : operation.fields[choice.index]?.key;
+
+    return operation.fields.filter(
+        (field) =>
+            field.required &&
+            !(field.key in args) &&
+            field.key !== operation.primary &&
+            field.key !== button &&
+            !fromFile.includes(field.key),
+    );
+}
+
+/**
+ * Show the whole line to send, rather than asking for one option at a time.
+ *
+ * A prompt keeps its answers in its own first line, so asking in turn would
+ * leave a passphrase sitting in the bot's message. Nothing typed is echoed back
+ * except the choices, switches and numbers.
+ */
+async function showUsage(
+    context: Context,
+    operation: BotOperation,
+    args: Readonly<Record<string, unknown>>,
+    missing: readonly Field[],
+): Promise<void> {
+    const { language, message, fromId, ports } = context;
+
+    if (Object.keys(args).length > 0) {
+        await removeSecretMessage(context, operation);
+    }
+
+    const kept = Object.fromEntries(
+        operation.fields
+            .filter((field) => field.kind !== "text" && field.kind !== "json" && field.key in args)
+            .map((field) => [field.key, args[field.key]]),
+    );
+    const example = [
+        `/${operation.command}`,
+        serialiseFlags(kept, kebabName),
+        ...missing.map((field) => `--${kebabName(field.key)} ${placeholder(field)}`),
+        operation.primary !== null && operation.fileInput === null
+            ? kebabName(operation.primary).toUpperCase()
+            : "",
+    ]
+        .filter((part) => part.length > 0)
+        .join(" ");
+    const explanation = chrome(
+        language,
+        operation.fileInput === null ? "needsOptions" : "needsOptionsFile",
+        {
+            command: operation.command,
+            flags: missing.map((field) => `--${kebabName(field.key)}`).join(", "),
+        },
+    );
+    // A group is no place to type a key, so it gets the way to the private chat.
+    const toPrivate =
+        hasSecretInput(operation.tool.name) &&
+        message.chat.type !== "private" &&
+        message.from?.id === fromId;
+
+    await reply(
+        context,
+        `${escapeHtml(explanation)}\n<code>${escapeHtml(example)}</code>`,
+        toPrivate
+            ? {
+                  inline_keyboard: [
+                      [
+                          {
+                              text: chrome(language, "getPrivately"),
+                              url: `https://t.me/${ports.botUsername}?start=${operation.command}`,
+                          },
+                      ],
+                  ],
+              }
+            : undefined,
+    );
+}
+
+function placeholder(field: Field): string {
+    if (field.kind === "choice") {
+        return field.options.join("|");
+    }
+
+    const name = kebabName(field.key).toUpperCase();
+
+    return field.kind === "text" ? `"${name}"` : name;
+}
+
+/**
+ * The caller's own message holds the key. Remove it where the platform lets us —
+ * and only when the message is theirs: a button press arrives on *our* message.
+ */
+async function removeSecretMessage(context: Context, operation: BotOperation): Promise<void> {
+    const { ports, message, fromId } = context;
+
+    if (hasSecretInput(operation.tool.name) && message.from?.id === fromId) {
+        await ports.api.deleteMessage(message.chat.id, message.message_id).catch(() => undefined);
+    }
+}
+
 /** Fills the file field from an attached document, or says why it cannot. */
 async function attachFile(
     context: Context,
@@ -374,8 +499,26 @@ async function attachFile(
     const { ports, message, language } = context;
     const document = message.document ?? message.reply_to_message?.document;
 
+    const photo = message.photo ?? message.reply_to_message?.photo;
+
+    // The PDF converter reads documents, and a picture is not one. Said before
+    // the download, and instead of "send it as a file", which would not help.
+    if (
+        operation.tool.name === "toolforge_pdf_converter_convert" &&
+        (document === undefined
+            ? photo !== undefined
+            : document.file_name !== undefined && formatFromFilename(document.file_name) === null)
+    ) {
+        await reply(
+            context,
+            escapeHtml(chrome(language, "unreadableDocument", { command: operation.command })),
+        );
+
+        return "stop";
+    }
+
     if (document === undefined) {
-        const compressed = (message.photo ?? message.reply_to_message?.photo) !== undefined;
+        const compressed = photo !== undefined;
 
         await reply(
             context,
@@ -508,11 +651,7 @@ async function execute(
     const secret = operation.handling === "secret";
     const isPrivate = message.chat.type === "private";
 
-    // The caller's own message holds the key. Remove it where the platform lets us.
-    // Only when the message is theirs: a button press arrives on *our* message.
-    if (hasSecretInput(operation.tool.name) && message.from?.id === fromId) {
-        await ports.api.deleteMessage(message.chat.id, message.message_id).catch(() => undefined);
-    }
+    await removeSecretMessage(context, operation);
 
     const result = await ports.run(operation, String(fromId), args);
 

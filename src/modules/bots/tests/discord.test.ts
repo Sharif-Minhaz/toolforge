@@ -570,6 +570,53 @@ describe("the Discord handler", () => {
         expect(edits).toHaveLength(1);
     });
 
+    const attach = (command: string, filename: string) =>
+        interaction({
+            name: "developer",
+            type: 1,
+            options: [
+                { name: command, type: 1, options: [{ name: "file", type: 11, value: "att" }] },
+            ],
+            resolved: {
+                attachments: {
+                    att: { id: "att", url: "https://cdn.discordapp.com/a", filename },
+                },
+            },
+        });
+
+    test("the PDF converter is given the attached file's name", async () => {
+        const { ports } = build();
+        let received = "";
+        const handled = await handleDiscordInteraction(attach("pdf-converter", "notes.md"), {
+            ...ports,
+            run: async (operation, person, args) => {
+                received = String(args.filename);
+
+                return ports.run(operation, person, args);
+            },
+        });
+
+        await handled.work?.();
+
+        expect(received).toBe("notes.md");
+    });
+
+    test("a file the converter cannot read is refused with what it can", async () => {
+        const { ports } = build();
+        const handled = await handleDiscordInteraction(attach("pdf-converter", "cats.jpg"), ports);
+
+        expect(JSON.stringify(handled.response)).toContain(".docx");
+        expect(handled.work).toBeUndefined();
+    });
+
+    test("a file tool missing another option names it", async () => {
+        const { ports } = build();
+        const handled = await handleDiscordInteraction(attach("hex-editor-find", "a.bin"), ports);
+
+        expect(JSON.stringify(handled.response)).toContain("query");
+        expect(handled.work).toBeUndefined();
+    });
+
     test("a tool that needs a file and gets none asks for one", async () => {
         const { ports } = build();
         const handled = await handleDiscordInteraction(

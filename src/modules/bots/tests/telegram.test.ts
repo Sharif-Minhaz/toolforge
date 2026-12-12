@@ -439,6 +439,94 @@ describe("the Telegram handler", () => {
         expect(sent.some((entry) => entry.kind === "delete" && entry.chatId === 7)).toBe(true);
     });
 
+    test("a tool that needs a passphrase shows the whole line to send, not a schema error", async () => {
+        const { ports, sent } = build({});
+
+        await handleTelegramUpdate(text("/aes"), ports);
+
+        expect(messages(sent)).toHaveLength(1);
+        expect(messages(sent)[0]?.text).toContain('<code>/aes --secret "SECRET" TEXT</code>');
+        expect(sent.some((entry) => entry.kind === "delete")).toBe(false);
+    });
+
+    test("text without the passphrase is removed, never echoed, and the choice is kept", async () => {
+        const { ports, sent } = build({});
+
+        await handleTelegramUpdate(text("/aes --direction decrypt hunter2"), ports);
+
+        expect(sent.some((entry) => entry.kind === "delete" && entry.chatId === 7)).toBe(true);
+        expect(messages(sent)[0]?.text).toContain("/aes --direction decrypt --secret");
+        expect(JSON.stringify(messages(sent))).not.toContain("hunter2");
+    });
+
+    test("with the passphrase on the same line, AES runs", async () => {
+        const { ports, sent } = build({});
+
+        await handleTelegramUpdate(text('/aes --secret "my pass phrase" 12345'), ports);
+
+        const every = JSON.stringify(messages(sent));
+
+        expect(every).toContain("tg-spoiler");
+        expect(every).not.toContain("--secret");
+    });
+
+    test("what AES encrypts in chat, the reply's own block decrypts", async () => {
+        const first = build({});
+
+        await handleTelegramUpdate(text("/aes --secret pw attack at dawn"), first.ports);
+
+        const spoiler = /<tg-spoiler>([\s\S]*?)<\/tg-spoiler>/.exec(
+            messages(first.sent)[0]?.text ?? "",
+        );
+        const block = spoiler?.[1] ?? "";
+
+        expect(block).toContain("--salt-hex");
+        expect(block).toContain("--iv-hex");
+
+        const second = build({});
+
+        await handleTelegramUpdate(text(`/aes --secret pw ${block}`), second.ports);
+
+        expect(messages(second.sent)[0]?.text).toContain("attack at dawn");
+    });
+
+    test("a picture given to the PDF converter is told what it reads", async () => {
+        const { ports, sent } = build({});
+
+        await handleTelegramUpdate(
+            telegramUpdateSchema.parse({
+                update_id: 2,
+                message: {
+                    message_id: 51,
+                    from: { id: 7, language_code: "en" },
+                    chat: { id: 7, type: "private" },
+                    caption: "/pdf_converter",
+                    document: { file_id: "f", file_name: "cats.jpg" },
+                },
+            }),
+            ports,
+        );
+
+        expect(messages(sent)).toHaveLength(1);
+        expect(messages(sent)[0]?.text).toContain(".docx");
+    });
+
+    test("in a group, a missing passphrase points at the private chat", async () => {
+        const { ports, sent } = build({});
+
+        await handleTelegramUpdate(text("/aes", { chat: "supergroup" }), ports);
+
+        expect(JSON.stringify(sent)).toContain("t.me/toolforge_bot?start=aes");
+    });
+
+    test("a second required text is asked for the same way", async () => {
+        const { ports, sent } = build({});
+
+        await handleTelegramUpdate(text("/regex"), ports);
+
+        expect(messages(sent)[0]?.text).toContain("--test-string");
+    });
+
     test("a plain tool never deletes the caller's message", async () => {
         const { ports, sent } = build({});
 

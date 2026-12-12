@@ -103,6 +103,7 @@ export const aesCryptTool = defineMcpTool({
             `${encrypting ? "Encrypted" : "Decrypted"} ${result.inputBytes} bytes with AES-${rest.keySize}-${rest.mode.toUpperCase()}`,
             {
                 output: result.output,
+                direction,
                 // Echoed in both directions: the caller needs them to decrypt,
                 // and seeing them back confirms which ones were actually used.
                 saltHex: salt,

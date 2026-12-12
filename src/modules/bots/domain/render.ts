@@ -152,6 +152,19 @@ export function renderOutcome(outcome: McpToolOutcome): Reply {
         }
     }
 
+    const reversal = decryptionBlock(data);
+
+    if (reversal !== null) {
+        return {
+            ok: true,
+            reason: null,
+            summary: outcome.summary,
+            body: reversal,
+            isJson: false,
+            files,
+        };
+    }
+
     const answerKey = ANSWER_KEYS.find((key) => typeof data[key] === "string");
 
     if (answerKey !== undefined && files.length === 0) {
@@ -175,6 +188,32 @@ export function renderOutcome(outcome: McpToolOutcome): Reply {
         isJson: Object.keys(rest).length > 0,
         files,
     };
+}
+
+/**
+ * An encryption's answer is more than its ciphertext: without the salt and the
+ * IV that were drawn for it, nobody can ever open it again. They are shown as
+ * the options a decryption takes, ahead of the ciphertext, so the whole block
+ * can be copied and sent back after the passphrase.
+ */
+function decryptionBlock(data: Readonly<Record<string, JsonValue>>): string | null {
+    const output = stringOf(data.output);
+    const ivHex = stringOf(data.ivHex);
+
+    if (data.direction !== "encrypt" || output === null || ivHex === null) {
+        return null;
+    }
+
+    const saltHex = stringOf(data.saltHex);
+    const options = [
+        "--direction decrypt",
+        typeof data.mode === "string" ? `--mode ${data.mode}` : null,
+        typeof data.keySize === "number" ? `--key-size ${data.keySize}` : null,
+        saltHex === null ? null : `--salt-hex ${saltHex}`,
+        `--iv-hex ${ivHex}`,
+    ].filter((line): line is string => line !== null);
+
+    return [...options, output].join("\n");
 }
 
 function asObject(value: JsonValue): Readonly<Record<string, JsonValue>> {

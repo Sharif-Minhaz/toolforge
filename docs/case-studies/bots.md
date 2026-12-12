@@ -133,6 +133,21 @@ A message carries one markup, so a tool with a choice field gets its choices as
 buttons and asks the reader to reply to the prompt; a tool without gets a
 force-reply, which opens the reply box by itself in a private chat.
 
+### A second required option is shown, not asked for
+
+Guided mode asks for one thing: the primary text. Ten operations need more —
+`aes` needs a passphrase, `regex` a test string — and the first live use of the
+bot ran `aes` without one and printed the schema's complaint. The bot now answers
+with the whole line to send (`/aes --secret "SECRET" TEXT`). It does not ask in
+turn, because the only place to keep the first answer is the prompt's own first
+line, which would leave a passphrase in a bot message. Discord's modal already
+collects every required text field.
+
+Two related gaps showed up with files. A picture or any other unreadable file
+given to the PDF converter is now answered with the formats it reads. Discord's
+file path had never passed the attachment's name to the converter, which picks
+its reader from it, so every conversion there would have been refused.
+
 ### Discord answers in three seconds and works afterwards
 
 Every command replies at once with something cheap — a modal, a short message,

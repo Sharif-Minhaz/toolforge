@@ -1,3 +1,4 @@
+import { formatFromFilename } from "@/modules/pdf-converter/domain/source-format";
 import { absoluteUrl } from "@/modules/seo/domain/site";
 
 import {
@@ -24,7 +25,7 @@ import {
     type DiscordInteraction,
     type DiscordOption,
 } from "./discord";
-import { kebabName } from "./fields";
+import { kebabName, snakeName } from "./fields";
 import {
     MAX_ATTACHMENT_BYTES,
     operationsInCategory,
@@ -188,8 +189,47 @@ async function handleCommand(
             return say(chrome(language, "promptFile", { command: operation.command }));
         }
 
+        const filename = attached.filename;
+
+        // The PDF converter reads documents; say what it reads before fetching.
+        if (
+            operation.tool.name === "toolforge_pdf_converter_convert" &&
+            filename !== undefined &&
+            formatFromFilename(filename) === null
+        ) {
+            return say(chrome(language, "unreadableDocument", { command: operation.command }));
+        }
+
+        // The file fills its own fields; anything else required has to be an
+        // option, because a modal cannot carry the attachment across.
+        const unfilled = operation.fields
+            .filter((field) => field.required && !(field.key in args))
+            .map((field) => field.key)
+            .filter(
+                (key) =>
+                    key !== operation.fileInput?.field &&
+                    key !== operation.fileInput?.encodingField &&
+                    key !== operation.fileInput?.nameField,
+            );
+
+        if (unfilled.length > 0) {
+            return say(
+                chrome(language, "needsFields", {
+                    command: operation.command,
+                    flags: unfilled.map(snakeName).join(", "),
+                }),
+            );
+        }
+
+        // The converter picks its reader from the file's name.
+        const nameField = operation.fileInput.nameField;
+        const filled =
+            nameField !== undefined && filename !== undefined && !(nameField in args)
+                ? { ...args, [nameField]: filename }
+                : { ...args };
+
         return deferred(() =>
-            answerWithFile(interaction, ports, language, person, operation, args, attached.url),
+            answerWithFile(interaction, ports, language, person, operation, filled, attached.url),
         );
     }
 
