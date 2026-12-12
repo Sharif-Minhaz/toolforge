@@ -6,21 +6,15 @@ import {
     type RateLimitOutcome,
 } from "@/modules/tools/repository/rate-counter";
 
-import { callerRateKey, type CallerIdentity } from "../domain/caller";
-import {
-    MCP_RATE_LIMIT_PER_ACCOUNT,
-    MCP_RATE_LIMIT_PER_ADDRESS,
-    MCP_RATE_LIMIT_PER_TOOL,
-    MCP_RATE_NAMESPACE,
-    type McpRateBucket,
-} from "../domain/rate-limit";
+import type { CallerIdentity } from "../domain/caller";
+import { MCP_RATE_NAMESPACE, mcpRateCounters, type McpRateBucket } from "../domain/rate-limit";
 
 /**
  * This endpoint's binding of the shared counter in
  * `tools/repository/rate-counter.ts`.
  *
- * Two counters per call — the calling address and the tool name — under the
- * `mcp:call` namespace, so nothing here can land on a row either server studio
+ * Two or three counters per call — the caller (an address, or an account and the
+ * address it came from) and the tool name — under the `mcp:call` namespace, so nothing here can land on a row either server studio
  * is using even though all three share `service_quota`.
  *
  * **Fails closed**, and this is the one place where that costs something worth
@@ -52,19 +46,13 @@ export async function spendMcpQuota(
         return null;
     }
 
-    // A signed-in caller is metered as themselves; everybody else by address.
-    const accountKey = callerRateKey(caller);
-
-    const who =
-        accountKey === null
-            ? { bucket: "address" as const, value: address, limit: MCP_RATE_LIMIT_PER_ADDRESS }
-            : { bucket: "account" as const, value: accountKey, limit: MCP_RATE_LIMIT_PER_ACCOUNT };
+    const counters = mcpRateCounters(address, toolName, caller);
 
     return spendRateCounters<McpRateBucket>({
         salt: process.env.MCP_IP_SALT ?? "",
         namespace: MCP_RATE_NAMESPACE,
-        counters: [who, { bucket: "tool", value: toolName, limit: MCP_RATE_LIMIT_PER_TOOL }],
-        fallback: { bucket: who.bucket, limit: who.limit },
+        counters,
+        fallback: { bucket: counters[0].bucket, limit: counters[0].limit },
         now,
     });
 }

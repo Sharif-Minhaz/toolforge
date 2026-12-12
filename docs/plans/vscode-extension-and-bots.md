@@ -340,8 +340,9 @@ PKCE and discovery at `/.well-known/oauth-authorization-server/auth/v1`.
   refusals.
 - **Fails closed** (rule 10): if JWKS can't be fetched, the call is refused
   rather than treated as anonymous.
-- **Rate limit per account:** `acct:<userId>`, alongside the per-address and
-  per-tool buckets.
+- **Rate limit per account:** `acct:<userId>` (60/min), plus a per-address
+  ceiling across all accounts on it (180/min), plus the per-tool bucket. The
+  address counter exists because signup is open and an account is cheap.
 - MCP accounts sign in with **Google**, and the extension with **GitHub**
   (§6 Phase 2). The two identities are unrelated, so each has its own quota.
   That's acceptable because both are metered and fail closed.

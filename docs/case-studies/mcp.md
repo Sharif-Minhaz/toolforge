@@ -144,10 +144,19 @@ cannot be fetched → `503`, because telling a client its token is bad would sen
 it round the sign-in forever). The gate fails closed: no project URL or no keys
 is a refusal, never an anonymous pass.
 
-A signed-in caller is metered by `acct:<userId>` **instead of** the address
-counter. The shared counter statement writes a fixed pair of rows, so a third
-bucket was not an option, and metering a person as a person means a household
-behind one address no longer shares a budget.
+A signed-in caller is metered by `acct:<userId>` (60/min) **and** by the address
+it came from (180/min, its own `accountAddress` bucket), plus the per-tool
+ceiling. The account counter means a household behind one address no longer
+shares one budget. The address counter is the one an account cannot change:
+signup is open, so with the account counter alone a script minting accounts
+gets a fresh sixty from each. 180 is three times the account ceiling so a small
+office is not refused, and it is a separate bucket so signed-in traffic never
+spends an anonymous visitor's allowance. The shared statement takes two or
+three counters for this (`rate-counter.ts`); each length is a fixed `VALUES`
+list, because a dynamic one cannot be exercised without Postgres.
+
+What the limits still do not do: the tool ceiling (600/min across everyone) can
+be spent by one abuser. It bounds the load, not the fairness.
 
 ### The Turnstile substitution
 

@@ -12,7 +12,6 @@ import {
 } from "@/modules/mcp/components/mcp-article";
 import { McpConnection } from "@/modules/mcp/components/mcp-connection";
 import { McpToolTable } from "@/modules/mcp/components/mcp-tool-table";
-import { MCP_TOKEN_ENV } from "@/modules/mcp/domain/constants";
 import { listMcpToolsOfKind } from "@/modules/mcp/domain/registry";
 import { isMcpQuotaConfigured } from "@/modules/mcp/repository/rate-limit";
 import { MCP_TOOLS } from "@/modules/mcp/tools";
@@ -75,7 +74,6 @@ export default async function McpPage({ params }: { params: LocaleParams }) {
         getLocale(),
     ]);
 
-    const tokenConfigured = (process.env[MCP_TOKEN_ENV] ?? "").trim().length > 0;
     const badges = [
         { label: t("badgeProtocol"), Icon: IconPlugConnected },
         { label: t("badgeServer"), Icon: IconWorldBolt },
@@ -148,7 +146,6 @@ export default async function McpPage({ params }: { params: LocaleParams }) {
                                 origin={new URL(SITE_URL).origin}
                                 offlineCount={listMcpToolsOfKind(MCP_TOOLS, "offline").length}
                                 totalCount={MCP_TOOLS.length}
-                                tokenConfigured={tokenConfigured}
                                 quotaConfigured={isMcpQuotaConfigured()}
                             />
                             <McpToolTable />

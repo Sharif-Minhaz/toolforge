@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import {
-    MAX_DUMP_ROWS,
     MAX_MCP_INPUT_BYTES,
     BYTES_PER_ROW,
     DEFAULT_ENDIANNESS,

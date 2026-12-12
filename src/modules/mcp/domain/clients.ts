@@ -1,6 +1,6 @@
 import type { HighlightLanguage } from "@/modules/tools/domain/highlight";
 
-import { MCP_SERVER_NAME, MCP_TOKEN_ENV } from "./constants";
+import { MCP_SERVER_NAME } from "./constants";
 
 /**
  * How each client is pointed at this endpoint.
@@ -25,13 +25,6 @@ export type McpClientRecipe = {
     readonly language: HighlightLanguage;
     /** With no token — every offline tool works like this. */
     readonly snippet: (url: string) => string;
-    /**
-     * With the bearer token, for the tools that make outbound requests.
-     * `null` where the client's own interface asks for the header rather than
-     * taking it from a file, which is the case worth saying out loud instead of
-     * showing a config block nobody can paste anywhere.
-     */
-    readonly withToken: ((url: string) => string) | null;
 };
 
 export const MCP_CLIENT_RECIPES: readonly McpClientRecipe[] = [
@@ -39,8 +32,6 @@ export const MCP_CLIENT_RECIPES: readonly McpClientRecipe[] = [
         id: "claudeCode",
         language: "shell",
         snippet: (url) => `claude mcp add --transport http ${MCP_SERVER_NAME} ${url}`,
-        withToken: (url) =>
-            `claude mcp add --transport http ${MCP_SERVER_NAME} ${url} \\\n  --header "Authorization: Bearer YOUR_TOKEN"`,
     },
     {
         id: "claudeDesktop",
@@ -54,24 +45,11 @@ export const MCP_CLIENT_RECIPES: readonly McpClientRecipe[] = [
     }
   }
 }`,
-        withToken: (url) =>
-            `{
-  "mcpServers": {
-    "${MCP_SERVER_NAME}": {
-      "type": "http",
-      "url": "${url}",
-      "headers": {
-        "Authorization": "Bearer YOUR_TOKEN"
-      }
-    }
-  }
-}`,
     },
     {
         id: "chatgpt",
         language: "plain",
         snippet: (url) => url,
-        withToken: null,
     },
     {
         id: "cursor",
@@ -81,17 +59,6 @@ export const MCP_CLIENT_RECIPES: readonly McpClientRecipe[] = [
   "mcpServers": {
     "${MCP_SERVER_NAME}": {
       "url": "${url}"
-    }
-  }
-}`,
-        withToken: (url) =>
-            `{
-  "mcpServers": {
-    "${MCP_SERVER_NAME}": {
-      "url": "${url}",
-      "headers": {
-        "Authorization": "Bearer YOUR_TOKEN"
-      }
     }
   }
 }`,
@@ -115,13 +82,4 @@ export function buildProbeCommand(url: string): string {
         "protocolVersion":"2025-06-18",
         "capabilities":{},
         "clientInfo":{"name":"curl","version":"1.0.0"}}}'`;
-}
-
-/** How a deployment mints the token the networked tools ask for. */
-export function buildTokenCommand(): string {
-    return `# 32 random bytes, base64url — long enough that guessing is not a strategy
-openssl rand -base64 32 | tr '+/' '-_' | tr -d '='
-
-# then, in the deployment's environment
-${MCP_TOKEN_ENV}=<the value you just generated>`;
 }

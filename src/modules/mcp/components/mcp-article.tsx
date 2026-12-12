@@ -17,7 +17,6 @@ export const MCP_ARTICLE_SECTIONS = [
     { id: "endpoint", titleKey: "endpoint.title" },
     { id: "clients", titleKey: "clients.title" },
     { id: "signin", titleKey: "signin.title" },
-    { id: "token", titleKey: "token.title" },
     { id: "tools", titleKey: "tools.title" },
     { id: "examples", titleKey: "examples.title" },
     { id: "limits", titleKey: "limits.title" },

@@ -19,7 +19,9 @@
  * assault on one tool cannot take the other thirty down with it.
  */
 
-export const MCP_RATE_BUCKETS = ["address", "account", "tool"] as const;
+import { callerRateKey, type CallerIdentity } from "./caller";
+
+export const MCP_RATE_BUCKETS = ["address", "account", "accountAddress", "tool"] as const;
 
 export type McpRateBucket = (typeof MCP_RATE_BUCKETS)[number];
 
@@ -33,16 +35,28 @@ export type McpRateBucket = (typeof MCP_RATE_BUCKETS)[number];
 export const MCP_RATE_LIMIT_PER_ADDRESS = 60;
 
 /**
- * Per signed-in account, per minute, **instead of** the per-address ceiling.
+ * Per signed-in account, per minute.
  *
  * The same number as the address ceiling, on purpose: a signed-in person is
- * metered as a person, not as whichever network they are on. A household or an
- * office sharing one address no longer shares one budget, and a script that
- * rotates addresses still meets this one. Replacing the address counter rather
- * than adding a third is forced by the shared counter statement, which writes a
- * fixed pair of rows (see `rate-counter.ts`).
+ * metered as a person, not as whichever network they are on, so a household or
+ * an office sharing one address does not share one budget.
  */
 export const MCP_RATE_LIMIT_PER_ACCOUNT = 60;
+
+/**
+ * Per calling address, per minute, **across every account on it**.
+ *
+ * The account ceiling alone is escapable: signup is open, so a script can mint
+ * accounts and spend a fresh sixty from each. This is the bound that does not
+ * move when the account does. Three times the account ceiling, so a small
+ * office of genuinely separate people working at once is not refused by it,
+ * while a script farming accounts from one network meets it at once.
+ *
+ * Its own bucket rather than the anonymous `address` one: both would otherwise
+ * count into the same row, and a signed-in office would spend the allowance of
+ * an anonymous visitor on the same network.
+ */
+export const MCP_RATE_LIMIT_PER_ACCOUNT_ADDRESS = 180;
 
 /**
  * Per tool name, per minute, across every caller.
@@ -62,7 +76,52 @@ export function mcpRateLimitFor(bucket: McpRateBucket): number {
             return MCP_RATE_LIMIT_PER_ADDRESS;
         case "account":
             return MCP_RATE_LIMIT_PER_ACCOUNT;
+        case "accountAddress":
+            return MCP_RATE_LIMIT_PER_ACCOUNT_ADDRESS;
         case "tool":
             return MCP_RATE_LIMIT_PER_TOOL;
     }
+}
+
+export type McpRateCounter = {
+    readonly bucket: McpRateBucket;
+    readonly value: string;
+    readonly limit: number;
+};
+
+export type McpRateCounters =
+    | readonly [McpRateCounter, McpRateCounter]
+    | readonly [McpRateCounter, McpRateCounter, McpRateCounter];
+
+/**
+ * The counters one call is spent against.
+ *
+ * An anonymous caller: their address and the tool. A signed-in one: their
+ * account, the network it came from, and the tool — the middle one is what stops
+ * a flood of freshly minted accounts from being sixty calls each, since it is
+ * keyed on something an account cannot change. The tool counter is last in both,
+ * which is what `fallback` below relies on to name the caller's own bucket.
+ */
+export function mcpRateCounters(
+    address: string,
+    toolName: string,
+    caller: CallerIdentity,
+): McpRateCounters {
+    const tool: McpRateCounter = {
+        bucket: "tool",
+        value: toolName,
+        limit: MCP_RATE_LIMIT_PER_TOOL,
+    };
+
+    const accountKey = callerRateKey(caller);
+
+    if (accountKey === null) {
+        return [{ bucket: "address", value: address, limit: MCP_RATE_LIMIT_PER_ADDRESS }, tool];
+    }
+
+    return [
+        { bucket: "account", value: accountKey, limit: MCP_RATE_LIMIT_PER_ACCOUNT },
+        { bucket: "accountAddress", value: address, limit: MCP_RATE_LIMIT_PER_ACCOUNT_ADDRESS },
+        tool,
+    ];
 }

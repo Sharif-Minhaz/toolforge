@@ -129,15 +129,19 @@ export type RateCounterOptions<Bucket extends string> = {
     /** Distinguishes this limit from every other one sharing the table. */
     readonly namespace: string;
     /**
-     * Exactly two, and the pair is deliberate rather than a limitation: the
-     * statement below writes a fixed two-row `VALUES`, which is the shape that
-     * has been serving `/m/<key>/…` in production. A variadic version would have
-     * to build the row list dynamically — `UNNEST` over parameter arrays, or
-     * interpolated SQL — and neither is reachable from `bun test`, which has no
-     * Postgres. Both callers meter a caller and a target, so widening this would
-     * be trading a proven statement for one nothing here can exercise.
+     * Two or three, and the cap is deliberate rather than a limitation: each
+     * length is its own fixed `VALUES` list below, the shape that has been
+     * serving `/m/<key>/…` in production. A variadic version would have to build
+     * the row list dynamically — `UNNEST` over parameter arrays, or interpolated
+     * SQL — and neither is reachable from `bun test`, which has no Postgres. A
+     * caller and a target is the usual pair; a third is for the one surface
+     * (MCP) that meters a signed-in account *and* the network it came from.
+     * Every counter must name a different bucket, because two identical digests
+     * in one `VALUES` is the thing `ON CONFLICT` refuses.
      */
-    readonly counters: readonly [RateCounter<Bucket>, RateCounter<Bucket>];
+    readonly counters:
+        | readonly [RateCounter<Bucket>, RateCounter<Bucket>]
+        | readonly [RateCounter<Bucket>, RateCounter<Bucket>, RateCounter<Bucket>];
     /** Reported when the statement returns nothing at all. */
     readonly fallback: { readonly bucket: Bucket; readonly limit: number };
     readonly windowMs?: number;
@@ -195,13 +199,36 @@ export async function spendRateCounters<Bucket extends string>(
     const cutoff = new Date(nowMs - windowMs);
 
     try {
-        // Both counters in one statement. The two keys are different digests of
+        // Every counter in one statement. The keys are different digests of
         // different namespaced strings, so they can never collide inside one
         // `VALUES` — which is the one thing Postgres refuses to do with
         // `ON CONFLICT`.
-        const rows = await prisma.$queryRaw<
-            { visitor_hash: string; count: number; window_start: Date }[]
-        >`
+        //
+        // The two statements differ only in the row list. They are written out
+        // rather than composed so that the two-row one stays byte-for-byte the
+        // statement the studios already run.
+        const rows =
+            keys.length === 3
+                ? await prisma.$queryRaw<
+                      { visitor_hash: string; count: number; window_start: Date }[]
+                  >`
+            INSERT INTO service_quota (visitor_hash, count, window_start, updated_at)
+            VALUES (${keys[0].key}, 1, ${now}, ${now}), (${keys[1].key}, 1, ${now}, ${now}), (${keys[2].key}, 1, ${now}, ${now})
+            ON CONFLICT (visitor_hash) DO UPDATE SET
+                count = CASE
+                    WHEN service_quota.window_start <= ${cutoff} THEN 1
+                    ELSE LEAST(service_quota.count + 1, ${RATE_COUNT_CEILING}::int)
+                END,
+                window_start = CASE
+                    WHEN service_quota.window_start <= ${cutoff} THEN ${now}
+                    ELSE service_quota.window_start
+                END,
+                updated_at = ${now}
+            RETURNING visitor_hash, count, window_start
+        `
+                : await prisma.$queryRaw<
+                      { visitor_hash: string; count: number; window_start: Date }[]
+                  >`
             INSERT INTO service_quota (visitor_hash, count, window_start, updated_at)
             VALUES (${keys[0].key}, 1, ${now}, ${now}), (${keys[1].key}, 1, ${now}, ${now})
             ON CONFLICT (visitor_hash) DO UPDATE SET

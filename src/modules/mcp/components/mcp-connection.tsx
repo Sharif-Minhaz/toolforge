@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArticleSection, PROSE, PROSE_TEXT } from "@/modules/tools/components/article-section";
 import { CodeBlock } from "@/modules/tools/components/code-block";
 
-import { buildProbeCommand, buildTokenCommand, MCP_CLIENT_RECIPES } from "../domain/clients";
+import { buildProbeCommand, MCP_CLIENT_RECIPES } from "../domain/clients";
 import { MCP_ACCOUNT_ENDPOINT_PATH, MCP_ENDPOINT_PATH } from "../domain/constants";
 import { MCP_RATE_LIMIT_PER_ACCOUNT } from "../domain/rate-limit";
 import { McpEndpointCards } from "./mcp-endpoint-cards";
@@ -21,8 +21,6 @@ type ConnectionProps = {
     /** How many tools the open endpoint lists, and how many the signed-in one does. */
     offlineCount: number;
     totalCount: number;
-    /** False when this deployment has no token configured. */
-    tokenConfigured: boolean;
     /** False when the limiter cannot run, which makes the endpoint refuse. */
     quotaConfigured: boolean;
 };
@@ -46,7 +44,6 @@ export async function McpConnection({
     origin,
     offlineCount,
     totalCount,
-    tokenConfigured,
     quotaConfigured,
 }: ConnectionProps) {
     // Two namespaces on purpose: the headings are the same strings the table
@@ -163,50 +160,6 @@ export async function McpConnection({
                             </Link>
                         ),
                     })}
-                </p>
-            </ArticleSection>
-
-            <ArticleSection id="token" title={tSection("token.title")}>
-                <div className={PROSE}>
-                    <p>{t("tokenBody")}</p>
-                    <p>{t("tokenScope")}</p>
-                </div>
-
-                <p
-                    role="status"
-                    className={
-                        tokenConfigured
-                            ? "border-border/70 bg-card/60 text-muted-foreground mt-4 rounded-xl border px-4 py-3 text-sm leading-6"
-                            : "text-foreground mt-4 rounded-xl border border-amber-500/45 bg-amber-500/8 px-4 py-3 text-sm leading-6"
-                    }
-                >
-                    {tokenConfigured ? t("tokenPresent") : t("tokenAbsent")}
-                </p>
-
-                <div className="mt-5 flex min-w-0 flex-col gap-2">
-                    <h3 className="text-sm font-semibold">{t("tokenMintTitle")}</h3>
-                    <CodeBlock code={buildTokenCommand()} language="shell" />
-                </div>
-
-                <div className="mt-6 flex min-w-0 flex-col gap-6">
-                    {MCP_CLIENT_RECIPES.filter((recipe) => recipe.withToken !== null).map(
-                        (recipe) => (
-                            <div key={recipe.id} className="flex min-w-0 flex-col gap-2">
-                                <h3 className="text-sm font-semibold">
-                                    {t(`client.${recipe.id}.name`)}
-                                </h3>
-                                <CodeBlock
-                                    code={recipe.withToken?.(`${origin}${MCP_ENDPOINT_PATH}`) ?? ""}
-                                    language={recipe.language}
-                                />
-                            </div>
-                        ),
-                    )}
-                </div>
-
-                <p className={`${PROSE_TEXT} mt-5 text-sm`}>{t("tokenRotate")}</p>
-                <p className={`${PROSE_TEXT} mt-2 text-sm`}>
-                    {t("tokenPath", { path: MCP_ENDPOINT_PATH })}
                 </p>
             </ArticleSection>
         </div>
