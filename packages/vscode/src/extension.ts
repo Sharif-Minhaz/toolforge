@@ -16,7 +16,7 @@ import { LOCAL_OPERATIONS } from "./core/registry";
 import { runFromPalette } from "./palette";
 import { Store } from "./store";
 import { ToolsTree } from "./tree";
-import { openSite, Workbench, WORKBENCH_VIEW_ID } from "./workbench";
+import { openSite, serverUrl, Workbench, WORKBENCH_VIEW_ID } from "./workbench";
 
 /** A tree node or a bare id, whichever a command was invoked with. */
 function toolIdOf(argument: unknown): string | null {
@@ -31,12 +31,6 @@ function toolIdOf(argument: unknown): string | null {
     }
 
     return null;
-}
-
-function serverUrl(): string {
-    return vscode.workspace
-        .getConfiguration("toolforge")
-        .get<string>("serverUrl", "https://toolforge.minhaz.bond");
 }
 
 function callFetch(url: string, init: RequestInit): Promise<Response> {

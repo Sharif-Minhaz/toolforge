@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 
 import type { ToolView } from "../src/core/messages";
+import { runsInRemoteTab } from "../src/core/studios";
 import { send, subscribe } from "./bus";
 import { Home } from "./Home";
 import { text, type Language } from "./strings";
@@ -109,6 +110,14 @@ export function App() {
 
         if (target.tier === "opensSite") {
             send({ type: "openSite", toolId });
+
+            return;
+        }
+
+        // A remote tab is answered only for its own kind of tool (`remotePageMayAsk`), so any
+        // other tool picked from its Home opens in an ordinary tab, where all of it works.
+        if (models && !runsInRemoteTab(target.studio)) {
+            send({ type: "openInEditor", toolId });
 
             return;
         }

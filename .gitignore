@@ -58,3 +58,6 @@ bun.lock
 # VS Code extension build output
 packages/*/dist/
 *.vsix
+
+# Raw captures for the extension listing; `bun run screenshots` writes the WebP copies.
+packages/vscode/screenshots-src/

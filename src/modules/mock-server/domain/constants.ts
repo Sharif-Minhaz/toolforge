@@ -104,6 +104,12 @@ export const MAX_EXECUTION_STEPS = 200;
 /** Whatever is unfinished at this point reports an error rather than hanging. */
 export const MAX_EXECUTION_MS = 10_000;
 
+/**
+ * The most one `matches` condition may take on the server. A real pattern answers in
+ * microseconds; only catastrophic backtracking reaches this, and it reads as no match.
+ */
+export const MAX_MATCH_MS = 250;
+
 /** An uncapped delay is a cheap way to exhaust a deployment's concurrency. */
 export const MAX_DELAY_MS = 5_000;
 

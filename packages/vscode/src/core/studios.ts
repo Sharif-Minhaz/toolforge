@@ -95,6 +95,31 @@ export function remoteAccessOf(kind: StudioKind): RemoteAccess | null {
 }
 
 /**
+ * What a remote tab's page may ask of the host. Such a tab runs a script fetched from a third
+ * party's host (the background model's runtime), so it gets exactly what the shell and those two
+ * studios send — open, favourite, go to the site or a new tab, save through a dialog — and never
+ * the sign-in, the stored keys, the clipboard or the network tools. Any other tool opened from
+ * that tab's Home goes to an ordinary tab instead (`webview/App.tsx`), so nothing is lost.
+ */
+export const REMOTE_PAGE_MESSAGES = [
+    "ready",
+    "opened",
+    "openSite",
+    "openInEditor",
+    "favourite",
+    "saveFile",
+] as const;
+
+export function remotePageMayAsk(type: string): boolean {
+    return (REMOTE_PAGE_MESSAGES as readonly string[]).includes(type);
+}
+
+/** Whether a tool runs in a remote tab, and so may stay in one. */
+export function runsInRemoteTab(kind: StudioKind | null): boolean {
+    return kind !== null && remoteAccessOf(kind) !== null;
+}
+
+/**
  * Studios that need the internet but not a sign-in: the page or the host reaches a
  * public endpoint. The catalogue marks them `online`, so they stay in the tree
  * with the marker and never disappear offline.

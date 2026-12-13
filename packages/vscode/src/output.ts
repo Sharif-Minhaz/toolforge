@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import { t } from "./l10n";
 
 import type { DeliverAction } from "./core/messages";
+import { uniqueName } from "./core/files";
 import { decodeBase64 } from "./core/output";
 import type { OutputPlan } from "./core/output";
 
@@ -187,13 +188,22 @@ export async function saveManyBase64(
         return;
     }
 
-    for (const file of files) {
-        const name = file.filename.split(/[\\/]/).pop() ?? "file";
+    // Never over a file already there, nor over another file of the same batch: a name
+    // in use gets the same `-2` the file actions give it.
+    const taken = new Set(
+        (await vscode.workspace.fs.readDirectory(folder)).map(([entry]) => entry),
+    );
 
-        if (name === "" || name === "." || name === "..") {
+    for (const file of files) {
+        const base = file.filename.split(/[\\/]/).pop() ?? "file";
+
+        if (base === "" || base === "." || base === "..") {
             continue;
         }
 
+        const name = uniqueName(base, taken);
+
+        taken.add(name);
         await vscode.workspace.fs.writeFile(
             vscode.Uri.joinPath(folder, name),
             decodeBase64(file.base64),

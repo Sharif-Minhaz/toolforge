@@ -2,7 +2,7 @@
     "name": "toolforge-vscode",
     "displayName": "ToolForge Developer Tools",
     "description": "ToolForge's developer and utility tools inside the editor.",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "publisher": "toolforge",
     "license": "MIT",
     "private": true,
@@ -24,7 +24,8 @@
         "build": "bun esbuild.config.ts",
         "manifest": "bun ../../scripts/build-vscode-manifest.ts",
         "typecheck": "tsc -p . --noEmit",
-        "package": "bun esbuild.config.ts --minify && bunx @vscode/vsce package --no-dependencies"
+        "package": "bun esbuild.config.ts --minify && bunx @vscode/vsce package --no-dependencies --baseImagesUrl https://raw.githubusercontent.com/Sharif-Minhaz/toolforge/main/packages/vscode --baseContentUrl https://github.com/Sharif-Minhaz/toolforge/blob/main/packages/vscode",
+        "screenshots": "bun build/screenshots.ts"
     },
     "devDependencies": {
         "@types/vscode": "1.90.0",
@@ -36,7 +37,7 @@
                 {
                     "id": "toolforge",
                     "title": "%toolforge.view.container%",
-                    "icon": "media/activity-bar-v2.png"
+                    "icon": "media/activity-bar.svg"
                 }
             ]
         },
@@ -701,6 +702,7 @@
                 },
                 "toolforge.serverUrl": {
                     "type": "string",
+                    "scope": "application",
                     "default": "https://toolforge.minhaz.bond",
                     "description": "%toolforge.config.serverUrl%"
                 }

@@ -6,9 +6,11 @@ import {
     MAX_PATTERN_LENGTH,
     MAX_REPLACEMENT_LENGTH,
     MAX_TEST_STRING_LENGTH,
+    WORKER_TIMEOUT_MS,
 } from "@/modules/regex/domain/constants";
 import { parseFlagLetters } from "@/modules/regex/domain/flags";
 import { REGEX_MODES } from "@/modules/regex/types";
+import { runBounded } from "@/modules/tools/repository/run-bounded";
 
 import { defineMcpTool } from "../domain/define-tool";
 import { refuse, succeed } from "../domain/result";
@@ -49,13 +51,30 @@ export const regexTestTool = defineMcpTool({
             .describe("Used by `substitute` and `list`; supports `$1` and `$<name>`"),
     }),
     run: ({ pattern, testString, flags, mode, replacement }) => {
-        const analysis = analyzeRegex({
-            pattern,
-            flags: parseFlagLetters(flags),
-            mode,
-            replacement,
-            testString,
-        });
+        // Same kill timer as the site's worker, so a catastrophic pattern answers `timed_out`
+        // here exactly as it does on the page, instead of freezing the server or the editor.
+        const bounded = runBounded(
+            () =>
+                analyzeRegex({
+                    pattern,
+                    flags: parseFlagLetters(flags),
+                    mode,
+                    replacement,
+                    testString,
+                }),
+            WORKER_TIMEOUT_MS,
+        );
+
+        if (!bounded.ok) {
+            return refuse("timed_out", "Pattern rejected: timed out.", {
+                reason: "timed_out",
+                position: null,
+                detail: null,
+                limit: null,
+            });
+        }
+
+        const analysis = bounded.value;
 
         if (analysis.failure !== null) {
             const { reason, position, detail, limit } = analysis.failure;

@@ -77,16 +77,16 @@ export async function verifyTurnstileToken(
 }
 
 /**
- * Cloudflare sets `CF-Connecting-IP`; behind any other proxy the first hop in
- * `X-Forwarded-For` is the closest thing available. Passing it to siteverify is
- * optional, so an absent header simply means a slightly weaker check.
+ * The caller's address, as the platform's edge reports it.
+ *
+ * Every per-address limit on the site keys on this, so it must be a header the
+ * caller cannot write. Vercel overwrites `X-Forwarded-For` with the address the
+ * connection came from, so its first entry is trustworthy here. `CF-Connecting-IP`
+ * is **not** read: the deployment is not behind Cloudflare, so that header
+ * arrives exactly as the caller sent it, and trusting it let anyone pick a fresh
+ * address per request and walk past every per-address limit. Put Cloudflare in
+ * front and this must change with it.
  */
 export function resolveRemoteIp(inbound: Headers): string | undefined {
-    const direct = inbound.get("cf-connecting-ip");
-
-    if (direct) {
-        return direct;
-    }
-
     return inbound.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
 }

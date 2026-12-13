@@ -63,6 +63,14 @@ The rules, all learned in `port-scanner` and reused by every studio through
   holding. The cost — a caller can spend the tail of one window and the head of
   the next — is written down in `domain/quota.ts` rather than discovered.
 
+**The calling address is a header the caller cannot write.** Every per-address
+counter keys on `resolveRemoteIp`, which reads only `X-Forwarded-For`; Vercel
+overwrites that header with the real peer. `CF-Connecting-IP` is not read: the
+deployment is not behind Cloudflare, so that header arrives exactly as the caller
+typed it, and trusting it let one client present a fresh address per request and
+walk past every per-address limit on the site. Put a proxy in front and this
+function changes in the same deploy.
+
 **An upstream per-IP limit is not a per-visitor limit here.** A worker sees this
 server's address, not the reader's, so its per-IP rule becomes a per-deployment
 rule. Never describe it as if it were per visitor — see
@@ -150,6 +158,16 @@ bound on the _analysis_ itself. See
 **No `g` flag on any pattern held in a module-level table.** A `RegExp` with
 `lastIndex` is mutable state shared by every request the server handles. See
 [`case-studies/domain-inspector.md`](case-studies/domain-inspector.md).
+
+**A pattern somebody else wrote runs under a kill timer.** A budget checked
+_between_ matches cannot stop one catastrophic match (`(a+)+$` on forty
+characters runs for hours), and on the server that one call freezes the event
+loop for every request on the instance. The page runs its matcher in a Worker it
+can terminate; everything else — the regex MCP tool (and so the bots and the
+editor), and a Mock Server `matches` condition, whose pattern is the owner's and
+whose text is any stranger's — goes through `tools/repository/run-bounded.ts`, a
+`node:vm` timeout that V8 honours inside backtracking. The regex tool answers
+`timed_out`, as the page does; a mock condition reads as no match.
 
 ---
 
@@ -248,10 +266,11 @@ doors: the MCP endpoint and `POST /api/ext/hosted`. What makes it hold:
   creation allowance is keyed on, standing in for the CAPTCHA the site asks of an
   anonymous visitor. Signing in as someone else does not reach another person's
   servers, and losing the secrets loses the servers unless the recovery key was kept.
-- **The per-install cap is a courtesy, the allowance is the bound.** A client can send
+- **The per-install cap is a courtesy, the allowances are the bound.** A client can send
   fewer secrets than it holds and slip past the five-server cap; what stops a flood is
   the hourly creation allowance, which is spent before the write and kept when the write
-  fails.
+  fails, and above it a daily one (`ext:hosted:create-day`): 20 servers per account per
+  service, and 2,000 per service across every account. Both refuse as `quota_exhausted`.
 
 Every refusal keeps its own name and its own HTTP status (`HOSTED_STATUS`), so a program
 can branch without reading prose.
@@ -267,9 +286,30 @@ GraphQL and Mock servers) and `POST /api/ext/links` (the shortener).
 - **A hosted server is private until the creator says otherwise.** The database default is
   `PRIVATE`; the extension's create chooses Open or Private, and a private server's key is shown
   once. If writing that choice fails, the server is deleted rather than left private with no way in.
+- **Every request is metered, not only creations.** A list or a re-point costs the caller nothing
+  and is up to twenty lookups here, so each authenticated request spends from `ext:request`: 120 a
+  minute per account and 360 per address, far above what a person in the editor sends. Refused as
+  `rate_limited` (429), which the extension already handles; without the meter, `unconfigured`.
 - **Re-pointing is not creating.** It spends nothing, and it can change only the destination — never
   the address, the password or the schedule — and the new destination is checked as strictly as the
   first (no scheme but http and https, nothing that points back at this site).
+
+**The editor sends credentials only to a server it trusts.** Every extension request carries the
+GitHub token, and lists carry the hosted-server secrets and short-link edit tokens. So
+`toolforge.serverUrl` is application-scoped (a repository's `.vscode/settings.json` cannot set it),
+and `packages/vscode/src/core/server-url.ts` accepts only HTTPS, or plain HTTP to this machine,
+falling back to the real server otherwise. A list answer without `keep` drops nothing from
+`SecretStorage`: losing a secret loses the server for good.
+
+A **remote tab** (the background model's, the speed test's) runs a script fetched from a third
+party's host, so the host answers it only for what that tool needs (`REMOTE_PAGE_MESSAGES` in
+`core/studios.ts`): never the sign-in, the stored keys, the clipboard or the network tools. Any
+other tool picked from that tab's Home opens in an ordinary tab, and the sidebar's "open tool" is
+never sent to one.
+
+**The consent and account pages cannot be framed** (`X-Frame-Options: DENY`,
+`frame-ancestors 'none'`, set in `next.config.ts`). Each holds a one-click Approve or Delete, and a
+page another site can frame invisibly is a page whose buttons that site can make a visitor press.
 
 ## The chat bots
 

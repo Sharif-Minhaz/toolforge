@@ -1,0 +1,126 @@
+# Publishes ToolForge everywhere it is listed, from one run.
+#
+# Started by `bun run release` (scripts/release.ts), or by hand from the Actions tab. It runs
+# on `main` only. Every channel waits for the checks and the VSIX in `vscode-extension.yml`, so
+# a failing test publishes nothing, and each channel is its own job: one that fails does not
+# stop the others, and re-running a failed job re-runs only that channel.
+#
+# Channels (`channels` input, comma-separated, or `all`):
+#   marketplace  Visual Studio Marketplace — Trusted Publishing (OIDC), no token stored.
+#   openvsx      Open VSX — `OVSX_PAT` when set, otherwise Trusted Publishing (OIDC).
+#   telegram     Re-registers the webhook and command list (`scripts/register-telegram.ts`).
+#   discord      Re-registers the slash commands (`scripts/register-discord.ts`).
+#
+# The website and both bots' code ship with the Vercel deploy of `main`; the bot channels only
+# tell Telegram and Discord what the bots now offer. The Microsoft Store listing is the installed
+# PWA, which loads the live site, so the deploy reaches it too; it is not a channel here because
+# the Store's submission API needs a Microsoft Entra organisation (a paid plan for a personal
+# account), and a resubmission is needed only when the manifest, icons or name change. Setup: docs/plans/vscode-extension-and-bots.md §11.
+name: Release
+
+on:
+    workflow_dispatch:
+        inputs:
+            channels:
+                description: "marketplace, openvsx, telegram, discord — or all"
+                required: true
+                default: all
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+jobs:
+    plan:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        outputs:
+            marketplace: ${{ steps.pick.outputs.marketplace }}
+            openvsx: ${{ steps.pick.outputs.openvsx }}
+            telegram: ${{ steps.pick.outputs.telegram }}
+            discord: ${{ steps.pick.outputs.discord }}
+        steps:
+            - id: pick
+              env:
+                  CHANNELS: ${{ inputs.channels }}
+              run: |
+                  wanted=",$(echo "$CHANNELS" | tr -d ' ' | tr 'A-Z' 'a-z'),"
+                  for channel in marketplace openvsx telegram discord; do
+                    if [[ "$wanted" == *",all,"* || "$wanted" == *",$channel,"* ]]; then
+                      echo "$channel=true" >> "$GITHUB_OUTPUT"
+                    fi
+                  done
+
+    checks:
+        needs: plan
+        uses: ./.github/workflows/vscode-extension.yml
+
+    marketplace:
+        needs: [plan, checks]
+        if: needs.plan.outputs.marketplace == 'true'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - uses: actions/download-artifact@v4
+              with:
+                  name: toolforge-vsix
+            # The publisher's Trusted Publishing policy must name this repository and `release.yml`.
+            - run: npx --yes @vscode/vsce@^4 publish --packagePath toolforge.vsix --oidc --skip-duplicate
+
+    openvsx:
+        needs: [plan, checks]
+        if: needs.plan.outputs.openvsx == 'true'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - uses: actions/download-artifact@v4
+              with:
+                  name: toolforge-vsix
+            - env:
+                  OVSX_PAT: ${{ secrets.OVSX_PAT }}
+              run: |
+                  if [ -n "$OVSX_PAT" ]; then
+                    npx --yes ovsx publish toolforge.vsix --skip-duplicate -p "$OVSX_PAT"
+                  else
+                    npx --yes ovsx publish toolforge.vsix --skip-duplicate --trusted-publishing
+                  fi
+
+    telegram:
+        needs: [plan, checks]
+        if: needs.plan.outputs.telegram == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: oven-sh/setup-bun@v2
+            - run: bun install --frozen-lockfile
+            - run: bun scripts/register-telegram.ts
+              env:
+                  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+                  TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+                  NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+
+    discord:
+        needs: [plan, checks]
+        if: needs.plan.outputs.discord == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: oven-sh/setup-bun@v2
+            - run: bun install --frozen-lockfile
+            - run: bun scripts/register-discord.ts
+              env:
+                  DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+                  DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}

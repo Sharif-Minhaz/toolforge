@@ -2,13 +2,14 @@ import "server-only";
 
 import { describeError, logEvent } from "@/modules/observability/domain/logger";
 
-import { MAX_EXECUTION_MS, MAX_PATH_LENGTH } from "../domain/constants";
+import { MAX_EXECUTION_MS, MAX_MATCH_MS, MAX_PATH_LENGTH } from "../domain/constants";
 import { parseRequestBody } from "../domain/request-body";
 import { executeGraph, withoutBody } from "../domain/execute";
 import { matchEndpoint } from "../domain/match";
 import { createSeededRandom, resolveSeed } from "../domain/seeded-random";
 import { checkAccess, type AccessRefusal } from "@/modules/tools/domain/access-token";
 import { checkServerKey } from "@/modules/tools/domain/server-key";
+import { runBounded } from "@/modules/tools/repository/run-bounded";
 import { createFakerProvider, loadFaker } from "./faker";
 import { MAX_OUTBOUND_CALLS } from "../domain/outbound";
 import { guardedFetch } from "./outbound";
@@ -185,6 +186,11 @@ export async function serveMockRequest(incoming: IncomingRequest): Promise<Serve
             now: () => Date.now(),
             random,
             faker: faker === undefined ? undefined : (id) => faker(id),
+            regexGuard: (test) => {
+                const bounded = runBounded(test, MAX_MATCH_MS);
+
+                return bounded.ok && bounded.value;
+            },
             sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
             // Wired in only when the graph actually contains an outbound node,
             // so an ordinary mock's context literally cannot reach the network.

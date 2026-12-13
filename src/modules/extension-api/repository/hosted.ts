@@ -27,10 +27,18 @@ import {
     insertWorkspace,
     listWorkspacesBySecrets,
 } from "@/modules/mock-server/repository/workspaces";
+import { isMcpQuotaConfigured } from "@/modules/mcp/repository/rate-limit";
 import { cryptoRandomBytes } from "@/modules/tools/domain/random";
+import { spendRateCounters } from "@/modules/tools/repository/rate-counter";
 
 import type { MockPorts } from "../domain/mock";
-import type { AccessMode, DocumentService, HostedPorts, HostedServer } from "../domain/hosted";
+import type {
+    AccessMode,
+    DocumentService,
+    HostedPorts,
+    HostedServer,
+    HostedService,
+} from "../domain/hosted";
 
 /**
  * The two studios' repositories, behind the one shape `domain/hosted.ts` is
@@ -41,6 +49,41 @@ import type { AccessMode, DocumentService, HostedPorts, HostedServer } from "../
  * address. The studios hash `<salt>:<service>:create:<key>`, so a GitHub subject
  * can never land in the same row as an address — an address has no `gh:` prefix.
  */
+
+/**
+ * The five-per-install cap is the client's own count of the secrets it sends, so a script that
+ * sends none is held only by the hourly allowance — up to 240 servers a day per account. These
+ * two daily counters are the server's bound on what one account can hoard and on what a farm of
+ * accounts can write in a day. Both sit far above what a person in the editor makes (five held,
+ * per service), and both are spent before the studio's own allowance. A meter that cannot run
+ * refuses (rule 10); every refusal is the existing `quota_exhausted`.
+ */
+export const EXT_CREATIONS_PER_ACCOUNT_PER_DAY = 20;
+export const EXT_CREATIONS_PER_SERVICE_PER_DAY = 2_000;
+const DAY_MS = 24 * 60 * 60 * 1_000;
+
+async function spendDailyCreation(service: HostedService, githubId: number): Promise<boolean> {
+    if (!isMcpQuotaConfigured()) {
+        return false;
+    }
+
+    const outcome = await spendRateCounters<"account" | "service">({
+        salt: process.env.MCP_IP_SALT ?? "",
+        namespace: "ext:hosted:create-day",
+        counters: [
+            {
+                bucket: "account",
+                value: `${service}:gh:${githubId}`,
+                limit: EXT_CREATIONS_PER_ACCOUNT_PER_DAY,
+            },
+            { bucket: "service", value: service, limit: EXT_CREATIONS_PER_SERVICE_PER_DAY },
+        ],
+        fallback: { bucket: "account", limit: EXT_CREATIONS_PER_ACCOUNT_PER_DAY },
+        windowMs: DAY_MS,
+    });
+
+    return outcome !== null && outcome.verdict.allowed;
+}
 
 type Summary = {
     readonly id: string;
@@ -86,7 +129,8 @@ export function portsFor(service: DocumentService, githubId: number): HostedPort
             remove: json.deleteServer,
             setAccess: json.setAccess,
             // The studio's quota function refuses when its limiter cannot run (rule 10).
-            spendQuota: async () => (await spendJsonQuota(subject)).ok,
+            spendQuota: async () =>
+                (await spendDailyCreation(service, githubId)) && (await spendJsonQuota(subject)).ok,
             sampleDocument: JSON_SAMPLE,
             random: cryptoRandomBytes,
         };
@@ -106,7 +150,8 @@ export function portsFor(service: DocumentService, githubId: number): HostedPort
         owning: graphql.findOwningSecret,
         remove: graphql.deleteServer,
         setAccess: graphql.setAccess,
-        spendQuota: async () => (await spendGraphqlQuota(subject)).ok,
+        spendQuota: async () =>
+            (await spendDailyCreation(service, githubId)) && (await spendGraphqlQuota(subject)).ok,
         sampleDocument: GRAPHQL_SAMPLE,
         random: cryptoRandomBytes,
     };
@@ -135,7 +180,9 @@ export function mockPortsFor(githubId: number): MockPorts {
         createWorkspace: async (input) => (await insertWorkspace(input))?.id ?? null,
         removeWorkspace: deleteWorkspace,
         serverLimitReached: isServerLimitReached,
-        spendQuota: async () => (await spendMockQuota(subject)).ok,
+        spendQuota: async () =>
+            (await spendDailyCreation("mock-server", githubId)) &&
+            (await spendMockQuota(subject)).ok,
         importSpec: async (input) => {
             const result = await importIntoWorkspace({ ...input, enforceRequired: true });
 

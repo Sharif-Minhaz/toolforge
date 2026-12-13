@@ -1,4 +1,4 @@
-import type { JsonValue } from "../types/graph";
+import type { JsonValue, RegexGuard } from "../types/graph";
 
 /**
  * Comparing two values the reader picked from dropdowns.
@@ -141,8 +141,18 @@ function looseEquals(left: JsonValue, right: JsonValue): boolean {
  *
  * An invalid pattern is `false`, not a thrown error: the reader is typing it
  * live and half a pattern is not a reason to 500 somebody's mock.
+ *
+ * The pattern is the owner's and the text is any stranger's request, so a
+ * pattern like `(a+)+$` would let one request freeze the server. `guard` is the
+ * caller's kill timer (see `RegexGuard`); without one the test runs as it is.
  */
-function matches(value: JsonValue, pattern: JsonValue): boolean {
+function matches(value: JsonValue, pattern: JsonValue, guard?: RegexGuard): boolean {
+    const test = (): boolean => testPattern(value, pattern);
+
+    return guard === undefined ? test() : guard(test);
+}
+
+function testPattern(value: JsonValue, pattern: JsonValue): boolean {
     try {
         return new RegExp(asText(pattern), "u").test(asText(value));
     } catch {
@@ -156,7 +166,12 @@ function matches(value: JsonValue, pattern: JsonValue): boolean {
     }
 }
 
-export function compareValues(left: JsonValue, op: CompareOp, right: JsonValue): boolean {
+export function compareValues(
+    left: JsonValue,
+    op: CompareOp,
+    right: JsonValue,
+    guard?: RegexGuard,
+): boolean {
     switch (op) {
         case "equals":
             return looseEquals(left, right);
@@ -200,7 +215,7 @@ export function compareValues(left: JsonValue, op: CompareOp, right: JsonValue):
                 (typeof left === "object" && Object.keys(left).length === 0)
             );
         default:
-            return matches(left, right);
+            return matches(left, right, guard);
     }
 }
 

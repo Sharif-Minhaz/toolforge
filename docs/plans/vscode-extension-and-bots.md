@@ -716,14 +716,16 @@ the protocol's 600-character ceiling, so the whole `init` message failed
 validation and the Workbench would have opened blank. The ceiling is now 4000,
 and a test checks every tool view against the protocol.
 
-**Icons.** All three come from `public/toolforge-art.png`, not a redraw. The
-activity-bar icon is `activity-bar-v2.png` (renamed once so an editor that cached the old image fetches the new one), a mask: VS Code ignores its colour and
-tints the alpha channel to the theme, so one file serves dark, light and high
-contrast. The strokes of the art become the alpha, lightly thickened. The art
-is fine detail, so at 24 px on a 1x screen it reads busy; it is clean at 48 px.
-The editor-area panel tab is not masked, so it has `panel-light.png` and
-`panel-dark.png`. `icon.png` is the 256 px marketplace icon. The status-bar
-item can only use a built-in codicon unless a product icon font is shipped.
+**Icons.** The activity bar and the panel tab use the brand's anvil alone, traced
+from `packages/vscode/artwork.png` (black on white, kept as the source, not
+shipped) into one SVG path. The full mark — gear, shield and anvil — was fine
+detail that read as noise at 24 px; a solid silhouette reads at 16. The
+activity-bar icon is `activity-bar.svg`, a mask: VS Code ignores its colour and
+tints the shape to the theme, so one file serves dark, light and high contrast.
+The editor-area panel tab is not masked, so it has `panel-light.svg` (black) and
+`panel-dark.svg` (white). `icon.png` is the 256 px marketplace icon and keeps the
+full mark. The status-bar item can only use a built-in codicon unless a product
+icon font is shipped.
 
 - Bun workspace, `packages/vscode`, esbuild bundle, `engines.vscode` set
   conservatively (forks lag upstream; target what current Cursor/Windsurf
@@ -889,8 +891,8 @@ in `packages/vscode` makes a 3 MB VSIX (163 files: the minified host and page, Q
 wasm, the PDF font packs, the Bangla bundle, the tree icons). `.vscodeignore` ships
 only that, `README.md`, `CHANGELOG.md` and `LICENSE`.
 `.github/workflows/vscode-extension.yml` runs the checks and builds the VSIX on a
-pull request, and publishes to both marketplaces on a `vscode-v*` tag when
-`VSCE_PAT` / `OVSX_PAT` exist. The workflow has never run. Still the owner's: the
+pull request; `release.yml` (started by `bun run release`, §11) reuses it and
+publishes. Neither has run. Still the owner's: the
 publisher (the manifest says `toolforge`; use whatever you can actually reserve, and
 change it before the first publish — a publisher cannot be renamed), the two tokens,
 and the first tag. Host-side prompts and notifications go through `vscode.l10n`
@@ -898,9 +900,9 @@ and the first tag. Host-side prompts and notifications go through `vscode.l10n`
 English, and the file-action menu's own messages (`core/files.ts`, `file-actions.ts`)
 and Protect PDF's refusal text (`pdf.ts`) are not yet translated.
 
-- One CI job, triggered by a `vscode-v*` tag:
-  `vsce package --no-dependencies` → `vsce publish --packagePath <vsix>` →
-  `ovsx publish <vsix>`. The same file goes to both marketplaces.
+- `bun run release` → `release.yml`: the checks and `vsce package` once, then
+  `vsce publish --packagePath <vsix> --oidc` and `ovsx publish <vsix>`. The same
+  file goes to both marketplaces.
 - Before tagging: `bun test`, `tsc`, eslint, prettier, and the manifest sync
   test.
 - `README.md` for the marketplace listing (what runs locally vs. what needs
@@ -1286,8 +1288,13 @@ Cross-verification against something that is not us (rule 27):
 
 ## 11. What the owner sets up (not automatable)
 
-1. **VS Code Marketplace:** Microsoft account → Azure DevOps organisation →
-   PAT with _Marketplace → Manage_ scope → create the publisher.
+1. **Visual Studio Marketplace:** sign in at the publisher management page
+   (marketplace.visualstudio.com/manage) with a Microsoft account and create the
+   publisher `toolforge`. Then **Trusted Publishing → Create**: owner
+   `Sharif-Minhaz`, repository `toolforge`, workflow `release.yml`. No Azure DevOps
+   token and no Azure subscription: Azure DevOps retired the global PATs the
+   Marketplace used on 2026-12-01, and Trusted Publishing (GitHub OIDC, `vsce publish
+--oidc`) is the replacement that needs neither.
 2. **Open VSX:** Eclipse account with GitHub linked → sign the Publisher
    Agreement → access token → `ovsx create-namespace <publisher>`.
 3. **Telegram:** bot token from @BotFather; turn on inline mode (`/setinline`).
@@ -1298,13 +1305,27 @@ Cross-verification against something that is not us (rule 27):
    registration and authorization path `/oauth/consent`; enable the **Google**
    provider (needs a Google Cloud OAuth client and consent screen); switch to
    asymmetric JWT signing keys.
-7. `VSCE_PAT` and `OVSX_PAT` as GitHub Actions secrets.
-8. **Names to reserve early:** the Telegram bot username (`@…_bot`) and the
-   Discord application name. Both are first come, first served.
-9. **Vercel plan check:** cron frequency (Hobby allows daily only; §7.1) and
-   `maxDuration` for the Discord route.
-10. **Discord verification** at 100 servers: identity verification plus links to
-    the privacy policy and terms (§5A).
+7. **GitHub Actions secrets and variables** for `.github/workflows/release.yml`:
+   secrets `OVSX_PAT` (or Open VSX Trusted Publishing instead), `TELEGRAM_BOT_TOKEN`,
+   `TELEGRAM_WEBHOOK_SECRET`, `DISCORD_APP_ID`, `DISCORD_BOT_TOKEN`; variable
+   `SITE_URL` (the deployed `https://` origin).
+   A channel whose secrets are missing fails alone; the others still publish.
+
+**Releasing.** `bun run release` publishes to all four channels — the Visual
+Studio Marketplace, Open VSX, Telegram and Discord; name some to publish only those
+(`bun run release marketplace openvsx`). It refuses a dirty tree or a `HEAD` that is
+not `origin/main`, starts `release.yml` on `main` and follows it. Every channel waits
+for the full checks and one VSIX. The website and the bots' code ship with the
+Vercel deploy of `main`, so let that finish first; the bot channels only re-register
+commands.
+
+**The Microsoft Store is not a channel.** Its listing is the installed PWA, which
+loads the live site, so the Vercel deploy already updates it. A resubmission is
+needed only when the web app manifest, icons or name change: package it with
+PWABuilder and upload it in Partner Center by hand. Automating that needs the Store
+submission API, whose credentials come from a Microsoft Entra organisation; a
+Partner Center account on a personal Microsoft account has none, and Partner Center
+offers only a paid Entra plan to add one. Not worth it for a rare manual step.
 
 ---
 

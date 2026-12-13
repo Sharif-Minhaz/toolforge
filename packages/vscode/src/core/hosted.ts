@@ -311,7 +311,11 @@ export async function runHosted(
     const servers = listed.answer.servers ?? [];
 
     // What the server could match is what is live; anything else was deleted elsewhere.
-    await deps.secrets.write(service, listed.answer.keep ?? []);
+    // Without `keep` nothing is known to be dead, so nothing is dropped: a lost secret is a
+    // server nobody can delete again.
+    if (listed.answer.keep !== undefined) {
+        await deps.secrets.write(service, listed.answer.keep);
+    }
 
     return {
         ok: true,

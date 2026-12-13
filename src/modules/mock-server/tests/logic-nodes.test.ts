@@ -2,12 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import { checkAuth, type AuthConfig } from "@/modules/mock-server/domain/auth-check";
 import { compareValues, pickWeighted, type CompareOp } from "@/modules/mock-server/domain/compare";
-import { MAX_DELAY_MS } from "@/modules/mock-server/domain/constants";
+import { MAX_DELAY_MS, MAX_MATCH_MS } from "@/modules/mock-server/domain/constants";
 import { executeGraph } from "@/modules/mock-server/domain/execute";
 import { addNode, connect, emptyGraph, removeNodes } from "@/modules/mock-server/domain/graph-edit";
 import { createDefaultGraph } from "@/modules/mock-server/domain/graph";
 import { planDelay, runValidate } from "@/modules/mock-server/domain/nodes";
 import { createSeededRandom } from "@/modules/mock-server/domain/seeded-random";
+import { runBounded } from "@/modules/tools/repository/run-bounded";
 import type {
     ExecutionContext,
     GraphDocument,
@@ -750,5 +751,22 @@ describe("a query parameter tested against a boolean", () => {
     /** Only the literal word, so a count of one is not a yes. */
     test("?is_stock=1 does not count as true", async () => {
         expect(await answerFor({ is_stock: "1" })).toBe("Not available");
+    });
+});
+
+describe("a `matches` condition under the server's kill timer", () => {
+    const guard = (test: () => boolean): boolean => {
+        const bounded = runBounded(test, MAX_MATCH_MS);
+
+        return bounded.ok && bounded.value;
+    };
+
+    test("answers the same as without one for an ordinary pattern", () => {
+        expect(compareValues("order-42", "matches", "^order-\\d+$", guard)).toBe(true);
+        expect(compareValues("order-x", "matches", "^order-\\d+$", guard)).toBe(false);
+    });
+
+    test("reads a catastrophic pattern as no match instead of freezing the server", () => {
+        expect(compareValues(`${"a".repeat(40)}b`, "matches", "(a+)+$", guard)).toBe(false);
     });
 });

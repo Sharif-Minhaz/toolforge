@@ -15,7 +15,8 @@ import type { LinkAction, LinkOutcome } from "./core/links";
 import type { IpAnswer } from "./core/online";
 import type { NetworkOutcome } from "./core/remote";
 import { findOperation } from "./core/registry";
-import { isStudioKind, remoteAccessOf, type RemoteAccess } from "./core/studios";
+import { checkedServerUrl } from "./core/server-url";
+import { isStudioKind, remoteAccessOf, remotePageMayAsk, type RemoteAccess } from "./core/studios";
 import { buildWebviewHtml, makeNonce } from "./core/webview-html";
 import { buildToolViews, categoryList } from "./core/workbench-model";
 import { FullScreen } from "./fullscreen";
@@ -149,8 +150,8 @@ export class Workbench {
         );
 
         panel.iconPath = {
-            light: vscode.Uri.joinPath(this.extensionUri, "media", "panel-light.png"),
-            dark: vscode.Uri.joinPath(this.extensionUri, "media", "panel-dark.png"),
+            light: vscode.Uri.joinPath(this.extensionUri, "media", "panel-light.svg"),
+            dark: vscode.Uri.joinPath(this.extensionUri, "media", "panel-dark.svg"),
         };
         this.pendingToolId = toolId;
 
@@ -229,13 +230,19 @@ export class Workbench {
         await this.store.markOpened(toolId);
         this.pendingToolId = toolId;
 
-        if (this.webviews.size === 0) {
+        // Never a remote tab: it keeps its own tool (see `remotePageMayAsk`).
+        const targets = [...this.webviews].filter((webview) => !this.remotePages.has(webview));
+
+        if (targets.length === 0) {
             await vscode.commands.executeCommand(`${WORKBENCH_VIEW_ID}.focus`);
 
             return;
         }
 
-        this.broadcast({ type: "openTool", toolId });
+        for (const webview of targets) {
+            this.post(webview, { type: "openTool", toolId });
+        }
+
         this.pendingToolId = null;
         await vscode.commands.executeCommand(`${WORKBENCH_VIEW_ID}.focus`);
     }
@@ -282,7 +289,12 @@ export class Workbench {
         webview.onDidReceiveMessage((raw: unknown) => {
             const message = parseWebviewMessage(raw);
 
-            if (message !== null) {
+            // A model or speed tab runs a third party's script, so it is answered only for what
+            // its own tool needs, never for the sign-in, the clipboard or the network tools.
+            if (
+                message !== null &&
+                (!this.remotePages.has(webview) || remotePageMayAsk(message.type))
+            ) {
                 void this.handle(webview, message);
             }
         });
@@ -573,12 +585,16 @@ export async function openSite(toolId: string): Promise<void> {
         return;
     }
 
-    const base = vscode.workspace
-        .getConfiguration("toolforge")
-        .get<string>("serverUrl", "https://toolforge.minhaz.bond")
-        .replace(/\/+$/, "");
+    const base = serverUrl().replace(/\/+$/, "");
 
     await vscode.env.openExternal(vscode.Uri.parse(`${base}${tool.href}`));
+}
+
+/** The configured server, checked: see `core/server-url.ts`. */
+export function serverUrl(): string {
+    return checkedServerUrl(
+        vscode.workspace.getConfiguration("toolforge").get<string>("serverUrl"),
+    );
 }
 
 /** The one piece of a multi-part answer a button belongs to; the whole plan when none is named. */

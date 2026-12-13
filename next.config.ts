@@ -31,10 +31,27 @@ const nextConfig: NextConfig = {
         return { beforeFiles: [], afterFiles: [STRAY_SEGMENT_REWRITE], fallback: [] };
     },
     async headers() {
-        return ["/sw.js", "/sw-manifest.js"].map((source) => ({
+        const noCache = ["/sw.js", "/sw-manifest.js"].map((source) => ({
             source,
             headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
         }));
+        // The consent and account pages hold one-click buttons that grant an app access or delete
+        // the account. Framed invisibly by another site, a visitor can be tricked into pressing
+        // them (clickjacking), so no other site may frame them. Nothing of ours frames them either.
+        const noFraming = [
+            "/account",
+            "/oauth/:path*",
+            "/:locale/account",
+            "/:locale/oauth/:path*",
+        ].map((source) => ({
+            source,
+            headers: [
+                { key: "X-Frame-Options", value: "DENY" },
+                { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+            ],
+        }));
+
+        return [...noCache, ...noFraming];
     },
     turbopack: {
         // The Protect PDF engine is QPDF compiled to WebAssembly, and its glue is

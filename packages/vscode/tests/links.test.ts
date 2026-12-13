@@ -179,4 +179,15 @@ describe("short links from the editor", () => {
 
         expect(tokens.held).toEqual([TOKEN]);
     });
+
+    test("an answer with no `keep` drops no key", async () => {
+        const tokens = memory([TOKEN]);
+
+        await runLinks(
+            deps(() => Response.json({ ok: true, links: [] }), tokens),
+            { kind: "list" },
+        );
+
+        expect(tokens.held).toEqual([TOKEN]);
+    });
 });

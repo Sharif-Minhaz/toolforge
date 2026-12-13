@@ -2,7 +2,9 @@ import "server-only";
 
 import { looksLikeGithubToken } from "@/modules/mcp/domain/github-token";
 import { authenticateGithub } from "@/modules/mcp/repository/github-identity";
+import { isMcpQuotaConfigured } from "@/modules/mcp/repository/rate-limit";
 import { logEvent } from "@/modules/observability/domain/logger";
+import { spendRateCounters } from "@/modules/tools/repository/rate-counter";
 import { resolveRemoteIp } from "@/modules/tools/repository/turnstile";
 
 /**
@@ -56,7 +58,7 @@ export async function authenticate(request: Request): Promise<Authenticated> {
     const auth = await authenticateGithub(token, address);
 
     if (auth.ok) {
-        return { ok: true, githubId: auth.caller.githubId, address };
+        return meter(auth.caller.githubId, address);
     }
 
     logEvent("warn", "extension_api.github_refused", { reason: auth.reason });
@@ -80,6 +82,55 @@ export async function authenticate(request: Request): Promise<Authenticated> {
         case "unconfigured":
             return { ok: false, response: reply({ ok: false, reason: auth.reason }, 503) };
     }
+}
+
+/**
+ * Every request, not only creations, spends from a per-minute allowance per account and per
+ * address. A list or a re-point is free to the caller but is up to twenty lookups here, so a
+ * verified account looping on one is otherwise an unmetered way to load the database. The
+ * ceilings sit far above what a person in the editor ever sends. A meter that cannot run
+ * refuses (rule 10).
+ */
+export const EXT_REQUESTS_PER_ACCOUNT_PER_MINUTE = 120;
+export const EXT_REQUESTS_PER_ADDRESS_PER_MINUTE = 360;
+const EXT_REQUEST_NAMESPACE = "ext:request";
+const MINUTE_MS = 60 * 1_000;
+
+async function meter(githubId: number, address: string): Promise<Authenticated> {
+    const outcome = isMcpQuotaConfigured()
+        ? await spendRateCounters<"account" | "address">({
+              salt: process.env.MCP_IP_SALT ?? "",
+              namespace: EXT_REQUEST_NAMESPACE,
+              counters: [
+                  {
+                      bucket: "account",
+                      value: `gh:${githubId}`,
+                      limit: EXT_REQUESTS_PER_ACCOUNT_PER_MINUTE,
+                  },
+                  { bucket: "address", value: address, limit: EXT_REQUESTS_PER_ADDRESS_PER_MINUTE },
+              ],
+              fallback: { bucket: "account", limit: EXT_REQUESTS_PER_ACCOUNT_PER_MINUTE },
+              windowMs: MINUTE_MS,
+          })
+        : null;
+
+    if (outcome === null) {
+        return {
+            ok: false,
+            response: reply({ ok: false, reason: "unconfigured" }, 503),
+        };
+    }
+
+    if (!outcome.verdict.allowed) {
+        return {
+            ok: false,
+            response: reply({ ok: false, reason: "rate_limited" }, 429, {
+                "retry-after": String(outcome.verdict.retryAfterSeconds),
+            }),
+        };
+    }
+
+    return { ok: true, githubId, address };
 }
 
 /** The JSON body, or `undefined` for anything too big or not JSON. */

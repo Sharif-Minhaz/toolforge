@@ -122,7 +122,12 @@ export function runCondition(node: GraphNode, context: ExecutionContext): NodeRe
         return { kind: "error", reason: right.reason };
     }
 
-    const outcome = compareValues(left.value, isCompareOp(op) ? op : "equals", right.value);
+    const outcome = compareValues(
+        left.value,
+        isCompareOp(op) ? op : "equals",
+        right.value,
+        context.regexGuard,
+    );
 
     return { kind: "continue", handle: outcome ? "true" : "false" };
 }

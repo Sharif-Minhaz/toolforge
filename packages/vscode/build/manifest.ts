@@ -248,7 +248,9 @@ export function buildManifest(): Manifest {
                     {
                         id: "toolforge",
                         title: "%toolforge.view.container%",
-                        icon: "media/activity-bar-v2.png",
+                        // A solid silhouette: VS Code draws it as a mask in the theme's colour,
+                        // so only the outline reads, and at 24 px only a bold one does.
+                        icon: "media/activity-bar.svg",
                     },
                 ],
             },
@@ -318,6 +320,8 @@ export function buildManifest(): Manifest {
                     },
                     "toolforge.serverUrl": {
                         type: "string",
+                        // Never from a workspace: see `src/core/server-url.ts`.
+                        scope: "application",
                         default: "https://toolforge.minhaz.bond",
                         description: "%toolforge.config.serverUrl%",
                     },

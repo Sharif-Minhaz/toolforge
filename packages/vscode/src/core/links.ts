@@ -260,7 +260,11 @@ export async function runLinks(
         return listed.outcome;
     }
 
-    await deps.tokens.write(listed.answer.keep ?? []);
+    // An answer without `keep` says nothing about which tokens are dead, so none are dropped:
+    // forgetting an edit token orphans its link for good.
+    if (listed.answer.keep !== undefined) {
+        await deps.tokens.write(listed.answer.keep);
+    }
 
     return {
         ok: true,

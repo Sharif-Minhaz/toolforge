@@ -359,6 +359,9 @@ export type ExecutionResult =
  * §6.2 — same graph, same request, same seed, identical bytes — is something a
  * test can actually assert.
  */
+/** Runs a pattern test under a time limit; a test that runs out of time is `false`. */
+export type RegexGuard = (test: () => boolean) => boolean;
+
 export type ExecutionContext = {
     readonly request: NormalizedRequest;
     readonly env: Readonly<Record<string, string>>;
@@ -382,6 +385,12 @@ export type ExecutionContext = {
      * without it should do.
      */
     readonly faker?: (id: string, random: () => number) => JsonValue;
+    /**
+     * The kill timer around a `matches` condition, whose pattern is the owner's
+     * and whose text is any stranger's. Injected because `domain/` reaches the
+     * client bundle and the timer is Node's; the server always wires one in.
+     */
+    readonly regexGuard?: RegexGuard;
     /**
      * How a `delay` node waits. Injected so a test resolves instantly and the
      * executor never reaches for a global timer.

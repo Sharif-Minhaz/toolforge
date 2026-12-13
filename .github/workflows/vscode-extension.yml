@@ -1,20 +1,17 @@
-# Builds, checks and publishes the VS Code extension.
+# Checks the repository and packages the extension into one VSIX.
 #
-# A tag named `vscode-v<version>` runs the checks, packages one VSIX and sends the
-# same file to both marketplaces. A pull request or a manual run does everything
-# except publish, and keeps the VSIX as a build artifact so it can be installed and
-# tried first. Publishing needs two repository secrets, `VSCE_PAT` (Visual Studio
-# Marketplace) and `OVSX_PAT` (Open VSX); a step is skipped when its secret is
-# missing rather than failing the run. See docs/plans/vscode-extension-and-bots.md §11.
+# Runs on a pull request that touches the extension or what it bundles, on a manual run,
+# and as the first job of `release.yml` (`workflow_call`), so nothing is published from
+# a commit that fails a check. The VSIX is kept as the `toolforge-vsix` artifact; publishing
+# lives only in `release.yml`. See docs/plans/vscode-extension-and-bots.md §11.
 name: VS Code extension
 
 on:
-    push:
-        tags: ["vscode-v*"]
     pull_request:
         paths:
             ["packages/vscode/**", "src/modules/mcp/**", "src/modules/bots/**", "public/fonts/**"]
     workflow_dispatch:
+    workflow_call:
 
 permissions:
     contents: read
@@ -37,32 +34,10 @@ jobs:
             - run: bunx prettier --check "src/**/*.{ts,tsx,css,json}" "packages/vscode/**/*.{ts,tsx,css}"
             - name: Package
               working-directory: packages/vscode
-              run: |
-                  bun esbuild.config.ts --minify
-                  bunx @vscode/vsce package --no-dependencies --out toolforge.vsix
+              # The `package` script rewrites the README's relative images to the repository's
+              # `main`, so the screenshots resolve on both marketplaces without shipping in the VSIX.
+              run: bun run package --out toolforge.vsix
             - uses: actions/upload-artifact@v4
               with:
                   name: toolforge-vsix
                   path: packages/vscode/toolforge.vsix
-
-    publish:
-        needs: package
-        if: startsWith(github.ref, 'refs/tags/vscode-v')
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/setup-node@v4
-              with:
-                  node-version: 22
-            - uses: actions/download-artifact@v4
-              with:
-                  name: toolforge-vsix
-            - name: Visual Studio Marketplace
-              env:
-                  VSCE_PAT: ${{ secrets.VSCE_PAT }}
-              if: env.VSCE_PAT != ''
-              run: npx --yes @vscode/vsce publish --packagePath toolforge.vsix
-            - name: Open VSX
-              env:
-                  OVSX_PAT: ${{ secrets.OVSX_PAT }}
-              if: env.OVSX_PAT != ''
-              run: npx --yes ovsx publish toolforge.vsix -p "$OVSX_PAT"

@@ -63,7 +63,10 @@ function portsFor(workbench: Workbench): FilePorts<vscode.Uri> {
                     (progress) => task((message) => progress.report({ message })),
                 ),
             ),
-        say: async (text, kind, button) => {
+        say: async (raw, kind, button) => {
+            // Notifications turn `[text](command:…)` into a clickable command, and these messages
+            // carry workspace file names. Breaking every `](` keeps a crafted name as plain text.
+            const text = raw.replaceAll("](", "] (");
             const buttons = button === undefined ? [] : [button];
             const choice =
                 kind === "warn"

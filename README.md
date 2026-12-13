@@ -526,6 +526,14 @@ The overview page lists every other place ToolForge runs — the installable web
 app, the Microsoft Store, the VS Code extension and both bots. Their addresses are
 in [`channels.ts`](src/modules/overview/domain/channels.ts).
 
+## Releasing
+
+`bun run release` publishes to the Visual Studio Marketplace, Open VSX, Telegram and Discord in
+one GitHub Actions run, after the full checks; name channels to publish only some
+(`bun run release openvsx discord`). The Microsoft Store app is the installed PWA and updates
+with the website's deploy. Setup and what each channel does:
+[`docs/plans/vscode-extension-and-bots.md` §11](docs/plans/vscode-extension-and-bots.md).
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Base UI via
