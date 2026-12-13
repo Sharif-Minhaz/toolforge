@@ -677,7 +677,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Command                | What it does                                      |
 | ---------------------- | ------------------------------------------------- |
 | `bun run dev`          | Dev server on port 3000                           |
-| `bun run build`        | `prisma generate` then a production build         |
+| `bun run build`        | Generate Prisma, build Next.js, then build the service-worker manifest |
 | `bun run start`        | Serve the production build                        |
 | `bun test`             | Unit tests (domain layer)                         |
 | `bun run typecheck`    | `tsc --noEmit`                                    |
@@ -689,6 +689,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `bun run db:deploy`    | Apply pending migrations without creating one     |
 | `bun run db:push`      | Push the schema without a migration file          |
 | `bun run db:studio`    | Prisma Studio                                     |
+| `bun run release`      | Run the release pipeline for configured distribution channels |
 
 ## Project structure
 
