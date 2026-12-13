@@ -46,7 +46,6 @@ next-env.d.ts
 /public/sw-manifest.js
 
 bun.lockb
-bun.lock
 
 # tokenade — per-project cache / scaffold flag / dedup refs
 .tokenade/

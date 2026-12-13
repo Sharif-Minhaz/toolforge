@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test";
 
 import { parseHostMessage, type HostMessage, type WebviewMessage } from "../src/core/messages";
 
@@ -166,6 +166,14 @@ const send = async (message: WebviewMessage) => {
 };
 
 describe("activation", () => {
+    // Activation points the process-wide PDF font directory at the fake `/ext`; put it back
+    // so a later file's conversion (`mcp/tests/protocol.test.ts`) reads the repository's fonts.
+    afterAll(async () => {
+        const { setPdfFontDirectory } = await import("@/modules/mcp/tools/pdf-converter");
+
+        setPdfFontDirectory(null);
+    });
+
     test("registers a command per local tool and the Workbench commands", async () => {
         const { activate } = await import("../src/extension");
 

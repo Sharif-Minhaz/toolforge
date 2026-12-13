@@ -10,7 +10,7 @@ import {
 } from "@/modules/regex/domain/constants";
 import { parseFlagLetters } from "@/modules/regex/domain/flags";
 import { REGEX_MODES } from "@/modules/regex/types";
-import { runBounded } from "@/modules/tools/repository/run-bounded";
+import { runBounded } from "@/modules/tools/domain/run-bounded";
 
 import { defineMcpTool } from "../domain/define-tool";
 import { refuse, succeed } from "../domain/result";

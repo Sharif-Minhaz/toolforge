@@ -9,7 +9,7 @@ import { matchEndpoint } from "../domain/match";
 import { createSeededRandom, resolveSeed } from "../domain/seeded-random";
 import { checkAccess, type AccessRefusal } from "@/modules/tools/domain/access-token";
 import { checkServerKey } from "@/modules/tools/domain/server-key";
-import { runBounded } from "@/modules/tools/repository/run-bounded";
+import { runBounded } from "@/modules/tools/domain/run-bounded";
 import { createFakerProvider, loadFaker } from "./faker";
 import { MAX_OUTBOUND_CALLS } from "../domain/outbound";
 import { guardedFetch } from "./outbound";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { runBounded } from "../repository/run-bounded";
+import { runBounded } from "../domain/run-bounded";
 
 describe("runBounded", () => {
     it("returns what the work returns", () => {

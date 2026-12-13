@@ -8,7 +8,7 @@ import { addNode, connect, emptyGraph, removeNodes } from "@/modules/mock-server
 import { createDefaultGraph } from "@/modules/mock-server/domain/graph";
 import { planDelay, runValidate } from "@/modules/mock-server/domain/nodes";
 import { createSeededRandom } from "@/modules/mock-server/domain/seeded-random";
-import { runBounded } from "@/modules/tools/repository/run-bounded";
+import { runBounded } from "@/modules/tools/domain/run-bounded";
 import type {
     ExecutionContext,
     GraphDocument,

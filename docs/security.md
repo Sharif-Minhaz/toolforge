@@ -165,7 +165,7 @@ characters runs for hours), and on the server that one call freezes the event
 loop for every request on the instance. The page runs its matcher in a Worker it
 can terminate; everything else — the regex MCP tool (and so the bots and the
 editor), and a Mock Server `matches` condition, whose pattern is the owner's and
-whose text is any stranger's — goes through `tools/repository/run-bounded.ts`, a
+whose text is any stranger's — goes through `tools/domain/run-bounded.ts`, a
 `node:vm` timeout that V8 honours inside backtracking. The regex tool answers
 `timed_out`, as the page does; a mock condition reads as no match.
 
