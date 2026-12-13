@@ -38,9 +38,12 @@ module with `noFSInit` and call `FS.init(stdin, stdout, stderr)` with callbacks 
 our own, each receiving one byte at a time. `engine.ts` does that, and decodes the
 bytes as UTF-8 at the end.
 
-`quit` is overridden too. In a Node host the default sets `process.exitCode`
-before throwing, so a refused password made whatever test runner or server hosted
-it exit non-zero.
+In a Node host the module sets `process.exitCode` to QPDF's status before
+throwing, so a refused password made whatever test runner or server hosted it
+exit non-zero. CI saw this as `bun test` exiting 2 with every test passing.
+Passing a `quit` option does not help, because this build ignores it. `engine.ts`
+saves the host's code before `callMain` and puts it back afterwards. It restores
+`0`, not `undefined`, because Bun ignores an assignment of `undefined`.
 
 ## One instance, shared, runs queued — and a fault that is real
 

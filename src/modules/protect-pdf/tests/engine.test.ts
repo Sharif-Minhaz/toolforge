@@ -36,4 +36,13 @@ describe("runQpdf", () => {
         expect(run.exitCode).not.toBe(0);
         expect(run.stderr.length).toBeGreaterThan(0);
     });
+
+    test("leaves the host process's exit code as it found it", async () => {
+        const before = process.exitCode;
+
+        await runQpdf(new TextEncoder().encode("not a pdf"), ["--check", "/input.pdf"], false);
+
+        // QPDF's own status must not become the test runner's or the server's.
+        expect(process.exitCode ?? 0).toBe(before ?? 0);
+    });
 });

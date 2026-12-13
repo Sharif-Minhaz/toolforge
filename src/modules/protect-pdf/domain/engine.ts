@@ -49,12 +49,6 @@ type QpdfFactory = (options: {
     noFSInit: boolean;
     /** What QPDF calls itself in its messages; otherwise it names the host process's script. */
     thisProgram: string;
-    /**
-     * What to do when QPDF calls `exit`. The default, in a Node host, sets
-     * `process.exitCode` before throwing — which would make a refused password
-     * fail whatever test runner or server happened to be hosting it.
-     */
-    quit: (status: number, thrown: unknown) => never;
     locateFile: () => string;
 }) => Promise<QpdfRuntime>;
 
@@ -138,9 +132,6 @@ async function createShared(): Promise<Shared> {
         noInitialRun: true,
         noFSInit: true,
         thisProgram: "qpdf",
-        quit: (_status, thrown) => {
-            throw thrown;
-        },
         locateFile: () => wasmUrl().href,
     });
 
@@ -194,10 +185,20 @@ async function runOnShared(
 
         let exitCode: number;
 
+        // In a Node host this build sets `process.exitCode` to QPDF's status
+        // before throwing, and it ignores a `quit` override. Left alone, one
+        // refused password would fail the test runner or server hosting it.
+        const hostExitCode = typeof process === "undefined" ? undefined : process.exitCode;
+
         try {
             exitCode = runtime.callMain([...args]);
         } catch (thrown) {
             exitCode = exitStatusOf(thrown);
+        } finally {
+            if (typeof process !== "undefined") {
+                // Bun ignores `undefined` here, and an unset code means 0 anyway.
+                process.exitCode = hostExitCode ?? 0;
+            }
         }
 
         let output: Uint8Array | null = null;
