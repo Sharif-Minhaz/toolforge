@@ -151,6 +151,28 @@ both and say so in a comment. The failure is a difference nobody checked.
 
 ---
 
+## React Compiler runs a closure's reads during render
+
+To decide whether a closure can be reused, the compiler compares what it reads,
+and it does that comparison in the component body. So a property read that only
+an event or a timer was meant to reach also happens on every render:
+
+```ts
+const frame = frames[position]; // undefined while the box is empty
+
+const turn = useEffectEvent(() => {
+    shown.current += frame.end - frame.start; // `frame.end` is read on load
+});
+```
+
+TypeScript says nothing, because `frames[position]` is typed as always present.
+The server render is not compiled this way, so the page answers 200 with complete
+HTML and then dies in the browser: "This page couldn't load".
+
+Take an element that may be missing with `frames.at(position)`, whose type
+includes `undefined`, and return early inside the closure. A guarded read is not
+moved. "It never runs when that is undefined" is not a guard.
+
 ## The checklist
 
 Before shipping a client component, ask:

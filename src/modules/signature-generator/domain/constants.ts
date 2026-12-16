@@ -1,4 +1,4 @@
-import type { NameScript, SignatureFont, SignatureStyle } from "../types";
+import type { SignatureStyle } from "../types";
 
 /** A long full name fits; a paragraph is not a signature. */
 export const MAX_NAME_LENGTH = 40;
@@ -6,19 +6,6 @@ export const MAX_NAME_LENGTH = 40;
 export const MIN_SLANT = -15;
 export const MAX_SLANT = 25;
 export const MAX_BOLDNESS = 10;
-
-/** Which letters each typeface was drawn for. A name is only offered faces that have its letters. */
-export const FONT_SCRIPT: Record<SignatureFont, Exclude<NameScript, "other">> = {
-    "mr-dafoe": "latin",
-    "great-vibes": "latin",
-    "herr-von": "latin",
-    sacramento: "latin",
-    "homemade-apple": "latin",
-    caveat: "latin",
-    galada: "bengali",
-    atma: "bengali",
-    "tiro-bangla": "bengali",
-};
 
 export const DEFAULT_STYLE: SignatureStyle = {
     font: "mr-dafoe",

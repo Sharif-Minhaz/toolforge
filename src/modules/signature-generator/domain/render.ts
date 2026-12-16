@@ -1,6 +1,7 @@
 import { context2d, createCanvas, releaseCanvas } from "@/modules/tools/domain/canvas";
 import type { RibbonPoint, SignatureStyle } from "../types";
 import { MARGIN, MAX_CANVAS_EDGE, PAD, TYPE_SIZE } from "./constants";
+import { ownFace } from "./face";
 import { inkBounds } from "./ink";
 import { flourishRibbon } from "./ribbon";
 
@@ -75,7 +76,7 @@ export async function renderTyped(
         return null;
     }
 
-    await document.fonts.load(`${TYPE_SIZE}px ${family}`, text);
+    await document.fonts.load(`${TYPE_SIZE}px ${ownFace(family)}`, text);
 
     const ruler = createCanvas({ width: 1, height: 1 });
     const measure = ruler === null ? null : context2d(ruler);

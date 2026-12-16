@@ -232,23 +232,68 @@ export function SignatureGeneratorWorkbench({
     ] as const;
 
     return (
-        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+        // `overflow-visible` overrides the vendor Card's `overflow-hidden`, which
+        // would stop the signature staying in view beside the long list.
+        <Card className="overflow-visible [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
             <CardContent className="flex flex-col gap-4 sm:gap-6">
-                <div className="w-full sm:max-w-xs">
-                    <span id={modeLabelId} className="sr-only">
-                        {t("modeLabel")}
-                    </span>
-                    <SegmentedControl<SignatureMode>
-                        labelId={modeLabelId}
-                        layoutId="signature-mode"
-                        value={mode}
-                        onChange={setMode}
-                        options={SIGNATURE_MODES.map((value) => ({
-                            value,
-                            label: t(`modes.${value}`),
-                            Icon: MODE_ICONS[value],
-                        }))}
-                    />
+                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+                    <div className="w-full sm:max-w-xs">
+                        <span id={modeLabelId} className="sr-only">
+                            {t("modeLabel")}
+                        </span>
+                        <SegmentedControl<SignatureMode>
+                            labelId={modeLabelId}
+                            layoutId="signature-mode"
+                            value={mode}
+                            onChange={setMode}
+                            options={SIGNATURE_MODES.map((value) => ({
+                                value,
+                                label: t(`modes.${value}`),
+                                Icon: MODE_ICONS[value],
+                            }))}
+                        />
+                    </div>
+
+                    <div className="flex flex-wrap items-end gap-3">
+                        <div className="flex flex-col gap-1.5">
+                            <span
+                                id={inkLabelId}
+                                className="text-muted-foreground text-xs leading-[1.3]"
+                            >
+                                {t("inkLabel")}
+                            </span>
+                            <div
+                                role="group"
+                                aria-labelledby={inkLabelId}
+                                className="flex h-9 items-center gap-2"
+                            >
+                                {INKS.map((color, index) => (
+                                    <button
+                                        key={color}
+                                        type="button"
+                                        aria-pressed={ink === color}
+                                        aria-label={t(`inks.${INK_NAMES[index]}`)}
+                                        title={t(`inks.${INK_NAMES[index]}`)}
+                                        style={{ backgroundColor: color }}
+                                        onClick={() => setInkText(color)}
+                                        className={cn(
+                                            "ring-border size-7 rounded-full ring-1",
+                                            ink === color &&
+                                                "outline-primary outline-2 outline-offset-2",
+                                        )}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                        <div className="w-40">
+                            <ColorField
+                                label={t("inkCustom")}
+                                value={inkText}
+                                swatch={ink}
+                                onChange={setInkText}
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -273,54 +318,6 @@ export function SignatureGeneratorWorkbench({
                                         onChange={(event) => setName(event.target.value)}
                                         className="h-10"
                                     />
-                                </div>
-
-                                <div className="flex min-w-0 flex-col gap-2">
-                                    <span
-                                        id={facesLabelId}
-                                        className="text-muted-foreground text-xs leading-[1.3]"
-                                    >
-                                        {t("facesLabel")}
-                                    </span>
-                                    <div
-                                        role="group"
-                                        aria-labelledby={facesLabelId}
-                                        className="grid grid-cols-2 gap-2 sm:grid-cols-3"
-                                    >
-                                        {fontsFor(script).map((id) => (
-                                            <button
-                                                key={id}
-                                                type="button"
-                                                aria-pressed={id === font}
-                                                onClick={() => {
-                                                    patchStyle({ font: id });
-
-                                                    if (ready) {
-                                                        scrollToResult();
-                                                    }
-                                                }}
-                                                className={cn(
-                                                    "ring-border/70 hover:bg-muted/50 focus-visible:ring-ring flex min-w-0 flex-col gap-1 rounded-lg px-3 py-2 text-left ring-1 transition-colors duration-150 ring-inset focus-visible:ring-2 focus-visible:outline-none",
-                                                    id === font &&
-                                                        "bg-primary/5 ring-primary ring-2",
-                                                )}
-                                            >
-                                                <span
-                                                    style={{
-                                                        fontFamily: SIGNATURE_FACES[id].family,
-                                                    }}
-                                                    className="h-10 overflow-hidden text-2xl leading-10 whitespace-nowrap"
-                                                >
-                                                    {settledName === ""
-                                                        ? t("sampleName")
-                                                        : settledName}
-                                                </span>
-                                                <span className="text-muted-foreground text-[0.6875rem] leading-[1.4]">
-                                                    {SIGNATURE_FACES[id].name}
-                                                </span>
-                                            </button>
-                                        ))}
-                                    </div>
                                 </div>
 
                                 <OptionsDisclosure>
@@ -354,6 +351,59 @@ export function SignatureGeneratorWorkbench({
                                         />
                                     </div>
                                 </OptionsDisclosure>
+
+                                <div className="flex min-w-0 flex-col gap-2">
+                                    <span
+                                        id={facesLabelId}
+                                        className="text-muted-foreground text-xs leading-[1.3]"
+                                    >
+                                        {t("facesLabel")}
+                                    </span>
+                                    <div
+                                        role="group"
+                                        aria-labelledby={facesLabelId}
+                                        // Stacked, the whole list would push the signature
+                                        // far below the face that was just picked.
+                                        className="grid grid-cols-2 gap-2 max-lg:max-h-96 max-lg:overflow-y-auto sm:grid-cols-3"
+                                    >
+                                        {fontsFor(script).map((id) => (
+                                            <button
+                                                key={id}
+                                                type="button"
+                                                aria-pressed={id === font}
+                                                onClick={() => {
+                                                    patchStyle({ font: id });
+
+                                                    if (ready) {
+                                                        scrollToResult();
+                                                    }
+                                                }}
+                                                // A tile off screen is not laid out, so its
+                                                // typeface is not downloaded until it is near.
+                                                className={cn(
+                                                    "ring-border/70 hover:bg-muted/50 focus-visible:ring-ring flex h-21 min-w-0 flex-col gap-1 rounded-lg py-2 text-left ring-1 transition-colors duration-150 [content-visibility:auto] ring-inset focus-visible:ring-2 focus-visible:outline-none",
+                                                    id === font &&
+                                                        "bg-primary/5 ring-primary ring-2",
+                                                )}
+                                            >
+                                                <span
+                                                    style={{
+                                                        fontFamily: SIGNATURE_FACES[id].family,
+                                                        fontSize: `${SIGNATURE_FACES[id].tile}rem`,
+                                                    }}
+                                                    className="h-12 overflow-hidden px-3 leading-12 whitespace-nowrap"
+                                                >
+                                                    {settledName === ""
+                                                        ? t("sampleName")
+                                                        : settledName}
+                                                </span>
+                                                <span className="text-muted-foreground truncate px-3 text-[0.6875rem] leading-[1.4]">
+                                                    {SIGNATURE_FACES[id].name}
+                                                </span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
                             </>
                         ) : (
                             <>
@@ -417,50 +467,12 @@ export function SignatureGeneratorWorkbench({
                                 />
                             </>
                         )}
-
-                        <div className="flex min-w-0 flex-col gap-2">
-                            <span
-                                id={inkLabelId}
-                                className="text-muted-foreground text-xs leading-[1.3]"
-                            >
-                                {t("inkLabel")}
-                            </span>
-                            <div className="flex flex-wrap items-end gap-3">
-                                <div
-                                    role="group"
-                                    aria-labelledby={inkLabelId}
-                                    className="flex h-9 items-center gap-2"
-                                >
-                                    {INKS.map((color, index) => (
-                                        <button
-                                            key={color}
-                                            type="button"
-                                            aria-pressed={ink === color}
-                                            aria-label={t(`inks.${INK_NAMES[index]}`)}
-                                            title={t(`inks.${INK_NAMES[index]}`)}
-                                            style={{ backgroundColor: color }}
-                                            onClick={() => setInkText(color)}
-                                            className={cn(
-                                                "ring-border size-7 rounded-full ring-1",
-                                                ink === color &&
-                                                    "outline-primary outline-2 outline-offset-2",
-                                            )}
-                                        />
-                                    ))}
-                                </div>
-                                <div className="w-40">
-                                    <ColorField
-                                        label={t("inkCustom")}
-                                        value={inkText}
-                                        swatch={ink}
-                                        onChange={setInkText}
-                                    />
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
-                    <div ref={resultRef} className={cn(RESULT_TRAY, "scroll-mt-24")}>
+                    <div
+                        ref={resultRef}
+                        className={cn(RESULT_TRAY, "scroll-mt-24 lg:sticky lg:top-6")}
+                    >
                         <div className="flex min-h-7 items-center">
                             <StepLabel step={2}>{t("resultLabel")}</StepLabel>
                         </div>

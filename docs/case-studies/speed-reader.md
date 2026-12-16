@@ -33,3 +33,12 @@ would flash words nobody could read.
 
 Local storage holds a hash of each text and the word it was left at, never the
 text. On a shared computer that says a text was read and not what it said.
+
+## The page that died on load with an empty box
+
+The first release answered 200 and then crashed in every browser with `Cannot
+read properties of undefined (reading 'end')`. The playback timer reads
+`frame.end`, and React Compiler moved that read into render, where an empty box
+has no frame. The unit tests cover the domain and could not see it. The guard in
+`use-playback.ts` looks redundant and is not. →
+[`docs/hydration-and-platform-pitfalls.md`](../hydration-and-platform-pitfalls.md#react-compiler-runs-a-closures-reads-during-render)

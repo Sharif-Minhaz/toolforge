@@ -1,14 +1,21 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import sharp from "sharp";
 
 import en from "@/messages/en.json";
+import { DEFAULT_STYLE } from "@/modules/signature-generator/domain/constants";
 import { buildSignatureFilename, buildSvg } from "@/modules/signature-generator/domain/export";
 import { alphaOf, inkBounds } from "@/modules/signature-generator/domain/ink";
+import { renderTyped } from "@/modules/signature-generator/domain/render";
 import { flourishRibbon, strokeToRibbon } from "@/modules/signature-generator/domain/ribbon";
 import { fontsFor, scriptOf, usableFont } from "@/modules/signature-generator/domain/script";
 import { simplify, traceContours, traceToPath } from "@/modules/signature-generator/domain/trace";
-import { FLOURISHES, type PenPoint } from "@/modules/signature-generator/types";
+import {
+    FLOURISHES,
+    LATIN_FONTS,
+    SIGNATURE_FONTS,
+    type PenPoint,
+} from "@/modules/signature-generator/types";
 import { signatureSearchParamsSchema } from "@/modules/signature-generator/validation/signature-options";
 import { isLightColor } from "@/modules/tools/domain/readable-ink";
 import {
@@ -196,6 +203,33 @@ describe("choosing a face", () => {
     });
 });
 
+describe("the list of handwritings", () => {
+    test("is long enough to find one that feels like yours", () => {
+        expect(LATIN_FONTS.length).toBeGreaterThanOrEqual(50);
+        expect(new Set(SIGNATURE_FONTS).size).toBe(SIGNATURE_FONTS.length);
+    });
+
+    // `next/font` runs only in the compiler, so the file is read and not imported.
+    test("every tile is drawn in the typeface it is named after", async () => {
+        const source = await Bun.file(
+            join(import.meta.dir, "..", "components", "signature-fonts.ts"),
+        ).text();
+        const loaders = new Map(
+            [...source.matchAll(/const (\w+) = (\w+)\(/g)].map(([, constant, loader]) => [
+                constant,
+                loader.replaceAll("_", " "),
+            ]),
+        );
+        const faces = [...source.matchAll(/name: "([^"]+)",\s+family: (\w+)\.style\.fontFamily/g)];
+
+        expect(faces).toHaveLength(SIGNATURE_FONTS.length);
+
+        for (const [, name, constant] of faces) {
+            expect(loaders.get(constant)).toBe(name);
+        }
+    });
+});
+
 describe("files and links", () => {
     test("names the file after the person, in their own letters", () => {
         expect(buildSignatureFilename("Olivia Hartman", "png")).toBe(
@@ -235,6 +269,50 @@ describe("isLightColor", () => {
             false,
             false,
         ]);
+    });
+});
+
+describe("waiting for the typeface", () => {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+
+    afterEach(() => {
+        if (previous === undefined) {
+            Reflect.deleteProperty(globalThis, "document");
+        } else {
+            Object.defineProperty(globalThis, "document", previous);
+        }
+    });
+
+    test("is not failed by a device that has no Arial", async () => {
+        const asked: string[] = [];
+
+        // Rejects as a browser does when any face in the list cannot be loaded.
+        Object.defineProperty(globalThis, "document", {
+            configurable: true,
+            value: {
+                fonts: {
+                    load(font: string) {
+                        asked.push(font);
+
+                        return font.includes("Fallback")
+                            ? Promise.reject(new Error("A network error occurred."))
+                            : Promise.resolve([]);
+                    },
+                },
+                createElement: () => ({ width: 0, height: 0, getContext: () => null }),
+            },
+        });
+
+        await renderTyped(
+            "Amina",
+            DEFAULT_STYLE,
+            "'Great Vibes', 'Great Vibes Fallback'",
+            "#111827",
+            1,
+        );
+
+        expect(asked).toHaveLength(1);
+        expect(asked[0]).toEndWith("px 'Great Vibes'");
     });
 });
 

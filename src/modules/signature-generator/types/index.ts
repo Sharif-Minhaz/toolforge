@@ -5,17 +5,74 @@ export type SignatureMode = (typeof SIGNATURE_MODES)[number];
 /** The letters a name is written in, as far as choosing a typeface goes. */
 export type NameScript = "latin" | "bengali" | "other";
 
-export const SIGNATURE_FONTS = [
+/** Faces with Latin letters, the most like a real signature first. */
+export const LATIN_FONTS = [
     "mr-dafoe",
     "great-vibes",
     "herr-von",
-    "sacramento",
+    "mrs-saint-delafield",
+    "mr-de-haviland",
     "homemade-apple",
+    "sacramento",
     "caveat",
-    "galada",
-    "atma",
-    "tiro-bangla",
+    "allura",
+    "alex-brush",
+    "pinyon-script",
+    "wind-song",
+    "monsieur-la-doulaise",
+    "ms-madi",
+    "whisper",
+    "luxurious-script",
+    "hurricane",
+    "qwigley",
+    "vujahday-script",
+    "nothing-you-could-do",
+    "la-belle-aurore",
+    "cedarville-cursive",
+    "reenie-beanie",
+    "zeyada",
+    "dawning-of-a-new-day",
+    "kristi",
+    "square-peg",
+    "the-nautigal",
+    "parisienne",
+    "arizonia",
+    "ephesis",
+    "miss-fajardose",
+    "ruthie",
+    "italianno",
+    "corinthia",
+    "mea-culpa",
+    "imperial-script",
+    "monte-carlo",
+    "gwendolyn",
+    "dancing-script",
+    "satisfy",
+    "yellowtail",
+    "damion",
+    "mrs-sheppards",
+    "meddon",
+    "marck-script",
+    "qwitcher-grypen",
+    "passions-conflict",
+    "fuggles",
+    "waterfall",
+    "island-moments",
+    "kolker-brush",
+    "send-flowers",
+    "meow-script",
+    "allison",
+    "rouge-script",
+    "tangerine",
+    "bilbo-swash-caps",
+    "inspiration",
+    "aguafina-script",
 ] as const;
+
+/** Faces with Bangla letters. Open-licence ones that look written by hand are few. */
+export const BENGALI_FONTS = ["galada", "atma", "tiro-bangla", "alkatra", "baloo-da-2"] as const;
+
+export const SIGNATURE_FONTS = [...LATIN_FONTS, ...BENGALI_FONTS] as const;
 
 export type SignatureFont = (typeof SIGNATURE_FONTS)[number];
 

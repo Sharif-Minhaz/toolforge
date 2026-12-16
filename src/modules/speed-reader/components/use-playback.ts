@@ -45,9 +45,16 @@ export function usePlayback({
     const wordsShown = useRef(0);
 
     const position = frameOfWord(frames, word);
-    const frame = frames[position];
+    // `at`, so the type admits there is no frame: the box is empty on load.
+    const frame = frames.at(position);
 
     const turn = useEffectEvent((spent: number) => {
+        // Never true here, but not redundant: React Compiler compares what a
+        // closure reads during render, so an unguarded `frame.end` runs on load.
+        if (frame === undefined) {
+            return;
+        }
+
         wordsShown.current += frame.end - frame.start;
 
         const next = frames[position + 1];

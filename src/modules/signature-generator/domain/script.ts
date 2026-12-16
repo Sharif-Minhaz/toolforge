@@ -1,5 +1,4 @@
-import { FONT_SCRIPT } from "./constants";
-import { SIGNATURE_FONTS, type NameScript, type SignatureFont } from "../types";
+import { BENGALI_FONTS, LATIN_FONTS, type NameScript, type SignatureFont } from "../types";
 
 /**
  * Which typefaces can write a name. Bangla wins when both are present: its
@@ -16,10 +15,8 @@ export function scriptOf(name: string): NameScript {
 }
 
 /** An unsupported name still gets the Latin list: the browser fills in letters they lack. */
-export function fontsFor(script: NameScript): SignatureFont[] {
-    const wanted = script === "bengali" ? "bengali" : "latin";
-
-    return SIGNATURE_FONTS.filter((font) => FONT_SCRIPT[font] === wanted);
+export function fontsFor(script: NameScript): readonly SignatureFont[] {
+    return script === "bengali" ? BENGALI_FONTS : LATIN_FONTS;
 }
 
 /** The chosen face, or the first that can write the name. The choice itself is kept. */
