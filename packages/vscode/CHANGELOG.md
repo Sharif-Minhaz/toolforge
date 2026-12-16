@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Four new tools in the list, each opening its page: Speed Reader, Signature Generator, Fisheye Filter
+  and Screenshot Editor.
+
 ## 0.1.3
 
 - Document to PDF now takes PNG and JPEG pictures.

@@ -444,6 +444,22 @@
         "link-preview": {
             "name": "Link Preview Checker",
             "description": "See how a link will look when it is shared on Facebook, X, LinkedIn, WhatsApp, Slack, Discord, Telegram and Google — which title, description and picture each one picks, and every Open Graph and Twitter Card tag that is missing, duplicated or too big."
+        },
+        "speed-reader": {
+            "name": "Speed Reader",
+            "description": "Read any text one word at a time, at up to 1,000 words a minute."
+        },
+        "signature-generator": {
+            "name": "Signature Generator",
+            "description": "Type or draw your signature and save it as a transparent PNG or SVG."
+        },
+        "fisheye-filter": {
+            "name": "Fisheye Filter",
+            "description": "Bend a photo like a fisheye lens, or straighten a curved one."
+        },
+        "screenshot-editor": {
+            "name": "Screenshot Editor",
+            "description": "Add arrows, labels, steps and blur to a screenshot, then frame it."
         }
     },
     "overview": {
@@ -12433,6 +12449,504 @@
             "account_too_new": "Your Discord account is too new for lookups that reach other servers. Try again in {days} days.",
             "unclassified": "This tool is not available in chat yet.",
             "access_denied": "This tool is not available to you here."
+        }
+    },
+    "speedReader": {
+        "meta": {
+            "title": "Speed Reader — read text one word at a time, at your own pace",
+            "description": "Paste a text or open a TXT or Markdown file and read it one word at a time at 100 to 1,000 words a minute. Natural pauses, full screen, keyboard control, and it remembers your place."
+        },
+        "hero": {
+            "title": "Speed Reader",
+            "subtitle": "Read any text one word at a time, in one fixed spot, at the speed you choose. Paste it or open a TXT or Markdown file.",
+            "badgeSpeed": "100 to 1,000 words a minute",
+            "badgeKeys": "Full keyboard control",
+            "badgeOffline": "Runs offline"
+        },
+        "workbench": {
+            "speedLabel": "Speed",
+            "speedValue": "{wpm, number} words a minute",
+            "speedHint": "Most adults read silently at about 200 to 300.",
+            "wordsLabel": "Words at a time",
+            "sizeLabel": "Text size",
+            "sizes": {
+                "small": "Small",
+                "medium": "Medium",
+                "large": "Large"
+            },
+            "warmUpLabel": "Warm-up",
+            "warmUpHint": "Starts slower and climbs to your speed.",
+            "warmUpValue": "{seconds, plural, =0 {Off} other {# seconds}}",
+            "pausesLabel": "Natural pauses",
+            "pausesHint": "Holds long words and sentence ends a little longer, and short words less. The average speed stays the same.",
+            "textLabel": "Text",
+            "openFile": "Open file",
+            "clear": "Clear the text",
+            "placeholder": "Paste what you want to read, or drop a TXT or Markdown file here.",
+            "sample": "When you read a page, your eyes do not glide along the line. They jump from word to word, rest for a moment, and jump again. Each jump is short, but a page holds hundreds of them.\n\nHere the words come to you instead. Keep your eyes on the colored letter and let the sentence arrive one word at a time. If it feels rushed, slow down. If your mind starts to wander, speed up a little.\n\nFast reading suits a light text: an article, a long email, notes you already half know. For a contract or a poem, press pause and read the sentence below the word at your own pace.",
+            "trySample": "Try a sample text",
+            "textHint": "Double-click a word to start reading from it.",
+            "readerLabel": "Reader",
+            "againFaster": "Read again at {wpm, number}",
+            "statusEmpty": "Nothing to read yet. Paste a text or open a file.",
+            "statusFinished": "Finished: {words, plural, =1 {# word} other {# words}} at {wpm, number} words a minute.",
+            "statusResumed": "Picked up where you stopped, at word {word, number}.",
+            "statusReady": "{words, plural, =1 {# word} other {# words}}, about {minutes, plural, =1 {# minute} other {# minutes}} at {wpm, number} words a minute."
+        },
+        "reader": {
+            "stageLabel": "Reader. Space plays and pauses, the left and right arrows move by word, and the up and down arrows change the speed.",
+            "pause": "Pause",
+            "play": "Play",
+            "empty": "Your text appears here, one word at a time.",
+            "progressLabel": "Place in the text",
+            "position": "Word {word, number} of {total, number}",
+            "timeLeft": "{minutes}:{seconds} left",
+            "restart": "Back to the start",
+            "previousSentence": "Previous sentence",
+            "previousWord": "Previous word",
+            "nextWord": "Next word",
+            "nextSentence": "Next sentence",
+            "slower": "Slower",
+            "faster": "Faster",
+            "wpm": "{wpm, number} wpm",
+            "fullScreen": "Full screen",
+            "shortcuts": {
+                "play": "play or pause",
+                "word": "move by word",
+                "sentence": "move by sentence",
+                "speed": "change speed",
+                "fullScreen": "full screen",
+                "restart": "start over"
+            }
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "This tool opens TXT and Markdown files. For a PDF or a Word file, copy the text and paste it.",
+            "too_large": "That file is over the {limit} limit.",
+            "no_words": "There are no words in that file.",
+            "unreadable": "The file could not be read. Try opening it again.",
+            "fullscreenRefused": "The browser refused full screen."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How it works",
+                "p1": "Every word appears in the same spot, so your eyes rest there instead of moving along the line. One letter, a little left of the middle, is colored and never shifts: that is the place to look.",
+                "example": "<code>300</code> words a minute → one word every <code>0.2</code> seconds, and a 1,500-word article in 5 minutes",
+                "p2": "Speed costs understanding. Research on reading finds that people remember less as the words come faster, so start near your normal pace, raise it in small steps, and slow down when a text matters."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "What speed should I start at?",
+                "a1": "The default, 300 words a minute, is a little faster than most adults read. Read one text there, then raise the speed by 25 each time it feels easy. The warm-up option starts each run slower and climbs to your speed.",
+                "q2": "Will this make me read faster without losing anything?",
+                "a2": "Not for free. Above your normal pace you keep the main idea but lose details, and you cannot look back at a line the way you can on a page. Use it to get through light reading, and pause whenever you need the full sentence, which is always shown below the word.",
+                "q3": "Why do some words stay longer?",
+                "a3": "That is the natural pauses option. Long words, commas and the ends of sentences get more time, and short words get less, so the average stays at the speed you chose. Turn it off and every word gets the same time.",
+                "q4": "Which files can I open?",
+                "a4": "TXT and Markdown, up to 1 MB. Markdown symbols are taken out before reading. For a PDF, a Word file or an e-book, copy the text and paste it.",
+                "q5": "Does it work with Bangla?",
+                "a5": "Yes. Bangla letters and their joined forms are never split, and sentences end at the দাঁড়ি as well as at a full stop.",
+                "q6": "Is my text saved or sent anywhere?",
+                "a6": "It is not sent anywhere. This browser keeps your settings and the word you stopped at in your last 20 texts, matched by a fingerprint and not by the text itself. Open the same text again and the reader picks up from there."
+            }
+        }
+    },
+    "signatureGenerator": {
+        "meta": {
+            "title": "Signature Generator — type or draw your signature, save PNG or SVG",
+            "description": "Make a handwritten signature from your name in English or Bangla, or draw it with a mouse, finger or pen. Adds a flourish, slant and ink color, and saves a transparent PNG or a vector SVG."
+        },
+        "hero": {
+            "title": "Signature Generator",
+            "subtitle": "Type your name and pick a handwriting, or draw it yourself. Save a transparent PNG, or an SVG that stays sharp at any size.",
+            "badgeModes": "Type or draw",
+            "badgeBangla": "English and Bangla",
+            "badgeFormats": "Transparent PNG and SVG"
+        },
+        "flourishes": {
+            "none": "None",
+            "underline": "Underline",
+            "swoosh": "Swoosh",
+            "loop": "Loop"
+        },
+        "workbench": {
+            "modeLabel": "How to sign",
+            "modes": {
+                "type": "Type",
+                "draw": "Draw"
+            },
+            "nameLabel": "Your name",
+            "namePlaceholder": "Olivia Hartman",
+            "sampleName": "Olivia",
+            "facesLabel": "Handwriting",
+            "flourishLabel": "Line under the name",
+            "slantLabel": "Slant",
+            "boldnessLabel": "Boldness",
+            "padLabel": "Sign here",
+            "padAlt": "Signature pad with {count, plural, =0 {nothing drawn} =1 {# line} other {# lines}}",
+            "undo": "Undo line",
+            "clear": "Clear",
+            "penLabel": "Pen width",
+            "penHint": "Applies to the next line. Quick lines come out thinner, like real ink.",
+            "inkLabel": "Ink",
+            "inks": {
+                "black": "Black",
+                "blue": "Blue",
+                "white": "White"
+            },
+            "inkCustom": "Your color",
+            "resultLabel": "Signature",
+            "resultEmpty": "Your signature appears here.",
+            "resultAlt": "The name {name} written as a signature",
+            "scaleLabel": "PNG size",
+            "downloadPng": "Download PNG",
+            "downloadSvg": "SVG",
+            "copy": "Copy image",
+            "resultHint": "The background is transparent. The paper you see is only a preview.",
+            "statusType": "Type your name to see it signed.",
+            "statusDraw": "Draw on the pad with a mouse, finger or pen.",
+            "statusReady": "Ready to save.",
+            "statusFontFailed": "This handwriting could not be loaded. Check your connection, or pick another.",
+            "statusFull": "The pad is full. Undo a line or clear it to go on.",
+            "statusOtherScript": "These handwritings have no letters for this script, so your device's own font fills in. Drawing it will look better."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The signature could not be saved.",
+            "copied": "Signature copied",
+            "copyUnsupported": "This browser cannot copy images. Download the PNG instead.",
+            "copyDenied": "The browser blocked the clipboard. Download the PNG instead."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "What you get",
+                "p1": "A picture of your name as handwriting, cut close to the ink, with nothing behind it. Place it on a letter, a PDF form or an email and the page shows through.",
+                "example": "<code>Olivia Hartman</code> → <code>signature-olivia-hartman.png</code> with a transparent background, or the same shape as <code>.svg</code>",
+                "p2": "Choose PNG for documents and email. Choose SVG for print or a logo: it is an outline and not a grid of dots, so it stays sharp at any size and needs no font installed."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "Is this a legal signature?",
+                "a1": "It is a picture of a signature. Many everyday documents accept one, but it proves nothing about who placed it. A contract, a bank or a government office may ask for ink on paper or a certified digital signature, so check with whoever asked.",
+                "q2": "Is my name or drawing sent anywhere?",
+                "a2": "No. The handwriting fonts come from this site and everything is drawn in this tab.",
+                "q3": "Can I write my name in Bangla?",
+                "a3": "Yes. Type it in Bangla and the list changes to faces that have Bangla letters. You can also draw it.",
+                "q4": "How do I put it in Word, Google Docs or a PDF?",
+                "a4": "Press Copy image and paste, or insert the PNG as a picture. In Word, set the picture to sit in front of the text so you can place it on the line.",
+                "q5": "Which PNG size should I choose?",
+                "a5": "2× suits most documents. Choose 4× for print, and 1× for an email footer.",
+                "q6": "Why is my drawn line thick in some places?",
+                "a6": "The pen follows your speed: slow strokes leave more ink and quick ones less. A stylus that senses pressure uses the pressure instead."
+            }
+        }
+    },
+    "fisheye": {
+        "meta": {
+            "title": "Fisheye Filter — add a fisheye lens effect to a photo, or remove one",
+            "description": "Bend a photo like a fisheye lens, move the center of the bend, or cut it to a circle. Straighten a curved action-camera shot too. Saves full size as JPEG, PNG or WebP, in your browser."
+        },
+        "hero": {
+            "title": "Fisheye Filter",
+            "subtitle": "Give a photo the bend of a real fisheye lens, or straighten one that a wide camera has curved.",
+            "badgeModes": "Add or remove",
+            "badgeLooks": "6 ready looks",
+            "badgeOffline": "Runs offline"
+        },
+        "workbench": {
+            "qualityLabel": "Quality",
+            "qualityHint": "Higher keeps more detail; lower makes a smaller file.",
+            "qualityHintLossless": "PNG is lossless, so quality changes nothing. Choose JPEG or WebP for a smaller file.",
+            "formatLabel": "Save as",
+            "download": "Download",
+            "pictureLabel": "Picture",
+            "dropTitle": "Drop a picture here",
+            "dropHint": "JPG, PNG, WebP, AVIF, GIF or BMP · up to {limit} · one picture at a time",
+            "chooseAnother": "Choose another picture",
+            "statusLoading": "Reading your picture…",
+            "statusSaved": "Saved {filename}.",
+            "stageLabel": "Picture. Drag to move the center of the bend, or use the arrow keys.",
+            "previewAlt": "{name} through the lens",
+            "showOriginal": "Hold for original",
+            "center": "Center",
+            "lensLabel": "Lens",
+            "modeLabel": "What to do",
+            "looksLabel": "Look",
+            "strengthLabel": "Strength",
+            "strengthHintAdd": "Higher bends more, as a wider lens does.",
+            "strengthHintRemove": "Raise it until lines that should be straight look straight.",
+            "zoomLabel": "Zoom",
+            "projectionLabel": "Lens type",
+            "projectionHint": "How the lens spreads the view. Equidistant is the most common; stereographic keeps faces near the edge rounder.",
+            "frameLabel": "Shape",
+            "surroundLabel": "Around the circle",
+            "surroundHintJpeg": "JPEG cannot be see-through, so this is saved as white. Choose PNG or WebP to keep it.",
+            "vignetteLabel": "Dark edges",
+            "fringeLabel": "Color fringes",
+            "exporting": "Applying…",
+            "statusIdle": "Nothing picked yet. Drop a picture above, paste one, or use the file picker.",
+            "statusReady": "Drag on the picture to move the center of the bend.",
+            "statusDisc": "Drag on the picture to choose what is inside the circle.",
+            "statusExporting": "Applying the lens at full size. Leave this tab open."
+        },
+        "choices": {
+            "mode": {
+                "add": "Add",
+                "remove": "Remove"
+            },
+            "look": {
+                "wide": "Wide",
+                "action": "Action cam",
+                "skate": "Skate video",
+                "ball": "Glass ball",
+                "peephole": "Peephole",
+                "doorcam": "Door camera"
+            },
+            "projection": {
+                "equidistant": "Equidistant",
+                "equisolid": "Equisolid",
+                "stereographic": "Stereographic",
+                "orthographic": "Orthographic"
+            },
+            "frame": {
+                "full": "Whole picture",
+                "circle": "Circle"
+            },
+            "surround": {
+                "black": "Black",
+                "white": "White",
+                "transparent": "Transparent"
+            }
+        },
+        "formats": {
+            "png": "PNG",
+            "jpeg": "JPEG",
+            "webp": "WebP",
+            "pngHint": "Lossless, and keeps transparency. The safest choice.",
+            "jpegHint": "Small files for photographs. No transparency — anything see-through is flattened onto white.",
+            "webpHint": "Smaller than JPEG at the same quality, and keeps transparency."
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "That is not an image this tool can read. Try JPG, PNG, WebP, AVIF, GIF or BMP.",
+            "too_large": "That file is over the {limit} limit.",
+            "too_many_pixels": "That picture is larger than {count} megapixels, which is more than one browser tab can hold.",
+            "undecodable": "The browser could not decode that image.",
+            "encode_failed": "The picture could not be encoded. Try another format."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The picture could not be saved."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How the bend works",
+                "p1": "An ordinary lens keeps straight lines straight by stretching the edges of the view. A fisheye gives every degree of the view its fair share instead, so the middle swells and lines near the edge curve around it.",
+                "example": "<code>60%</code> strength → a 96° view from corner to corner, close to a wide action camera",
+                "p2": "Removing runs the same rule backward. It cannot know which lens took the photo, so you set the strength by eye, using something straight in the picture: a door, a wall or the horizon."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "How do I straighten a GoPro photo?",
+                "a1": "Choose Remove and raise the strength until the horizon or the edges of a building look straight. If the middle is straight but the edges are not, try another lens type in the options.",
+                "q2": "Why does straightening cut off the edges?",
+                "a2": "Pulling the curved sides straight leaves empty corners. The picture is enlarged just enough to hide them, so you lose a little around the border and never get blank areas.",
+                "q3": "Can the bend be somewhere other than the middle?",
+                "a3": "Yes. Drag on the picture, or focus it and press the arrow keys. Center puts it back.",
+                "q4": "How do I make a round fisheye picture?",
+                "a4": "Pick the Glass ball or Peephole look, or set Shape to Circle in the options. The result is a square as wide as the short side of your photo. Save it as PNG with a transparent surround to place it on a page.",
+                "q5": "Does it work on video?",
+                "a5": "No, only on still pictures.",
+                "q6": "Is my picture uploaded?",
+                "a6": "No. The bend is worked out in this tab. The one exception is the optional field that fetches a picture from a web address: that request goes through this server."
+            }
+        }
+    },
+    "screenshotEditor": {
+        "meta": {
+            "title": "Screenshot Editor — annotate, blur, crop and frame a screenshot",
+            "description": "Paste a screenshot and add arrows, boxes, labels, numbered steps, blur and spotlight. Crop it, put it in a browser window or on a gradient, then copy it or save PNG, JPEG or WebP."
+        },
+        "hero": {
+            "title": "Screenshot Editor",
+            "subtitle": "Paste a screenshot, point at what matters with arrows, labels and steps, then put it on a clean background and copy it.",
+            "badgeMarks": "9 kinds of marks",
+            "badgeFrame": "Window and phone frames",
+            "badgeOffline": "Runs offline"
+        },
+        "workbench": {
+            "qualityLabel": "Quality",
+            "qualityHint": "Higher keeps more detail; lower makes a smaller file.",
+            "qualityHintLossless": "PNG is lossless, so quality changes nothing. Choose JPEG or WebP for a smaller file.",
+            "formatLabel": "Save as",
+            "download": "Download",
+            "pictureLabel": "Screenshot",
+            "dropTitle": "Drop or paste a screenshot here",
+            "dropHint": "JPG, PNG, WebP, AVIF, GIF or BMP · up to {limit} · one picture at a time",
+            "chooseAnother": "Choose another screenshot",
+            "statusLoading": "Reading your picture…",
+            "statusSaved": "Saved {filename}.",
+            "toolsLabel": "Drawing tools",
+            "undo": "Undo",
+            "redo": "Redo",
+            "defaultLabel": "Label",
+            "stageLabel": "Screenshot editor. With a mark selected, the arrow keys move it, Alt with the arrow keys resizes it, and Delete removes it.",
+            "previewAlt": "{name} with {count, plural, =0 {no marks} =1 {# mark} other {# marks}}",
+            "markLabel": "Mark it up",
+            "cropHint": "Drag over the part to keep, or pull the corners. Nothing is lost: you can bring the rest back at any time.",
+            "cropDone": "Done",
+            "cropReset": "Show whole picture",
+            "marksHeading": "Marks ({count, number})",
+            "clearMarks": "Remove all",
+            "addMark": "Add mark",
+            "noMarks": "No marks yet. Draw on the screenshot, or press Add mark and move it with the arrow keys.",
+            "markRow": "{index}. {kind}",
+            "markRemove": "Remove {name}",
+            "sceneLabel": "Background and frame",
+            "scaleLabel": "Size",
+            "scaleHint": "2× keeps arrows and text sharp on a high-resolution screen.",
+            "copy": "Copy image",
+            "statusIdle": "Take a screenshot, then press Ctrl+V or ⌘V here.",
+            "statusExporting": "Drawing it at full size. Leave this tab open.",
+            "statusFull": "That is the most marks one screenshot can hold ({max, number}).",
+            "hints": {
+                "select": "Click a mark to select it, then drag it or pull its corners.",
+                "arrow": "Drag from the tail to the point.",
+                "box": "Drag a box around something.",
+                "highlight": "Drag over the text to highlight.",
+                "text": "Click where the label should go, then type.",
+                "step": "Click to place a number. Each one counts up.",
+                "pen": "Draw freely.",
+                "blur": "Drag over what to blur.",
+                "pixelate": "Drag over what to pixelate.",
+                "spotlight": "Drag over what to keep bright. The rest goes dark.",
+                "crop": "Drag over the part to keep."
+            }
+        },
+        "tools": {
+            "select": "Select",
+            "arrow": "Arrow",
+            "box": "Box",
+            "highlight": "Highlight",
+            "text": "Label",
+            "step": "Numbered step",
+            "pen": "Pen",
+            "blur": "Blur",
+            "pixelate": "Pixelate",
+            "spotlight": "Spotlight",
+            "crop": "Crop"
+        },
+        "marks": {
+            "next": "Next mark: {kind}",
+            "kinds": {
+                "arrow": "Arrow",
+                "box": "Box",
+                "highlight": "Highlight",
+                "text": "Label",
+                "step": "Numbered step",
+                "pen": "Pen",
+                "blur": "Blur",
+                "pixelate": "Pixelate",
+                "spotlight": "Spotlight"
+            },
+            "remove": "Remove",
+            "textLabel": "Text",
+            "colorLabel": "Color",
+            "colors": {
+                "red": "Red",
+                "orange": "Orange",
+                "green": "Green",
+                "blue": "Blue",
+                "black": "Black",
+                "white": "White"
+            },
+            "colorCustom": "Your color",
+            "strengthLabel": "Strength",
+            "sizeLabel": "Size",
+            "sizes": {
+                "small": "Small",
+                "medium": "Medium",
+                "large": "Large"
+            },
+            "coverHint": "Blurred text can sometimes be worked out. For a password or an account number, use the black box in Blur & Redact."
+        },
+        "scene": {
+            "backdropLabel": "Background",
+            "backdrops": {
+                "none": "None",
+                "clear": "Transparent",
+                "violet": "Violet",
+                "sunset": "Sunset",
+                "ocean": "Ocean",
+                "forest": "Forest",
+                "candy": "Candy",
+                "slate": "Slate",
+                "sand": "Sand",
+                "custom": "Your color"
+            },
+            "backdropColor": "Background color",
+            "frameLabel": "Frame",
+            "frames": {
+                "none": "None",
+                "browser": "Browser",
+                "window": "App window",
+                "phone": "Phone"
+            },
+            "darkFrame": "Dark frame",
+            "darkFrameHint": "For a screenshot taken in dark mode.",
+            "addressLabel": "Address",
+            "aspectLabel": "Shape",
+            "aspectHint": "Adds background to reach the shape. The screenshot is never cut.",
+            "auto": "Fit the screenshot",
+            "padding": "Space around",
+            "radius": "Round corners",
+            "shadow": "Shadow"
+        },
+        "formats": {
+            "png": "PNG",
+            "jpeg": "JPEG",
+            "webp": "WebP",
+            "pngHint": "Lossless, and keeps transparency. The safest choice.",
+            "jpegHint": "Small files for photographs. No transparency — anything see-through is flattened onto white.",
+            "webpHint": "Smaller than JPEG at the same quality, and keeps transparency."
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "That is not an image this tool can read. Try JPG, PNG, WebP, AVIF, GIF or BMP.",
+            "too_large": "That file is over the {limit} limit.",
+            "too_many_pixels": "That picture is larger than {count} megapixels, which is more than one browser tab can hold.",
+            "undecodable": "The browser could not decode that image.",
+            "encode_failed": "The picture could not be encoded. Try another format."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The screenshot could not be saved.",
+            "copied": "Screenshot copied",
+            "copyUnsupported": "This browser cannot copy images. Download it instead.",
+            "copyDenied": "The copy did not go through. Download it instead."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "How to use it",
+                "p1": "Take a screenshot the way you always do, then paste it here. Draw what you want people to notice, crop away what they do not need, and copy the result straight into a chat, a ticket or a slide.",
+                "example": "<code>Ctrl+V</code> → an arrow, a label and step <code>1</code> → Copy image → <code>Ctrl+V</code> in your message",
+                "p2": "Marks stay separate until you save. You can move, recolor or remove any of them later, and a crop can be undone, because the original picture is never changed."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "How do I take a screenshot?",
+                "a1": "On Windows press Win+Shift+S. On a Mac press ⌘+Control+Shift+4. Both put the picture on the clipboard, ready to paste here. On a phone, take the screenshot and choose it from your gallery.",
+                "q2": "Is blur safe for passwords?",
+                "a2": "Do not rely on it. Blurred or pixelated text can sometimes be worked out, especially short numbers. Use the black box in the Blur & Redact tool, which replaces the pixels, or crop that part away.",
+                "q3": "How do I change a mark I already drew?",
+                "a3": "Choose Select and click it, or pick it from the list. Drag to move it, pull its corners or ends to reshape it, and change its color or size in the panel. With the keyboard, the arrow keys move it and Alt with the arrow keys resizes it.",
+                "q4": "What happens to step numbers when I remove one?",
+                "a4": "The rest renumber themselves, so the steps always run 1, 2, 3.",
+                "q5": "Can I get rounded corners with nothing behind them?",
+                "a5": "Yes. Choose the Transparent background and save as PNG or WebP. JPEG has no transparency and fills it with white.",
+                "q6": "Is my screenshot uploaded?",
+                "a6": "No. It is edited in this tab. The one exception is the optional field that fetches a picture from a web address: that request goes through this server."
+            }
         }
     }
 }

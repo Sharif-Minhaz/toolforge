@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import { toFilenameStem } from "@/modules/tools/domain/filenames";
-import { applyRegions } from "@/modules/image-redact/domain/apply";
 import { MAX_REGIONS } from "@/modules/image-redact/domain/constants";
-import { rectFromDrag } from "@/modules/image-redact/domain/geometry";
 import { canAddRegion, newRegion, removeRegion } from "@/modules/image-redact/domain/regions";
+import { applyRegions } from "@/modules/tools/domain/cover-regions";
+import { rectFromDrag } from "@/modules/tools/domain/rect";
 import {
     REDACT_KINDS,
     type Rect,
     type RedactKind,
     type Region,
-} from "@/modules/image-redact/types";
+} from "@/modules/tools/types/regions";
 
 import { send } from "../bus";
 import { text, type Language } from "../strings";

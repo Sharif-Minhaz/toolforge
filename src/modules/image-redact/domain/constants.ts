@@ -1,8 +1,6 @@
 import { DECODABLE_IMAGE_TYPES, type DecodableImageType } from "@/modules/tools/types";
-import type { RedactKind, RedactOptions } from "../types";
-
-/** An area smaller than this is a stray click, not a redaction. */
-export const MIN_REGION_SIZE = 4;
+import type { RedactKind } from "@/modules/tools/types/regions";
+import type { RedactOptions } from "../types";
 
 /** How many areas one picture holds. Each is cheap; the cap keeps the list readable. */
 export const MAX_REGIONS = 50;
@@ -11,9 +9,6 @@ export const MIN_BLUR = 2;
 export const MAX_BLUR = 80;
 export const MIN_BLOCK = 2;
 export const MAX_BLOCK = 96;
-
-/** How many steps of undo are kept. */
-export const MAX_HISTORY = 100;
 
 export const MIN_QUALITY = 10;
 export const MAX_QUALITY = 100;

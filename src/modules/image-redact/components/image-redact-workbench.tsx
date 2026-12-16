@@ -34,8 +34,18 @@ import { StatusStrip, type StatusTone } from "@/modules/tools/components/status-
 import { ToolNotes } from "@/modules/tools/components/tool-notes";
 import { useResultScroll } from "@/modules/tools/components/use-result-scroll";
 import { OptionsDisclosure, StepLabel } from "@/modules/tools/components/workbench-step";
+import { applyRegions } from "@/modules/tools/domain/cover-regions";
 import { downscalePixels } from "@/modules/tools/domain/downscale";
 import { saveBlob } from "@/modules/tools/domain/file-saver";
+import {
+    canRedo,
+    canUndo,
+    commit,
+    redo,
+    startHistory,
+    undo,
+    type History,
+} from "@/modules/tools/domain/history";
 import {
     decodeToPixels,
     encodePixels,
@@ -44,7 +54,21 @@ import {
 import { checkImageFile } from "@/modules/tools/domain/image-file";
 import { flattenOntoMatte } from "@/modules/tools/domain/pixels";
 import { previewFrameMaxWidth } from "@/modules/tools/domain/preview-frame";
-import { applyRegions } from "../domain/apply";
+import {
+    defaultRect,
+    growRect,
+    moveRect,
+    rectFromDrag,
+    regionAt,
+    resizeRect,
+} from "@/modules/tools/domain/rect";
+import {
+    HANDLES,
+    type Handle,
+    type Rect,
+    type RedactKind,
+    type Region,
+} from "@/modules/tools/types/regions";
 import {
     IMAGE_ACCEPT_ATTRIBUTE,
     IMAGE_FILE_LIMITS,
@@ -57,23 +81,6 @@ import {
     PREVIEW_EDGE,
 } from "../domain/constants";
 import { buildOutputFilename } from "../domain/filenames";
-import {
-    defaultRect,
-    growRect,
-    moveRect,
-    rectFromDrag,
-    regionAt,
-    resizeRect,
-} from "../domain/geometry";
-import {
-    canRedo,
-    canUndo,
-    commit,
-    redo,
-    startHistory,
-    undo,
-    type History,
-} from "../domain/history";
 import { clampQuality, qualityApplies } from "../domain/options";
 import {
     canAddRegion,
@@ -84,17 +91,12 @@ import {
     sameRegions,
 } from "../domain/regions";
 import {
-    HANDLES,
     REDACT_FORMATS,
     REDACT_TOOLS,
-    type Handle,
-    type Rect,
     type RedactFailureReason,
     type RedactFormat,
-    type RedactKind,
     type RedactOptions,
     type RedactTool,
-    type Region,
 } from "../types";
 
 type Loaded = {

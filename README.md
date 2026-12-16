@@ -26,16 +26,16 @@ tools work offline.
 
 ## Tools
 
-| Category                 | Tools                                                                                                                                                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Developer**            | UUID, Base64, JSON, URL encoder, URL parser, cURL ↔ Fetch, Docker Run ↔ Compose, Markdown, HTML ↔ Markdown, SQL, Color, Cron, Timestamp, BSON / TOON, Hex editor, Mock server\*, JSON server\*, GraphQL server\* |
-| **Passwords & Security** | JWT, Hash, AES, RSA keys, RSA encrypt / decrypt, Password, Secret key                                                                                                                                            |
-| **Images & PDF**         | Document to PDF, Protect PDF, Compressor, Converter, Resizer & cropper, Filters, Color extractor, Splitter, Combiner, Blur & redact, Favicon, Blur placeholder, Photo EXIF                                       |
-| **Text**                 | Regex, Random text, Slug, Text case, Sorter, Equation to LaTeX, Diff, Morse code, Extract information, Bijoy ↔ Unicode                                                                                           |
-| **Calculators**          | Chmod, Number to words, Land measurement, Age & Bangla date, Zakat                                                                                                                                               |
-| **Internet & Network**   | QR code, URL shortener\*, DNS & domain inspector\*, Port scanner\*, Subdomain lookup\*, IP & route globe\*, What is my IP\*, Speed test\*, Link preview\*                                                        |
-| **AI**                   | Background remover, Image to text (OCR), Watermark remover\*, Text to speech\*, Image to 3D\*                                                                                                                    |
-| **Device Tests**         | Keyboard, Mouse, Screen, Refresh rate, Webcam, Microphone                                                                                                                                                        |
+| Category                 | Tools                                                                                                                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Developer**            | UUID, Base64, JSON, URL encoder, URL parser, cURL ↔ Fetch, Docker Run ↔ Compose, Markdown, HTML ↔ Markdown, SQL, Color, Cron, Timestamp, BSON / TOON, Hex editor, Mock server\*, JSON server\*, GraphQL server\*  |
+| **Passwords & Security** | JWT, Hash, AES, RSA keys, RSA encrypt / decrypt, Password, Secret key                                                                                                                                             |
+| **Images & PDF**         | Document to PDF, Protect PDF, Compressor, Converter, Resizer & cropper, Filters, Color extractor, Splitter, Combiner, Blur & redact, Screenshot editor, Fisheye, Signature, Favicon, Blur placeholder, Photo EXIF |
+| **Text**                 | Regex, Random text, Slug, Text case, Sorter, Equation to LaTeX, Diff, Morse code, Extract information, Bijoy ↔ Unicode, Speed reader                                                                              |
+| **Calculators**          | Chmod, Number to words, Land measurement, Age & Bangla date, Zakat                                                                                                                                                |
+| **Internet & Network**   | QR code, URL shortener\*, DNS & domain inspector\*, Port scanner\*, Subdomain lookup\*, IP & route globe\*, What is my IP\*, Speed test\*, Link preview\*                                                         |
+| **AI**                   | Background remover, Image to text (OCR), Watermark remover\*, Text to speech\*, Image to 3D\*                                                                                                                     |
+| **Device Tests**         | Keyboard, Mouse, Screen, Refresh rate, Webcam, Microphone                                                                                                                                                         |
 
 \* Needs a server to do its job. A few others have one optional online feature, such as importing a
 picture from a link. Details for every tool are in [Tool notes](docs/tool-notes.md).

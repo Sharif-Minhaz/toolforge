@@ -56,12 +56,13 @@ import { zakatCalculatorCalculateTool, zakatCalculatorPricesTool } from "./zakat
  * that is a fact about the tool rather than a gap in this file:
  *
  * - **The image tools** — compressor, converter, resizer, filters, colour
- *   extractor, splitter, combiner, redact, blur placeholder, and the Background
- *   Remover. They decode pixels
+ *   extractor, splitter, combiner, redact, fisheye, screenshot editor, blur
+ *   placeholder, and the Background Remover. They decode pixels
  *   in a canvas and re-encode them through WebAssembly codecs built for the
  *   browser. The Favicon Generator is absent for the same reason from the other
  *   end: it draws text on a canvas with the reader's fonts, and its emoji with
- *   the reader's system emoji font. There is no canvas in a
+ *   the reader's system emoji font. So is the Signature Generator, which draws
+ *   a name in a web font or takes it from the reader's own hand. There is no canvas in a
  *   request handler, and a server-side reimplementation would be a second
  *   encoder to keep in step with the one on the page. The Background Remover
  *   adds a second reason on top of the first: its segmentation weights are
@@ -131,6 +132,10 @@ import { zakatCalculatorCalculateTool, zakatCalculatorPricesTool } from "./zakat
  * request, and over MCP that is the assistant's host — a hosted client's
  * egress address, not the person asking. An adapter would report somebody
  * else's address as theirs. `/api/ip` answers the same question for a terminal.
+ *
+ * The Speed Reader is absent because showing words one after another on a
+ * screen is all it does. A model has no eyes to pace, and the text it would
+ * send is text it has already read.
  *
  * The Mouse and Keyboard Testers are absent because there is nothing on the
  * other end of an MCP call to test. What they measure is a physical device in

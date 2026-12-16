@@ -423,6 +423,32 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             errors: messages.imageRedact.errors,
             toast: messages.imageRedact.toast,
         },
+        speedReader: {
+            workbench: messages.speedReader.workbench,
+            reader: messages.speedReader.reader,
+            errors: messages.speedReader.errors,
+        },
+        signatureGenerator: {
+            workbench: messages.signatureGenerator.workbench,
+            flourishes: messages.signatureGenerator.flourishes,
+            toast: messages.signatureGenerator.toast,
+        },
+        fisheye: {
+            workbench: messages.fisheye.workbench,
+            choices: messages.fisheye.choices,
+            formats: messages.fisheye.formats,
+            errors: messages.fisheye.errors,
+            toast: messages.fisheye.toast,
+        },
+        screenshotEditor: {
+            workbench: messages.screenshotEditor.workbench,
+            tools: messages.screenshotEditor.tools,
+            marks: messages.screenshotEditor.marks,
+            scene: messages.screenshotEditor.scene,
+            formats: messages.screenshotEditor.formats,
+            errors: messages.screenshotEditor.errors,
+            toast: messages.screenshotEditor.toast,
+        },
         imageCombiner: {
             workbench: messages.imageCombiner.workbench,
             modes: messages.imageCombiner.modes,

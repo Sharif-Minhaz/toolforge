@@ -1,5 +1,5 @@
+import type { Rect, RedactKind, Region } from "@/modules/tools/types/regions";
 import { KIND_STRENGTH, DEFAULT_BOX_COLOR, MAX_REGIONS } from "./constants";
-import type { Rect, Region, RedactKind } from "../types";
 
 /** A new area of a kind, at that kind's default strength. */
 export function newRegion(id: string, kind: RedactKind, rect: Rect): Region {

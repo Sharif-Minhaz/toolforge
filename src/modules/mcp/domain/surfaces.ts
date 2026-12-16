@@ -22,7 +22,7 @@ import type { McpTool } from "../types";
  */
 
 /**
- * Tier C. Decodes and re-encodes pixels, or a PDF, in the reader's browser.
+ * Tier C. Works on pixels, a PDF or the screen itself in the reader's browser.
  * The surfaces open the page. The extension may run some locally later.
  */
 export const BROWSER_ONLY_TOOL_IDS = [
@@ -34,11 +34,15 @@ export const BROWSER_ONLY_TOOL_IDS = [
     "image-splitter",
     "image-combiner",
     "image-redact",
+    "fisheye-filter",
+    "screenshot-editor",
+    "signature-generator",
     "blur-placeholder",
     "favicon-generator",
     "protect-pdf",
     "background-remover",
     "image-to-text",
+    "speed-reader",
 ] as const satisfies readonly ToolId[];
 
 /**

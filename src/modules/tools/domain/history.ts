@@ -1,10 +1,11 @@
-import { MAX_HISTORY } from "./constants";
+/** How many steps of undo are kept. */
+export const MAX_HISTORY = 100;
 
 /**
  * Undo and redo over any immutable value.
  *
  * A snapshot per step rather than a list of operations: the value is a handful
- * of small rectangles, so storing whole states costs nothing and makes every
+ * of small shapes, so storing whole states costs nothing and makes every
  * step trivially reversible — there is no "undo a drag" to get subtly wrong.
  */
 export type History<T> = {

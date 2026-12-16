@@ -163,6 +163,7 @@ records a defect that was expensive to find and is easy to reintroduce.
 | `curl`                                   | [`case-studies/curl.md`](case-studies/curl.md)                                                                                     |
 | `diff`                                   | [`case-studies/diff.md`](case-studies/diff.md)                                                                                     |
 | `domain-inspector`                       | [`case-studies/domain-inspector.md`](case-studies/domain-inspector.md), [`patterns/maps.md`](patterns/maps.md)                     |
+| `fisheye-filter`                         | [`case-studies/fisheye-filter.md`](case-studies/fisheye-filter.md)                                                                 |
 | `graphql-server`                         | [`case-studies/graphql-server.md`](case-studies/graphql-server.md)                                                                 |
 | `hex-editor`                             | [`case-studies/hex-editor.md`](case-studies/hex-editor.md)                                                                         |
 | `html-markdown`                          | [`case-studies/html-markdown.md`](case-studies/html-markdown.md), [`patterns/format-conversion.md`](patterns/format-conversion.md) |
@@ -190,8 +191,11 @@ records a defect that was expensive to find and is easy to reintroduce.
 | `rsa`                                    | [`case-studies/rsa.md`](case-studies/rsa.md)                                                                                       |
 | `rsa-encrypt`                            | [`case-studies/rsa-encrypt.md`](case-studies/rsa-encrypt.md)                                                                       |
 | `screen-tester`                          | [`case-studies/screen-tester.md`](case-studies/screen-tester.md)                                                                   |
+| `screenshot-editor`                      | [`case-studies/screenshot-editor.md`](case-studies/screenshot-editor.md)                                                           |
 | `short-links`, `shortener`               | [`case-studies/short-links.md`](case-studies/short-links.md)                                                                       |
+| `signature-generator`                    | [`case-studies/signature-generator.md`](case-studies/signature-generator.md)                                                       |
 | `sort`                                   | [`case-studies/sort.md`](case-studies/sort.md)                                                                                     |
+| `speed-reader`                           | [`case-studies/speed-reader.md`](case-studies/speed-reader.md)                                                                     |
 | `speed-test`                             | [`case-studies/speed-test.md`](case-studies/speed-test.md)                                                                         |
 | `sql-formatter`                          | [`case-studies/sql-formatter.md`](case-studies/sql-formatter.md)                                                                   |
 | `subdomain-lookup`                       | [`case-studies/subdomain-lookup.md`](case-studies/subdomain-lookup.md)                                                             |

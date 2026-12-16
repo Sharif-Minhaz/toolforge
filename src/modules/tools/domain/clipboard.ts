@@ -117,3 +117,47 @@ export async function readClipboardImage(
 
     return { ok: false, reason: "empty" };
 }
+
+/** The write half for pictures, as the caller sees it. */
+export type ImageClipboardWriter = (png: Promise<Blob>) => Promise<void>;
+
+function resolveImageWriter(): ImageClipboardWriter | undefined {
+    if (
+        typeof navigator === "undefined" ||
+        typeof ClipboardItem === "undefined" ||
+        typeof navigator.clipboard?.write !== "function"
+    ) {
+        return undefined;
+    }
+
+    return (png) => navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+}
+
+/**
+ * Puts a PNG on the system clipboard.
+ *
+ * Takes the promise rather than the finished blob on purpose: Safari only
+ * allows the write inside the press itself, so the clipboard has to be handed
+ * the picture before it has finished encoding. Awaiting the encode first works
+ * in Chrome and is refused in Safari.
+ */
+export async function copyPng(
+    png: Promise<Blob>,
+    write: ImageClipboardWriter | undefined = resolveImageWriter(),
+): Promise<CopyResult> {
+    // A refused write leaves nobody waiting on the encode; its failure must
+    // not surface as an unhandled rejection.
+    png.catch(() => undefined);
+
+    if (!write) {
+        return { ok: false, reason: "unsupported" };
+    }
+
+    try {
+        await write(png);
+
+        return { ok: true };
+    } catch {
+        return { ok: false, reason: "denied" };
+    }
+}

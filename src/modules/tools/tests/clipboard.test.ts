@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+    copyPng,
     copyText,
     readClipboardImage,
     type ClipboardImageItem,
@@ -126,5 +127,34 @@ describe("readClipboardImage", () => {
         );
 
         expect(result).toEqual({ ok: false, reason: "denied" });
+    });
+});
+
+describe("copyPng", () => {
+    const png = () => Promise.resolve(new Blob(["png"], { type: "image/png" }));
+
+    test("hands the clipboard the picture before it is finished", async () => {
+        let finish: (blob: Blob) => void = () => {};
+        const late = new Promise<Blob>((resolve) => {
+            finish = resolve;
+        });
+        let given: Promise<Blob> | undefined;
+        const copied = copyPng(late, async (value) => {
+            given = value;
+            await value;
+        });
+
+        // Safari refuses a write that starts after the press has ended.
+        expect(given).toBe(late);
+
+        finish(new Blob());
+        expect(await copied).toEqual({ ok: true });
+    });
+
+    test("a refusal and a missing clipboard keep their own names", async () => {
+        const refuse = () => Promise.reject(new Error("no"));
+
+        expect(await copyPng(png(), refuse)).toEqual({ ok: false, reason: "denied" });
+        expect(await copyPng(png(), undefined)).toEqual({ ok: false, reason: "unsupported" });
     });
 });

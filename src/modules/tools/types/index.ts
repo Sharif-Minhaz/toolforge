@@ -89,6 +89,10 @@ export const TOOL_IDS = [
     "age-calculator",
     "zakat-calculator",
     "link-preview",
+    "speed-reader",
+    "signature-generator",
+    "fisheye-filter",
+    "screenshot-editor",
 ] as const;
 
 export type ToolId = (typeof TOOL_IDS)[number];
@@ -120,6 +124,10 @@ export type ToolAccent = "violet" | "cyan" | "amber" | "rose" | "emerald";
  */
 export type ToolIconName =
     | "fingerprint"
+    | "book"
+    | "signature"
+    | "fisheye"
+    | "screenshot"
     | "binary"
     | "key"
     | "hash"

@@ -1,31 +1,31 @@
 import { describe, expect, test } from "bun:test";
 
-import { applyRegions } from "@/modules/image-redact/domain/apply";
+import { applyRegions } from "@/modules/tools/domain/cover-regions";
 import {
     DEFAULT_BOX_COLOR,
     KIND_STRENGTH,
-    MAX_HISTORY,
     MAX_REGIONS,
-    MIN_REGION_SIZE,
 } from "@/modules/image-redact/domain/constants";
 import { buildOutputFilename } from "@/modules/image-redact/domain/filenames";
 import {
     defaultRect,
     growRect,
+    MIN_REGION_SIZE,
     moveRect,
     rectFromDrag,
     regionAt,
     resizeRect,
     scaleRect,
-} from "@/modules/image-redact/domain/geometry";
+} from "@/modules/tools/domain/rect";
 import {
     canRedo,
     canUndo,
     commit,
+    MAX_HISTORY,
     redo,
     startHistory,
     undo,
-} from "@/modules/image-redact/domain/history";
+} from "@/modules/tools/domain/history";
 import { clampQuality, qualityApplies } from "@/modules/image-redact/domain/options";
 import {
     canAddRegion,
@@ -35,12 +35,8 @@ import {
     replaceRegion,
     sameRegions,
 } from "@/modules/image-redact/domain/regions";
-import {
-    REDACT_FORMATS,
-    REDACT_KINDS,
-    type PixelGrid,
-    type Region,
-} from "@/modules/image-redact/types";
+import { REDACT_FORMATS } from "@/modules/image-redact/types";
+import { REDACT_KINDS, type PixelGrid, type Region } from "@/modules/tools/types/regions";
 import { redactSearchParamsSchema } from "@/modules/image-redact/validation/redact-options";
 import { RASTER_FORMAT_EXTENSIONS } from "@/modules/tools/domain/image-codec";
 

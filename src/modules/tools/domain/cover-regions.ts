@@ -1,6 +1,6 @@
-import { boxBlur } from "@/modules/tools/domain/box-blur";
-import { scaleRect } from "./geometry";
-import type { PixelGrid, Rect, Region } from "../types";
+import type { PixelGrid, Rect, Region } from "../types/regions";
+import { boxBlur } from "./box-blur";
+import { scaleRect } from "./rect";
 
 const HEX_COLOR = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
 

@@ -1,5 +1,7 @@
-import { MIN_REGION_SIZE } from "./constants";
-import type { Handle, PixelGrid, Rect, Region } from "../types";
+import type { Handle, PixelGrid, Rect } from "../types/regions";
+
+/** An area smaller than this is a stray click, not something drawn. */
+export const MIN_REGION_SIZE = 4;
 
 type Size = { readonly width: number; readonly height: number };
 type Point = { readonly x: number; readonly y: number };
@@ -7,7 +9,7 @@ type Point = { readonly x: number; readonly y: number };
 /**
  * The rectangle between two corners, whichever way the pointer was dragged,
  * kept inside the picture. `null` when it is too small to mean anything — a
- * click that wobbled is not a redaction.
+ * click that wobbled is not an area.
  */
 export function rectFromDrag(
     from: Point,
@@ -92,7 +94,7 @@ export function growRect(
 }
 
 /** The newest area under a point, or `null`: areas drawn later sit on top. */
-export function regionAt(regions: readonly Region[], point: Point): Region | null {
+export function regionAt<T extends Rect>(regions: readonly T[], point: Point): T | null {
     for (let index = regions.length - 1; index >= 0; index -= 1) {
         const region = regions[index];
 
