@@ -530,7 +530,10 @@ in [`channels.ts`](src/modules/overview/domain/channels.ts).
 
 `bun run release` publishes to the Visual Studio Marketplace, Open VSX, Telegram and Discord in
 one GitHub Actions run, after the full checks; name channels to publish only some
-(`bun run release openvsx discord`). The Microsoft Store app is the installed PWA and updates
+(`bun run release openvsx discord`). When the marketplaces already have the extension's version, it
+first raises the patch number and commits and pushes that to `main`; notes kept under
+`## Unreleased` in [`packages/vscode/CHANGELOG.md`](packages/vscode/CHANGELOG.md) become that
+version's. The Microsoft Store app is the installed PWA and updates
 with the website's deploy. Setup and what each channel does:
 [`docs/plans/vscode-extension-and-bots.md` §11](docs/plans/vscode-extension-and-bots.md).
 

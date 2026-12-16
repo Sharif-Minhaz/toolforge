@@ -1315,7 +1315,12 @@ Cross-verification against something that is not us (rule 27):
 **Releasing.** `bun run release` publishes to all four channels — the Visual
 Studio Marketplace, Open VSX, Telegram and Discord; name some to publish only those
 (`bun run release marketplace openvsx`). It refuses a dirty tree or a `HEAD` that is
-not `origin/main`, starts `release.yml` on `main` and follows it. Every channel waits
+not `origin/main`. If every marketplace asked for already has the extension's version it
+raises the patch number, files the changelog's `## Unreleased` notes under it (or writes
+"Fixes and improvements"), and commits and pushes both files to `main`; a version only one
+of them has is kept, so a half-failed run can be finished. A marketplace it cannot ask stops
+the run. Minor and major versions are bumped by hand. Then it starts `release.yml` on `main`
+and follows it. Every channel waits
 for the full checks and one VSIX. The website and the bots' code ship with the
 Vercel deploy of `main`, so let that finish first; the bot channels only re-register
 commands.

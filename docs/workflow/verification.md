@@ -134,6 +134,7 @@ Do not run, unless asked for that action in that message:
 - `git push`, `git tag`, or anything that writes to a remote
 - `git checkout -b`, `git switch -c`, `git merge`, `git rebase`, `git stash`
 - `gh pr create`, `gh pr merge`, `gh release create`
+- `bun run release`, which publishes, and may commit and push a version first
 - any hook, alias, script, or `&&` chain whose net effect is one of the above
 
 "Finish the feature", "make it work", or "clean it up" is not permission to

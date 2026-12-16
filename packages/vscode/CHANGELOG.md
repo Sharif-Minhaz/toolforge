@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Document to PDF now takes PNG and JPEG pictures.
+
 ## 0.1.2
 
 - A shorter README with a usage table and screenshots.
