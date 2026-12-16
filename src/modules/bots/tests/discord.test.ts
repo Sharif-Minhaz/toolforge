@@ -603,7 +603,7 @@ describe("the Discord handler", () => {
 
     test("a file the converter cannot read is refused with what it can", async () => {
         const { ports } = build();
-        const handled = await handleDiscordInteraction(attach("pdf-converter", "cats.jpg"), ports);
+        const handled = await handleDiscordInteraction(attach("pdf-converter", "cats.webp"), ports);
 
         expect(JSON.stringify(handled.response)).toContain(".docx");
         expect(handled.work).toBeUndefined();

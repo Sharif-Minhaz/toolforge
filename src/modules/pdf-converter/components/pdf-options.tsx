@@ -66,6 +66,10 @@ export function PdfOptions({ format, options, onChange }: PdfOptionsProps) {
             return t("slidesFixedHint");
         }
 
+        if (format === "image") {
+            return t("notForPictures");
+        }
+
         return format === "text" ? t("notForPlainText") : t("notForSheets");
     };
 
@@ -87,7 +91,9 @@ export function PdfOptions({ format, options, onChange }: PdfOptionsProps) {
                     hint={
                         applies("orientation")
                             ? options.orientation === "auto"
-                                ? t("orientationAutoHint")
+                                ? format === "image"
+                                    ? t("orientationPictureHint")
+                                    : t("orientationAutoHint")
                                 : undefined
                             : inapplicable("orientation")
                     }
@@ -122,8 +128,11 @@ export function PdfOptions({ format, options, onChange }: PdfOptionsProps) {
             <div className="grid gap-2.5 sm:grid-cols-2">
                 <OptionSwitch
                     label={t("pageNumbersLabel")}
-                    hint={t("pageNumbersHint")}
+                    hint={
+                        applies("pageNumbers") ? t("pageNumbersHint") : inapplicable("pageNumbers")
+                    }
                     checked={options.pageNumbers}
+                    disabled={!applies("pageNumbers")}
                     onCheckedChange={(pageNumbers) => onChange({ pageNumbers })}
                 />
 

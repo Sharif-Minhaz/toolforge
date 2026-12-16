@@ -210,7 +210,7 @@
         },
         "pdf-converter": {
             "name": "Document to PDF",
-            "description": "Turn Word, PowerPoint, Excel, plain text, HTML, Markdown or MDX into a PDF with real, selectable text."
+            "description": "Turn Word, PowerPoint, Excel, pictures, plain text, HTML, Markdown or MDX into a PDF. Text stays real and selectable."
         },
         "regex": {
             "name": "Regex Tester",
@@ -2623,13 +2623,13 @@
     },
     "pdfConverter": {
         "meta": {
-            "title": "Convert Word, PowerPoint, Excel, HTML, Markdown and TXT to PDF",
-            "description": "Turn a .docx, .pptx, .xlsx, .txt, HTML, Markdown or MDX document into a PDF with real, selectable text. Choose the page size, margins, type size and page numbers. Runs entirely in your browser — nothing is uploaded."
+            "title": "Convert Word, PowerPoint, Excel, JPG, PNG, HTML and Markdown to PDF",
+            "description": "Turn a .docx, .pptx, .xlsx, .txt, HTML or Markdown document into a PDF with real, selectable text, or put a JPG, PNG, WebP or SVG picture on a page. Runs entirely in your browser — nothing is uploaded."
         },
         "hero": {
             "title": "Document to PDF",
-            "subtitle": "Turn Word, PowerPoint, Excel, plain text, Markdown, MDX or HTML into a PDF whose text stays searchable.",
-            "badgeFormats": "Seven formats in",
+            "subtitle": "Turn Word, PowerPoint, Excel, pictures, plain text, Markdown, MDX or HTML into a PDF. Text stays searchable.",
+            "badgeFormats": "Documents and pictures",
             "badgeOffline": "Nothing is uploaded",
             "badgeText": "Selectable text, not pictures"
         },
@@ -2641,9 +2641,9 @@
             },
             "formatLabel": "Format",
             "dropzone": {
-                "idle": "Drop a document here",
+                "idle": "Drop a document or picture here",
                 "dragging": "Release to read it",
-                "hint": "Word, PowerPoint, Excel, plain text, HTML, Markdown or MDX — up to {limit}",
+                "hint": "Word, PowerPoint, Excel, pictures, plain text, HTML, Markdown or MDX — up to {limit}",
                 "replace": "Choose a different file",
                 "remove": "Remove this file",
                 "reading": "Reading the document…"
@@ -2706,7 +2706,9 @@
             "emptyTitle": "Nothing to convert yet",
             "emptyDescription": "Choose a file or paste a document, and a summary of what was read appears here.",
             "notesLabel": "Notes — slide {number}",
-            "notForPlainText": "Plain text carries none"
+            "notForPlainText": "Plain text carries none",
+            "notForPictures": "A picture fills one page, so this has nothing to decide",
+            "orientationPictureHint": "The page turns to match the picture"
         },
         "formats": {
             "text": "Plain text",
@@ -2715,7 +2717,8 @@
             "mdx": "MDX",
             "docx": "Word (.docx)",
             "pptx": "PowerPoint (.pptx)",
-            "xlsx": "Excel (.xlsx)"
+            "xlsx": "Excel (.xlsx)",
+            "image": "Picture"
         },
         "scripts": {
             "latin": "Latin",
@@ -2736,8 +2739,8 @@
         },
         "errors": {
             "empty_source": "That document is empty.",
-            "too_large": "That is more than {limit}. Split the document and try again.",
-            "unknown_format": "This tool reads .docx, .pptx, .xlsx, .txt, .html, .md and .mdx. That file is none of them.",
+            "too_large": "That is more than {limit}. Split the document, or shrink the picture, and try again.",
+            "unknown_format": "This tool reads .docx, .pptx, .xlsx, .txt, .html, .md, .mdx and pictures (JPG, PNG, WebP, AVIF, GIF, BMP, SVG). That file is none of them.",
             "legacy_office_format": "That is a pre-2007 Office file, which is a different format wearing a similar name. Open it and save it as .docx, .pptx or .xlsx first.",
             "not_a_package": "That file is not a readable Office document. It may have been renamed, or the download may be incomplete.",
             "wrong_package": "That file is really {actual}, whatever its name says. Rename it and try again.",
@@ -2747,7 +2750,9 @@
             "fileTooLarge": "{name} is larger than {limit}.",
             "fileUnreadable": "That file could not be read.",
             "fontUnavailable": "A font this document needs could not be loaded. Check your connection and try again.",
-            "engineFailed": "The PDF could not be written. If the document has an unusual table, try again without it."
+            "engineFailed": "The PDF could not be written. If the document has an unusual table, try again without it.",
+            "unsupported_picture": "This browser cannot open that kind of picture. Save it as JPG or PNG and try again.",
+            "too_many_pixels": "That picture has too many pixels to unpack here. Make it smaller, or save it as JPG, and try again."
         },
         "notices": {
             "droppedImages": "{count, plural, one {# picture was} other {# pictures were}} left out: {types}. PDF stores only PNG and JPEG.",
@@ -2769,9 +2774,9 @@
         },
         "article": {
             "formats": {
-                "title": "Seven ways in, one page out",
-                "p1": "A PDF is where a document goes when it has stopped being edited: it is the same on every screen, it prints the way it looks, and it is what people attach to things. Getting there normally means owning the program that wrote the document. This tool takes the seven formats that account for most of what people actually need converted, and writes the page itself.",
-                "p2": "Four of them are text you can paste: plain text, HTML, Markdown and MDX. Three are Open XML packages you drop in as files: .docx, .pptx and .xlsx. Underneath, four of the seven share a single path — Markdown and MDX become HTML, a Word document becomes HTML, and one reader turns that HTML into the blocks a page is laid out from. Plain text, a spreadsheet and a deck are each different enough to have readers of their own.",
+                "title": "Documents and pictures in, one PDF out",
+                "p1": "A PDF is where a document goes when it has stopped being edited: it is the same on every screen, it prints the way it looks, and it is what people attach to things. Getting there normally means owning the program that wrote the document. This tool takes the formats that account for most of what people actually need converted, and writes the page itself.",
+                "p2": "Four of them are text you can paste: plain text, HTML, Markdown and MDX. Three are Open XML packages you drop in as files: .docx, .pptx and .xlsx. The last is a picture, which is placed in the middle of a page turned to match it. A document comes out as real text; a picture stays a picture.",
                 "p3": "The pre-2007 binaries — .doc, .ppt, .xls — are not the same format with an older extension. They are a completely different container, and they are refused by name rather than left to fail as a broken archive. Open one and save it again in the modern format, and it will convert."
             },
             "faq": {
@@ -2787,6 +2792,10 @@
                 "doc": {
                     "question": "Why is my .doc file refused?",
                     "answer": ".doc, .ppt and .xls are the pre-2007 binary formats, which are a different container rather than an older version of the same one. Open the file in Word, PowerPoint or Excel and save it as .docx, .pptx or .xlsx, and it will convert."
+                },
+                "pictures": {
+                    "question": "Which pictures can I convert?",
+                    "answer": "JPG and PNG go into the PDF exactly as they are, with no second round of compression. WebP, AVIF, GIF, BMP and SVG are redrawn by your browser first, and an animated GIF keeps only its first frame. HEIC photos work only where the browser can open them, which today means Safari. Each PDF holds one picture, and words inside it are not selectable — Image to Text is the tool for those."
                 },
                 "fidelity": {
                     "question": "Will the PDF look exactly like the original?",
@@ -12165,6 +12174,8 @@
         }
     },
     "toolSource": {
+        "seeMore": "See more",
+        "seeLess": "See less",
         "trigger": "Improve",
         "menuLabel": "Improve this tool on GitHub",
         "report": "Report a problem",
@@ -12395,7 +12406,7 @@
         "modalTitle": "Paste the input",
         "modalLabel": "Input",
         "inlineHint": "Send a command, for example /slug Hello World, or open /tools. For a file, put the command in its caption.",
-        "unreadableDocument": "/{command} reads .docx, .pptx, .xlsx, .txt, .html, .md and .mdx files. It cannot convert pictures or other files.",
+        "unreadableDocument": "/{command} reads .docx, .pptx, .xlsx, .txt, .html, .md, .mdx, .png and .jpg files. The website also takes WebP, AVIF, GIF, BMP and SVG pictures.",
         "settingsTitle": "Settings",
         "settingsLanguage": "Language: {language}",
         "settingsDelete": "Secrets are deleted after about {time}.",

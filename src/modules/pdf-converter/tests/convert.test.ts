@@ -299,9 +299,9 @@ describe("which controls apply", () => {
         expect(appliesTo("fontSize", "text")).toBe(true);
     });
 
-    test("page numbers apply everywhere", () => {
+    test("page numbers apply to everything but a picture, which is one page", () => {
         for (const format of PDF_SOURCE_FORMATS) {
-            expect(appliesTo("pageNumbers", format)).toBe(true);
+            expect(appliesTo("pageNumbers", format)).toBe(format !== "image");
         }
     });
 

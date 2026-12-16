@@ -201,6 +201,12 @@ export function PdfConverterWorkbench({
                     filename: picked.name,
                     bytes: new Uint8Array(buffer),
                     options: effective,
+                    // Only a picture PDF cannot store needs the canvas code.
+                    redrawPicture: async (bytes, pictureFormat) => {
+                        const { redrawPicture } = await import("../domain/redraw-picture");
+
+                        return redrawPicture(bytes, pictureFormat);
+                    },
                 }),
             );
             toast.success(tToast("fileLoaded", { name: picked.name }));
@@ -402,10 +408,19 @@ export function PdfConverterWorkbench({
                                 <p className="text-muted-foreground text-xs">{t("summaryTitle")}</p>
                                 <ul className="flex flex-wrap items-center gap-1.5">
                                     {[
-                                        summary.layout === "slides"
-                                            ? t("summarySlides", { count: summary.units })
-                                            : t("summaryBlocks", { count: summary.units }),
-                                        t("summaryWords", { count: summary.words }),
+                                        // "1 block, 0 words" says nothing about a picture.
+                                        ...(summary.layout === "picture"
+                                            ? []
+                                            : [
+                                                  summary.layout === "slides"
+                                                      ? t("summarySlides", {
+                                                            count: summary.units,
+                                                        })
+                                                      : t("summaryBlocks", {
+                                                            count: summary.units,
+                                                        }),
+                                                  t("summaryWords", { count: summary.words }),
+                                              ]),
                                         ...(summary.tables > 0
                                             ? [t("summaryTables", { count: summary.tables })]
                                             : []),
@@ -517,6 +532,8 @@ function isInputProblem(reason: Extract<PdfConversionResult, { ok: false }>["rea
         reason === "unknown_format" ||
         reason === "legacy_office_format" ||
         reason === "not_a_package" ||
-        reason === "wrong_package"
+        reason === "wrong_package" ||
+        reason === "unsupported_picture" ||
+        reason === "too_many_pixels"
     );
 }

@@ -7,6 +7,7 @@ import { getToolById } from "../domain/tool-catalog";
 import { toolSourceLinks } from "../domain/tool-source";
 import type { ToolId } from "../types";
 import { ToolSourceMenu } from "./tool-source-menu";
+import { ToolSubtitle } from "./tool-subtitle";
 
 export type ToolHeaderBadge = {
     readonly label: string;
@@ -25,7 +26,7 @@ type ToolPageHeaderProps = {
  * beside it, the title, the subtitle, and the badges. Static — it renders in
  * the prerendered shell, so nothing per-request may be passed in.
  *
- * Below `sm` it folds to a title row and two lines of subtitle: on a 320px
+ * Below `sm` it folds to a title row and two lines of subtitle (a press opens the rest): on a 320px
  * phone the full version took the whole first screen and the workbench started
  * under the fold. The breadcrumb's job is done there by the sticky bar, and the
  * badges repeat what the workbench and the FAQ say.
@@ -72,9 +73,7 @@ export async function ToolPageHeader({ toolId, title, subtitle, badges }: ToolPa
                 <h1 className="text-xl leading-8 font-semibold tracking-tight max-sm:pr-11 sm:text-4xl sm:leading-10">
                     {title}
                 </h1>
-                <p className="text-muted-foreground line-clamp-2 text-[0.8125rem] leading-5 sm:line-clamp-none sm:text-base sm:leading-7">
-                    {subtitle}
-                </p>
+                <ToolSubtitle>{subtitle}</ToolSubtitle>
             </div>
 
             <ul className="hidden flex-wrap items-center gap-x-4 gap-y-1.5 sm:flex">

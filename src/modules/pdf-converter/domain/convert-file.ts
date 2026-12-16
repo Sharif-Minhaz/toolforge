@@ -1,4 +1,5 @@
 import { looksLikeLegacyOffice, looksLikeZip } from "@/modules/tools/domain/file-signature";
+import { detectImageFormat } from "@/modules/tools/domain/image-format";
 import { readPackage } from "@/modules/tools/domain/xml-package";
 
 import type { PdfConversionResult, PdfConverterOptions, SourceDocument } from "../types";
@@ -6,6 +7,7 @@ import { documentText } from "./blocks";
 import { MAX_PDF_SOURCE_BYTES } from "./constants";
 import { convertText, finishFlow } from "./convert";
 import { readDocx } from "./read-docx";
+import { readPicture, type PictureRedraw } from "./read-picture";
 import { readPptx } from "./read-pptx";
 import { readXlsx } from "./read-xlsx";
 import { unsupportedScriptsIn } from "./scripts";
@@ -29,6 +31,11 @@ export type PdfFileRequest = {
     readonly filename: string;
     readonly bytes: Uint8Array;
     readonly options: PdfConverterOptions;
+    /**
+     * Redraws a picture PDF cannot store. Only a browser has one; without it
+     * such a picture is refused by name rather than half-read.
+     */
+    readonly redrawPicture?: PictureRedraw;
 };
 
 export async function convertFile(request: PdfFileRequest): Promise<PdfConversionResult> {
@@ -50,6 +57,12 @@ export async function convertFile(request: PdfFileRequest): Promise<PdfConversio
     }
 
     const claimed = formatFromFilename(filename);
+
+    // A phone will hand over a photo with a hash for a name and no extension at
+    // all, so an unknown name is settled by the bytes before it is refused.
+    if (claimed === "image" || (claimed === null && detectImageFormat(bytes) !== null)) {
+        return readPicture(filename, bytes, request.redrawPicture ?? null);
+    }
 
     if (claimed === null) {
         return { ok: false, reason: "unknown_format" };

@@ -1,4 +1,4 @@
-import { formatFromFilename } from "@/modules/pdf-converter/domain/source-format";
+import { convertsWithoutBrowser } from "@/modules/pdf-converter/domain/source-format";
 import { absoluteUrl } from "@/modules/seo/domain/site";
 
 import {
@@ -497,17 +497,25 @@ async function attachFile(
     }
 
     const { ports, message, language } = context;
-    const document = message.document ?? message.reply_to_message?.document;
-
     const photo = message.photo ?? message.reply_to_message?.photo;
+    const converting = operation.tool.name === "toolforge_pdf_converter_convert";
+    const attached = message.document ?? message.reply_to_message?.document;
 
-    // The PDF converter reads documents, and a picture is not one. Said before
-    // the download, and instead of "send it as a file", which would not help.
+    // A photo sent as a photo has lost its metadata, which only matters to a tool
+    // that reads metadata. On a PDF page it is still the picture. Telegram lists
+    // its sizes smallest first, and always as JPEG.
+    const largest = photo?.at(-1);
+    const document =
+        attached ??
+        (converting && largest !== undefined
+            ? { file_id: largest.file_id, file_name: "photo.jpg" }
+            : undefined);
+
+    // Said before the download rather than after it.
     if (
-        operation.tool.name === "toolforge_pdf_converter_convert" &&
-        (document === undefined
-            ? photo !== undefined
-            : document.file_name !== undefined && formatFromFilename(document.file_name) === null)
+        converting &&
+        document?.file_name !== undefined &&
+        !convertsWithoutBrowser(document.file_name)
     ) {
         await reply(
             context,

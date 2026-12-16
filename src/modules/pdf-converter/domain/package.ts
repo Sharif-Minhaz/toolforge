@@ -7,6 +7,7 @@ import {
 } from "@/modules/tools/domain/xml-package";
 import type { EmbeddedImage } from "../types";
 import { MAX_PDF_IMAGE_BYTES } from "./constants";
+import { padPaletteAlpha } from "./png-alpha";
 
 /**
  * What every Open XML reader in this module needs beyond the ZIP and its XML,
@@ -154,7 +155,7 @@ export function embedPackageImage(pkg: XmlPackage, path: string): ImageEmbedResu
     return {
         ok: true,
         image: {
-            dataUri: bytesToDataUri(bytes, mediaType),
+            dataUri: bytesToDataUri(padPaletteAlpha(bytes), mediaType),
             widthPx: null,
             heightPx: null,
             alt: null,

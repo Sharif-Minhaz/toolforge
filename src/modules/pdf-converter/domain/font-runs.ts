@@ -122,6 +122,10 @@ export function requiredFontFamilies(document: SourceDocument): readonly PdfFont
         }
     };
 
+    if (document.layout === "picture") {
+        return [...families];
+    }
+
     if (document.layout === "slides") {
         for (const slide of document.slides) {
             for (const shape of slide.shapes) {

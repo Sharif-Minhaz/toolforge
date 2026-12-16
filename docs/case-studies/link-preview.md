@@ -37,7 +37,7 @@ the unit tests:
   list. They are `blocked_address` and `unresolved_host` now (rule 28).
 - **IPv6 literals were refused by accident.** `URL.hostname` keeps the brackets
   — `[::ffff:7f00:1]` — and `lookup` rejects them, so the refusal came from a
-  thrown resolver rather than from the guard. A *public* IPv6 literal would
+  thrown resolver rather than from the guard. A _public_ IPv6 literal would
   have been refused too. Literals now skip `lookup` and go straight to
   `guardAddresses`, and SNI is omitted for them (RFC 6066 forbids an address
   there).
@@ -53,14 +53,14 @@ refuses this" and "people report X does this" are different things to act on.
 
 Read in November 2026. What was contested, and which side the table takes:
 
-| Claim | Taken as | Why |
-| --- | --- | --- |
-| WhatsApp image limit 300 KB | **600 KB**, official | WhatsApp's link-preview page says 600 KB for the picture; 300 KB is its limit on how far into the HTML the head may end, misremembered |
-| X large card shows title and description | **Title over the image, no description**, reported | Headlines were cut in October 2023, briefly restored in January 2024, then cut again; nothing official describes the current card |
-| Facebook accepts WebP | **Undocumented, warning only** | Facebook's docs list JPEG, GIF and PNG for `og:image:type`, yet it renders WebP in practice. A first draft dropped the picture from the Facebook card; the Prothom Alo home page, serving a WebP `og:image`, would have been reported as broken on Facebook when it is not |
-| Discord limits in characters | **UTF-8 bytes**, official | Discord's docs say 70 and 350 bytes. A Bangla headline spends three bytes a letter, so it is cut at about twenty letters where every other card shows it whole |
-| Slack reads the first 32 KB | Reported, shown as a note | Widely repeated, not documented |
-| Google cuts titles at 60 characters | Reported, pixel-based in reality | About 580 px for titles, 920 px for descriptions; the counts are what those widths usually hold |
+| Claim                                    | Taken as                                           | Why                                                                                                                                                                                                                                                                        |
+| ---------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WhatsApp image limit 300 KB              | **600 KB**, official                               | WhatsApp's link-preview page says 600 KB for the picture; 300 KB is its limit on how far into the HTML the head may end, misremembered                                                                                                                                     |
+| X large card shows title and description | **Title over the image, no description**, reported | Headlines were cut in October 2023, briefly restored in January 2024, then cut again; nothing official describes the current card                                                                                                                                          |
+| Facebook accepts WebP                    | **Undocumented, warning only**                     | Facebook's docs list JPEG, GIF and PNG for `og:image:type`, yet it renders WebP in practice. A first draft dropped the picture from the Facebook card; the Prothom Alo home page, serving a WebP `og:image`, would have been reported as broken on Facebook when it is not |
+| Discord limits in characters             | **UTF-8 bytes**, official                          | Discord's docs say 70 and 350 bytes. A Bangla headline spends three bytes a letter, so it is cut at about twenty letters where every other card shows it whole                                                                                                             |
+| Slack reads the first 32 KB              | Reported, shown as a note                          | Widely repeated, not documented                                                                                                                                                                                                                                            |
+| Google cuts titles at 60 characters      | Reported, pixel-based in reality                   | About 580 px for titles, 920 px for descriptions; the counts are what those widths usually hold                                                                                                                                                                            |
 
 When a platform changes its cards, change the table and this one together.
 
@@ -68,7 +68,7 @@ When a platform changes its cards, change the table and this one together.
 
 There is no canvas on the server, and decoding an 8 MB JPEG to learn two
 numbers in its first kilobyte would pay for the whole picture to read its
-label. `domain/image-size.ts` reads PNG `IHDR`, GIF, BMP, the three WebP chunk
+label. `tools/domain/image-size.ts` reads PNG `IHDR`, GIF, BMP, the three WebP chunk
 types, the JPEG start-of-frame marker after a segment walk, and the largest
 AVIF `ispe` box.
 

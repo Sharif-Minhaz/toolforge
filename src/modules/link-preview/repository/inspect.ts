@@ -6,7 +6,7 @@ import { checkPublicUrl } from "@/modules/tools/domain/public-url";
 import { fetchRemoteImage, fetchRemotePicture } from "@/modules/tools/repository/remote-image";
 
 import { FAVICON_TYPES, MAX_FAVICON_BYTES, MAX_PREVIEW_IMAGE_BYTES } from "../domain/constants";
-import { readImageSize } from "../domain/image-size";
+import { readImageSize } from "@/modules/tools/domain/image-size";
 import { readPreviewTags } from "../domain/tags";
 import { faviconAddress, picturesToProbe } from "../domain/urls";
 import type {

@@ -320,6 +320,36 @@ describe("the PDF converter over the wire", () => {
         ).toEqual(["cjk"]);
     });
 
+    test("puts a PNG on a page, and names a picture it would need a browser for", async () => {
+        const png =
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        const made = await client.callTool({
+            name: "toolforge_pdf_converter_convert",
+            arguments: { filename: "dot.png", content: png, encoding: "base64" },
+        });
+
+        expect(made.isError).toBeFalsy();
+        expect(made.structuredContent).toMatchObject({
+            filename: "dot.pdf",
+            format: "image",
+            layout: "picture",
+            images: 1,
+        });
+
+        const refused = await client.callTool({
+            name: "toolforge_pdf_converter_convert",
+            arguments: {
+                filename: "dot.svg",
+                content: btoa("<svg xmlns='http://www.w3.org/2000/svg'/>"),
+                encoding: "base64",
+            },
+        });
+
+        expect((refused.structuredContent as { reason: string }).reason).toBe(
+            "unsupported_picture",
+        );
+    });
+
     test("refuses an Office package sent as plain text, by name", async () => {
         const result = await client.callTool({
             name: "toolforge_pdf_converter_convert",

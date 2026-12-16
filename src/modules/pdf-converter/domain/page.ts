@@ -62,6 +62,10 @@ export function resolveOrientation(
         return orientation;
     }
 
+    if (document.layout === "picture") {
+        return document.size.width > document.size.height ? "landscape" : "portrait";
+    }
+
     if (document.layout === "slides") {
         return document.slideWidthEmu >= document.slideHeightEmu ? "landscape" : "portrait";
     }

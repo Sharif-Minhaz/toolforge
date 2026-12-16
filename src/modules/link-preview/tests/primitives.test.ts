@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { DEFAULT_CHARSET, sniffCharset } from "@/modules/link-preview/domain/charset";
-import { readImageSize } from "@/modules/link-preview/domain/image-size";
+import { readImageSize } from "@/modules/tools/domain/image-size";
 import {
     clipGraphemes,
     clipUtf8Bytes,

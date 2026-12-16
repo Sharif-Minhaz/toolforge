@@ -1,6 +1,8 @@
+import type { PixelSize } from "@/modules/tools/types";
+
 /**
- * The seven notations this tool reads. Each is a *file* first — the four text
- * ones can also be pasted, which is what `PDF_PASTEABLE_FORMATS` below is for.
+ * What this tool reads. Each is a *file* first — the four text ones can also be
+ * pasted, which is what `PDF_PASTEABLE_FORMATS` below is for.
  *
  * `text` is plain text with no markup at all, and it is deliberately its own
  * format rather than Markdown with the parser turned off. Markdown would read a
@@ -12,6 +14,10 @@
  * binaries. `.doc`, `.ppt` and `.xls` are a different file format wearing a
  * similar extension, and the reader is told so by name rather than watching a
  * ZIP reader fail on bytes that were never a ZIP.
+ *
+ * `image` is one member rather than one per picture format. Every control and
+ * every layout decision is the same for a JPEG and a WebP; which of them it is
+ * matters only while it is being read, in `domain/read-picture.ts`.
  */
 export const PDF_SOURCE_FORMATS = [
     "text",
@@ -21,6 +27,7 @@ export const PDF_SOURCE_FORMATS = [
     "docx",
     "pptx",
     "xlsx",
+    "image",
 ] as const;
 
 export type PdfSourceFormat = (typeof PDF_SOURCE_FORMATS)[number];
@@ -177,7 +184,10 @@ export type Slide = {
 /**
  * What every reader produces and the renderer consumes.
  *
- * Two layouts rather than one, because a slide is not a long document with
+ * A picture is its own layout because it is neither of the others: it has no
+ * text to flow, and unlike a slide it takes the reader's page and margins.
+ *
+ * The other two are separate because a slide is not a long document with
  * page breaks in it: its shapes carry coordinates, and flattening them to a
  * flow would throw away the only thing that makes a deck look like the deck.
  */
@@ -195,6 +205,14 @@ export type SourceDocument =
           /** The deck's own page size, so the PDF keeps its aspect ratio. */
           readonly slideWidthEmu: number;
           readonly slideHeightEmu: number;
+      }
+    | {
+          readonly layout: "picture";
+          /** Always `null`: the picture's own filename is what names the PDF. */
+          readonly title: null;
+          readonly image: EmbeddedImage;
+          /** As drawn, so a phone photo stored sideways reports its upright size. */
+          readonly size: PixelSize;
       };
 
 /* ----------------------------------------------------------------- options --- */
@@ -261,6 +279,10 @@ export const PDF_FAILURE_REASONS = [
     "malformed_source",
     "no_content",
     "too_many_blocks",
+    // A picture PDF cannot store and nothing here could redraw: HEIC outside
+    // Safari, or anything but PNG and JPEG where there is no browser at all.
+    "unsupported_picture",
+    "too_many_pixels",
 ] as const;
 
 export type PdfFailureReason = (typeof PDF_FAILURE_REASONS)[number];

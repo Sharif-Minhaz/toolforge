@@ -29,7 +29,21 @@ const EXTENSIONS: Readonly<Record<string, PdfSourceFormat>> = {
     pptx: "pptx",
     xlsx: "xlsx",
     xlsm: "xlsx",
+    png: "image",
+    jpg: "image",
+    jpeg: "image",
+    jfif: "image",
+    webp: "image",
+    avif: "image",
+    gif: "image",
+    bmp: "image",
+    svg: "image",
+    heic: "image",
+    heif: "image",
 };
+
+/** The pictures that go into a PDF as they are, so no canvas is needed. */
+const EMBEDDED_PICTURE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "jfif"]);
 
 /**
  * The pre-2007 binaries, which are not ZIPs and never will be.
@@ -47,6 +61,27 @@ export function isLegacyOfficeExtension(filename: string): boolean {
 /** The format a filename claims, or `null` when the extension is not one of ours. */
 export function formatFromFilename(filename: string): PdfSourceFormat | null {
     return EXTENSIONS[fileExtensionOf(filename)] ?? null;
+}
+
+/**
+ * Whether a file of this name can be converted where there is no browser: the
+ * MCP endpoint and both bots. Every document can; of the pictures, only the two
+ * PDF stores natively.
+ */
+export function convertsWithoutBrowser(filename: string): boolean {
+    const format = formatFromFilename(filename);
+
+    return (
+        format !== null &&
+        (format !== "image" || EMBEDDED_PICTURE_EXTENSIONS.has(fileExtensionOf(filename)))
+    );
+}
+
+/** Formats whose bytes are not text, and so have to travel as Base64. */
+export function isBinaryFormat(
+    format: PdfSourceFormat,
+): format is "docx" | "pptx" | "xlsx" | "image" {
+    return format === "image" || isPackagedFormat(format);
 }
 
 export function isPackagedFormat(format: PdfSourceFormat): format is "docx" | "pptx" | "xlsx" {

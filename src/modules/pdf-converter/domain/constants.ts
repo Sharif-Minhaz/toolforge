@@ -94,6 +94,17 @@ export const MAX_PDF_SHEET_COLUMNS = 40;
  */
 export const MAX_PDF_IMAGE_BYTES = 4 * 1_024 * 1_024;
 
+/**
+ * Pixels in a picture that has to be unpacked to be read.
+ *
+ * A picked photograph is bounded by `MAX_PDF_SOURCE_BYTES` and goes in at full
+ * size, since it *is* the document. Bytes say little about the work, though: a
+ * flat PNG of 30 000 × 30 000 compresses to a few hundred kilobytes and unpacks
+ * to gigabytes. Fifty million covers a 48-megapixel phone. JPEG is exempt,
+ * because PDF stores it as it is and nothing here ever unpacks one.
+ */
+export const MAX_PDF_PICTURE_PIXELS = 50_000_000;
+
 /* ------------------------------------------------------------------- fonts --- */
 
 /** Where the lazily-fetched font pack lives on this origin. */

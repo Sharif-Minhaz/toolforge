@@ -38,7 +38,7 @@ import { unsupportedScriptsIn } from "./scripts";
 /**
  * Which controls the reader is actually looking at.
  *
- * Nine options and six formats, and most pairs are meaningless: a deck has no
+ * Ten options and eight formats, and most pairs are meaningless: a deck has no
  * page size to choose because the page *is* the slide, and a workbook has no
  * links to print. One predicate rather than a table per surface, so the panel
  * that disables a control and the tests that assert it cannot drift apart.
@@ -49,6 +49,9 @@ export function appliesTo(option: keyof PdfConverterOptions, format: PdfSourceFo
     // Plain text has no markup at all, so it has no pictures to include, no
     // links to print, and no table whose header could repeat.
     const plain = format === "text";
+    // A picture is placed on a page and that is all: it has a page size, a
+    // direction and margins, and nothing inside it to set.
+    const picture = format === "image";
 
     switch (option) {
         // A slide is a fixed rectangle with things placed on it. Re-flowing one
@@ -57,25 +60,29 @@ export function appliesTo(option: keyof PdfConverterOptions, format: PdfSourceFo
         case "pageSize":
         case "orientation":
         case "margin":
-        case "fontSize":
             return !slides;
 
+        case "fontSize":
+            return !slides && !picture;
+
+        // A picture is always one page, and "1 / 1" under a photo is noise.
         case "pageNumbers":
-            return true;
+            return !picture;
 
         case "includeImages":
             // Nothing here reads pictures out of a workbook: a chart is a
             // drawing part rather than an image, and there is no way to draw one.
-            return !sheet && !plain;
+            // And leaving the picture out of a picture leaves nothing.
+            return !sheet && !plain && !picture;
 
         case "showLinkUrls":
-            return !sheet && !plain;
+            return !sheet && !plain && !picture;
 
         case "includeSpeakerNotes":
             return slides;
 
         case "repeatHeaderRow":
-            return !slides && !plain;
+            return !slides && !plain && !picture;
 
         case "separateSheets":
             return sheet;
@@ -204,8 +211,8 @@ export function finishFlow(input: FlowInput): PdfConversionResult {
 /* --------------------------------------------------------------- describe --- */
 
 export type DocumentSummary = {
-    readonly layout: "flow" | "slides";
-    /** Blocks for a flowed document, slides for a deck. */
+    readonly layout: SourceDocument["layout"];
+    /** Blocks for a flowed document, slides for a deck, one for a picture. */
     readonly units: number;
     readonly words: number;
     readonly tables: number;
@@ -221,6 +228,10 @@ export type DocumentSummary = {
  * to notice.
  */
 export function describeDocument(document: SourceDocument): DocumentSummary {
+    if (document.layout === "picture") {
+        return { layout: "picture", units: 1, words: 0, tables: 0, images: 1 };
+    }
+
     if (document.layout === "slides") {
         const shapes = document.slides.flatMap((slide) => slide.shapes);
 

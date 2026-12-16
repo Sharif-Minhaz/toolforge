@@ -502,6 +502,13 @@ const TOOLS: readonly Tool[] = [
             "slides to pdf",
             "document converter",
             "office to pdf",
+            "image to pdf",
+            "picture to pdf",
+            "photo to pdf",
+            "jpg to pdf",
+            "png to pdf",
+            "webp to pdf",
+            "svg to pdf",
         ],
     },
     {

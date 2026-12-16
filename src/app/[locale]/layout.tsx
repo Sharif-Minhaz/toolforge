@@ -750,6 +750,10 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
     return (
         <html
             lang={locale}
+            // Next 16 leaves `scroll-behavior: smooth` on during navigation unless
+            // this is here, and an animated jump to the top is cancelled by the
+            // page swapping under it: a new tool opened at the old scroll depth.
+            data-scroll-behavior="smooth"
             suppressHydrationWarning
             className={`${FONT_VARIABLES} h-full antialiased`}
         >

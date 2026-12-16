@@ -7,7 +7,7 @@ import { convertText, describeDocument } from "@/modules/pdf-converter/domain/co
 import { convertFile } from "@/modules/pdf-converter/domain/convert-file";
 import { renderPdfBytes } from "@/modules/pdf-converter/domain/engine";
 import { preparePdf } from "@/modules/pdf-converter/domain/prepare";
-import { formatFromFilename, isPackagedFormat } from "@/modules/pdf-converter/domain/source-format";
+import { formatFromFilename, isBinaryFormat } from "@/modules/pdf-converter/domain/source-format";
 import type { PdfPasteableFormat } from "@/modules/pdf-converter/types";
 import {
     pdfMarginSchema,
@@ -19,8 +19,9 @@ import { defineMcpTool } from "../domain/define-tool";
 import { refuse, refuseWithReason, succeed } from "../domain/result";
 
 /**
- * Word, PowerPoint, Excel, HTML, Markdown and MDX to PDF, for a caller with no
- * browser.
+ * Word, PowerPoint, Excel, HTML, Markdown, MDX and PNG or JPEG pictures to PDF,
+ * for a caller with no browser. Any other picture has to be redrawn on a canvas
+ * first, so it is refused here as `unsupported_picture` and converts on the page.
  *
  * The tool qualifies for an adapter under `CLAUDE.md` rule 20 without an
  * argument: nothing in the pipeline needs a canvas, a worker, a cookie or
@@ -85,7 +86,7 @@ export const pdfConverterConvertTool = defineMcpTool({
     verb: "convert",
     title: "Convert a document to PDF",
     description:
-        "Turn a Word (.docx), PowerPoint (.pptx), Excel (.xlsx), plain text (.txt), HTML, Markdown or MDX document into a PDF with real, selectable text — not a picture of the page. The format is taken from `filename`, so pass a real one, and note that `.txt` is read literally rather than as Markdown. Office packages must arrive base64-encoded; the four text notations may be sent as plain text. Returns the PDF as base64 along with what was read and anything that had to be left out: pictures PDF cannot store, sheets or rows cut at a ceiling, and scripts there is no bundled font for (Latin, Greek, Cyrillic and Bengali are covered; CJK, Arabic, Hebrew, Devanagari and Thai are not).",
+        "Turn a Word (.docx), PowerPoint (.pptx), Excel (.xlsx), plain text (.txt), HTML, Markdown or MDX document into a PDF with real, selectable text — not a picture of the page — or put one PNG or JPEG picture on a page turned to match it. The format is taken from `filename`, so pass a real one, and note that `.txt` is read literally rather than as Markdown. Office packages and pictures must arrive base64-encoded; the four text notations may be sent as plain text. Returns the PDF as base64 along with what was read and anything that had to be left out: pictures PDF cannot store, sheets or rows cut at a ceiling, and scripts there is no bundled font for (Latin, Greek, Cyrillic and Bengali are covered; CJK, Arabic, Hebrew, Devanagari and Thai are not).",
     kind: "offline",
     inputSchema: z.object({
         filename: z
@@ -98,17 +99,21 @@ export const pdfConverterConvertTool = defineMcpTool({
         content: z
             .string()
             .max(MAX_MCP_PDF_SOURCE_BYTES * 2)
-            .describe("The document itself: base64 for .docx/.pptx/.xlsx, plain text otherwise"),
+            .describe(
+                "The document itself: base64 for .docx/.pptx/.xlsx/.png/.jpg, plain text otherwise",
+            ),
         encoding: z
             .enum(["utf-8", "base64"])
             .default("utf-8")
-            .describe("How `content` is encoded. Office packages are always `base64`"),
+            .describe("How `content` is encoded. Office packages and pictures are always `base64`"),
         pageSize: pdfPageSizeSchema
             .default(DEFAULT_PDF_OPTIONS.pageSize)
             .describe("Ignored for a presentation, which brings its own page size"),
         orientation: pdfOrientationSchema
             .default(DEFAULT_PDF_OPTIONS.orientation)
-            .describe("`auto` turns the page sideways for a wide table and leaves prose upright"),
+            .describe(
+                "`auto` turns the page sideways for a wide table or a wide picture and leaves prose upright",
+            ),
         margin: pdfMarginSchema.default(DEFAULT_PDF_OPTIONS.margin).describe("Page margins"),
         fontSize: z
             .number()
@@ -148,19 +153,33 @@ export const pdfConverterConvertTool = defineMcpTool({
         if (format === null) {
             return refuseWithReason("PDF Converter", "unknown_format", {
                 filename,
-                readable: [".docx", ".pptx", ".xlsx", ".txt", ".html", ".md", ".mdx"],
+                readable: [
+                    ".docx",
+                    ".pptx",
+                    ".xlsx",
+                    ".txt",
+                    ".html",
+                    ".md",
+                    ".mdx",
+                    ".png",
+                    ".jpg",
+                ],
             });
         }
 
-        if (isPackagedFormat(format) && encoding !== "base64") {
+        if (isBinaryFormat(format) && encoding !== "base64") {
             // `reason` is repeated inside `data` on purpose: that is where
             // `refuseWithReason` puts it, and a client reading one refusal of
             // this tool should not have to read the next one differently.
-            return refuse("binary_required", "An Office package has to be sent base64-encoded.", {
-                reason: "binary_required",
-                filename,
-                format,
-            });
+            return refuse(
+                "binary_required",
+                "An Office package or a picture has to be sent base64-encoded.",
+                {
+                    reason: "binary_required",
+                    filename,
+                    format,
+                },
+            );
         }
 
         const bytes = encoding === "base64" ? base64ToBytes(content) : null;

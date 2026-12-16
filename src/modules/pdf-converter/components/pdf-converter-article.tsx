@@ -3,7 +3,16 @@ import { getTranslations } from "next-intl/server";
 import { ArticleSection, PROSE } from "@/modules/tools/components/article-section";
 import { FaqAccordion, type FaqEntry } from "@/modules/tools/components/faq-accordion";
 
-const FAQ_KEYS = ["text", "server", "doc", "fidelity", "scripts", "charts", "size"] as const;
+const FAQ_KEYS = [
+    "text",
+    "server",
+    "doc",
+    "pictures",
+    "fidelity",
+    "scripts",
+    "charts",
+    "size",
+] as const;
 
 /** Shared by the FAQ section and the page's structured data, so they cannot drift. */
 export async function getPdfConverterFaqEntries(): Promise<FaqEntry[]> {

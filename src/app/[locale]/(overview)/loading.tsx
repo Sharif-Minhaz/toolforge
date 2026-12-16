@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function OverviewLoading() {
     return (
         <div className="flex flex-col gap-7 sm:gap-12 lg:gap-16" aria-hidden="true">
-            <section className="bg-card/60 ring-border/70 rounded-3xl px-4 py-5 ring-1 ring-inset sm:px-10 sm:py-14 lg:py-16">
+            <section className="bg-card/60 ring-border/70 rounded-3xl px-4 pt-5 pb-24 ring-1 ring-inset sm:px-10 sm:py-14 lg:py-16">
                 <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center lg:gap-12">
                     <div className="flex min-w-0 flex-col gap-3.5 sm:gap-6">
                         <Skeleton className="h-6 w-56 rounded-full" />

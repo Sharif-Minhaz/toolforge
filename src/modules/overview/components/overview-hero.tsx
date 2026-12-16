@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { ToolForgeMark } from "@/components/brand/toolforge-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { FadeIn } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,18 @@ export async function OverviewHero() {
                 <div className="animate-drift absolute -right-16 -bottom-32 size-96 rounded-full bg-[radial-gradient(circle,var(--brand-cyan),transparent_65%)] opacity-16 blur-3xl" />
             </div>
 
+            {/* A phone gets the same colours from things painted once and never
+                again: two plain gradients, the grid and the mark. No blur, no
+                animation, nothing for a scroll frame to redo. */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(100%_70%_at_0%_0%,color-mix(in_oklab,var(--brand-violet)_32%,transparent),transparent),radial-gradient(90%_70%_at_100%_100%,color-mix(in_oklab,var(--brand-cyan)_26%,transparent),transparent)] md:hidden"
+            >
+                <div className="bg-grid absolute inset-0 [--grid-size:2rem]" />
+                <div className="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-[var(--brand-violet)] to-transparent" />
+                <ToolForgeMark className="absolute -right-4 bottom-10 size-24 opacity-45" />
+            </div>
+
             <div className="grid gap-10 px-4 py-5 sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-12 lg:py-16">
                 <FadeIn className="flex min-w-0 flex-col items-start gap-3.5 sm:gap-6">
                     <span className="bg-background/70 text-muted-foreground ring-border/70 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset md:backdrop-blur">
@@ -45,7 +58,9 @@ export async function OverviewHero() {
 
                     <h1 className="text-[1.625rem] leading-[1.15] font-semibold tracking-tight sm:text-5xl sm:leading-[1.08] lg:text-[3.25rem]">
                         {t("titleLead")}{" "}
-                        <span className="md:text-gradient">{t("titleAccent")}</span>
+                        <span className="max-md:text-primary md:text-gradient">
+                            {t("titleAccent")}
+                        </span>
                     </h1>
 
                     <p className="text-muted-foreground max-w-xl text-sm leading-6 sm:text-base sm:leading-7">
@@ -87,7 +102,7 @@ export async function OverviewHero() {
                     </div>
                 </FadeIn>
 
-                {/* Illustration, not information: a phone goes straight to the tools. */}
+                {/* A phone gets the one-line version at the foot of the card. */}
                 <FadeIn delay={0.1} className="hidden w-full min-w-0 sm:block">
                     <div className="bg-background/70 ring-border/80 md:panel-sheen rounded-2xl p-4 ring-1 ring-inset md:backdrop-blur-xl">
                         <div className="flex items-center gap-2 pb-3">
@@ -117,6 +132,21 @@ export async function OverviewHero() {
                     </div>
                 </FadeIn>
             </div>
+
+            <p className="border-border/70 bg-background/60 flex items-center gap-2 border-t px-4 py-2.5 sm:hidden">
+                <span
+                    aria-hidden="true"
+                    className="size-1.5 shrink-0 rounded-full bg-[var(--color-success)]"
+                />
+                <span className="sr-only">{t("previewLabel")}</span>
+                <code className="text-muted-foreground min-w-0 truncate font-mono text-[0.6875rem] select-all">
+                    <Suspense
+                        fallback={<span className="invisible">{SAMPLE_UUID_PLACEHOLDER}</span>}
+                    >
+                        <SampleUuid />
+                    </Suspense>
+                </code>
+            </p>
         </section>
     );
 }

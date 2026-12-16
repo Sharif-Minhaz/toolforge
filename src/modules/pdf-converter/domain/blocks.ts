@@ -131,6 +131,10 @@ export function dropEmptyBlocks(blocks: readonly DocBlock[]): readonly DocBlock[
  * mistaken for a single token.
  */
 export function documentText(document: SourceDocument): string {
+    if (document.layout === "picture") {
+        return "";
+    }
+
     if (document.layout === "slides") {
         return document.slides
             .flatMap((slide) => [

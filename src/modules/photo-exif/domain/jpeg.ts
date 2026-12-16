@@ -1,6 +1,11 @@
 import type { ContainerRewrite, MetadataKind, StripOptions } from "../types";
 import { UPRIGHT_ORIENTATION } from "./constants";
-import { buildOrientationTiff, EXIF_HEADER, hasExifHeader, readOrientation } from "./tiff";
+import {
+    EXIF_HEADER,
+    hasExifHeader,
+    readOrientation,
+} from "@/modules/tools/domain/exif-orientation";
+import { buildOrientationTiff } from "./tiff";
 
 const SOI = 0xd8;
 const EOI = 0xd9;

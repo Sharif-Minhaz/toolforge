@@ -431,8 +431,8 @@
                 "bn": "নথি থেকে PDF"
             },
             "description": {
-                "en": "Turn Word, PowerPoint, Excel, plain text, HTML, Markdown or MDX into a PDF with real, selectable text.",
-                "bn": "Word, PowerPoint, Excel, সাধারণ লেখা, HTML, Markdown বা MDX-কে সত্যিকারের নির্বাচনযোগ্য লেখাসহ PDF-এ পরিণত করুন।"
+                "en": "Turn Word, PowerPoint, Excel, pictures, plain text, HTML, Markdown or MDX into a PDF. Text stays real and selectable.",
+                "bn": "Word, PowerPoint, Excel, ছবি, সাধারণ লেখা, HTML, Markdown বা MDX-কে PDF-এ পরিণত করুন। লেখা সত্যিকারের ও নির্বাচনযোগ্য থাকে।"
             },
             "operations": [
                 "toolforge_pdf_converter_convert"

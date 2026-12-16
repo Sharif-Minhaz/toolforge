@@ -1,6 +1,7 @@
 import type { ContainerRewrite, MetadataBlocks, MetadataKind, StripOptions } from "../types";
 import { UPRIGHT_ORIENTATION } from "./constants";
-import { buildOrientationTiff, readOrientation, tiffOf } from "./tiff";
+import { readOrientation, tiffOf } from "@/modules/tools/domain/exif-orientation";
+import { buildOrientationTiff } from "./tiff";
 
 const HEADER_LENGTH = 12;
 

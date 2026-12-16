@@ -37,12 +37,29 @@ const ACCEPTED_FILES = [
     ".md",
     ".markdown",
     ".mdx",
+    // No HEIC, on purpose: an iPhone converts its photos to JPEG for a picker that
+    // does not list it, and hands over the HEIC for one that does.
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".avif",
+    ".gif",
+    ".bmp",
+    ".svg",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "text/plain",
     "text/html",
     "text/markdown",
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "image/avif",
+    "image/gif",
+    "image/bmp",
+    "image/svg+xml",
 ].join(",");
 
 type FilePickerProps = {
@@ -138,7 +155,10 @@ export function FilePicker({ file, reading, error, onFile, onClear }: FilePicker
                         </div>
                     </>
                 ) : (
-                    <div className="flex min-w-0 flex-col items-center gap-1.5">
+                    // `w-full` is what bounds the name: centred in a column, this box
+                    // is otherwise as wide as its longest line, and a phone's
+                    // screenshot name ran out of both sides of the picker.
+                    <div className="flex w-full min-w-0 flex-col items-center gap-1.5">
                         {reading ? (
                             <IconLoader2
                                 className="text-primary size-6 animate-spin"
@@ -152,7 +172,10 @@ export function FilePicker({ file, reading, error, onFile, onClear }: FilePicker
                                 aria-hidden="true"
                             />
                         )}
-                        <p className="max-w-full truncate text-[0.9375rem] leading-[1.4] font-medium">
+                        <p
+                            title={file.name}
+                            className="line-clamp-2 w-full text-[0.9375rem] leading-[1.4] font-medium break-all"
+                        >
                             {file.name}
                         </p>
                         <ByteSize

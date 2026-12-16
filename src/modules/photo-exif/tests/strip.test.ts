@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { DEFAULT_STRIP_OPTIONS } from "@/modules/photo-exif/domain/constants";
 import { readPhotoMetadata } from "@/modules/photo-exif/domain/read";
 import { stripPhoto } from "@/modules/photo-exif/domain/strip";
-import { readOrientation } from "@/modules/photo-exif/domain/tiff";
+import { readOrientation } from "@/modules/tools/domain/exif-orientation";
 import type { StripSuccess } from "@/modules/photo-exif/types";
 
 import {

@@ -697,6 +697,52 @@ function buildSlidesDefinition(
     };
 }
 
+/* --------------------------------------------------------------- picture --- */
+
+/** CSS pixels to points: the size a picture is on a screen is its size on paper. */
+const POINTS_PER_PIXEL = 0.75;
+
+/**
+ * One picture in the middle of one page.
+ *
+ * Shrunk to fit inside the margins and never enlarged, so an icon stays sharp.
+ * The side margin is used on all four sides: the deeper bottom one exists for a
+ * page number, and a single picture has none.
+ */
+function buildPictureDefinition(
+    document: Extract<SourceDocument, { layout: "picture" }>,
+    options: PdfConverterOptions,
+): TDocumentDefinitions {
+    const landscape = resolveOrientation(options.orientation, document) === "landscape";
+    const page = orientedSize(pageSizePoints(options.pageSize), landscape);
+    const [margin] = marginPoints(options.margin);
+    const scale = Math.min(
+        POINTS_PER_PIXEL,
+        (page.width - margin * 2) / document.size.width,
+        (page.height - margin * 2) / document.size.height,
+    );
+    const width = document.size.width * scale;
+    const height = document.size.height * scale;
+
+    return {
+        pageSize: { width: page.width, height: page.height },
+        pageMargins: [0, 0, 0, 0],
+        content: [
+            {
+                image: document.image.dataUri,
+                // `fit` rather than `width` and `height`: for a photo stored on
+                // its side the engine reads those two before turning it, and
+                // `fit` after.
+                fit: [width, height],
+                absolutePosition: {
+                    x: round((page.width - width) / 2),
+                    y: round((page.height - height) / 2),
+                },
+            },
+        ],
+    };
+}
+
 /* ------------------------------------------------------------------ entry --- */
 
 export function buildDocDefinition(
@@ -704,9 +750,14 @@ export function buildDocDefinition(
     options: PdfConverterOptions,
     labels: PdfLabels = DEFAULT_PDF_LABELS,
 ): TDocumentDefinitions {
-    return document.layout === "slides"
-        ? buildSlidesDefinition(document, options, labels)
-        : buildFlowDefinition(document, options);
+    switch (document.layout) {
+        case "slides":
+            return buildSlidesDefinition(document, options, labels);
+        case "picture":
+            return buildPictureDefinition(document, options);
+        case "flow":
+            return buildFlowDefinition(document, options);
+    }
 }
 
 /** Two decimal places. A point is small; a float's tail is noise in a diff. */

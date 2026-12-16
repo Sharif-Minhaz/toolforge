@@ -197,7 +197,11 @@ files from their own fields; a QR code is an SVG document.
 
 `photo_exif`, `hex_editor` and `pdf_converter` read a file. Telegram **recompresses
 a photo** and removes its metadata, so a photo sent as a photo would report "no
-EXIF"; the bot asks for it as a file instead. Discord offers an attachment
+EXIF"; the bot asks for it as a file instead. `pdf_converter` is the exception: a
+page only needs the picture, so it takes the largest size of a photo sent as a
+photo. Both bots convert PNG and JPEG and refuse other pictures before the
+download, because redrawing those needs a browser
+([`pdf-converter.md`](pdf-converter.md#a-picture-is-a-page-with-one-thing-on-it)). Discord offers an attachment
 option. Downloads are capped at 2 MiB, and Discord's are fetched only from
 `cdn.discordapp.com` / `media.discordapp.net` over https with no redirects
 (rule 11), even though the URL arrives inside a signed interaction.

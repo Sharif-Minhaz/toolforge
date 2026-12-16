@@ -43,8 +43,9 @@ subtitle and a row of badges.
 - **Spacing is written phone first:** page stack `gap-5 sm:gap-10 lg:gap-12`, workbench
   card `[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]`, its content
   `gap-4 sm:gap-6`, a plain panel `p-3 sm:p-5`. The skeleton takes the same classes.
-- **`ToolPageHeader` folds** to a title row and two subtitle lines. Nothing a reader
-  needs may live only in the badges or the end of the subtitle.
+- **`ToolPageHeader` folds** to a title row and two subtitle lines. A subtitle that does
+  not fit ends in "See more"; a press on the paragraph opens it and another closes it
+  (`tool-subtitle.tsx`). Nothing a reader needs may live only in the badges.
 - **Labels in a segmented control wrap, never truncate:** `min-h-10` rather than `h-10`,
   `min-w-0` on the button. Tabs get the same from `globals.css`.
 - **A toolbar with two or more buttons** beside a `StepLabel` takes `max-sm:flex-wrap`.
@@ -183,6 +184,15 @@ unless the button is at the bottom of its step, in which case a second
 stays on screen above the progress line, rather than scrolling the line to the
 top and the button off it).
 
+### A new page opens at its top
+
+`globals.css` sets `scroll-behavior: smooth` for in-page anchors. Next.js 16 no
+longer switches that off while it navigates unless `<html>` carries
+`data-scroll-behavior="smooth"`, so its jump to the top became an animation, and
+the page swap or the drawer closing cancelled it. On a 360px screen, opening a tool
+from 2122px down left the reader at 2122px. Keep the attribute for as long as the
+CSS is smooth; Back still returns to the old position.
+
 ### Never scroll to a destination that can turn out empty
 
 The Domain Inspector and the Port Scanner both scroll when the scan _starts_,
@@ -229,8 +239,10 @@ the answer would have been.**
 - No glows, radial washes, blurred blobs, gradient text, frosted glass, hover lifts or
   `hover:scale`. Depth comes from surface steps and hairline borders; hover is a colour step.
   The one exception is the home hero banner (`overview-hero.tsx`), which keeps its grid,
-  aurora blobs, `text-gradient` headline, frosted preview and tracked preview label; the
-  decoration renders **from `md` up only**.
+  aurora blobs, `text-gradient` headline, frosted preview and tracked preview label, **from
+  `md` up only**. Below `md` it has its own still version: two plain radial gradients, the
+  grid, a faded mark, a solid `--primary` accent in the headline and a one-line sample UUID
+  along the foot. Each is painted once; keep it that way.
 - Nothing that repaints per scroll frame below `md`: no `backdrop-blur`, animated blurred
   layers or gradient text on phones. They make scrolling stutter; the mobile header is solid
   for the same reason. Gate decoration with `md:` (`md:text-gradient`, `md:backdrop-blur`).

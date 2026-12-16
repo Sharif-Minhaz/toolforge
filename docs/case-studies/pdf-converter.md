@@ -1,17 +1,17 @@
 # Document to PDF
 
-`src/modules/pdf-converter/`. Seven formats in — plain text, HTML, Markdown,
-MDX, `.docx`, `.pptx`, `.xlsx` — and a PDF out, laid out as real text in the
-reader's own tab.
+`src/modules/pdf-converter/`. Eight formats in — plain text, HTML, Markdown,
+MDX, `.docx`, `.pptx`, `.xlsx` and pictures — and a PDF out, laid out as real
+text in the reader's own tab.
 
 The shape is [`../patterns/format-conversion.md`](../patterns/format-conversion.md)
-stretched further than any other tool here stretches it: five readers, one
-document model, two renderers, and an engine at the end that only runs where
+stretched further than any other tool here stretches it: six readers, one
+document model, three renderers, and an engine at the end that only runs where
 there is a font to run it with. Everything below is what that cost.
 
 ---
 
-## The seam is HTML, and four of the seven formats meet at it
+## The seam is HTML, and four of the eight formats meet at it
 
 Markdown becomes HTML through Marked. MDX becomes Markdown and then HTML. A
 Word document becomes HTML through Mammoth. HTML is already HTML. One reader —
@@ -19,9 +19,10 @@ Word document becomes HTML through Mammoth. HTML is already HTML. One reader —
 one answer to "what does a nested list inside a table cell become", instead of
 four answers that agree until somebody changes one.
 
-Three formats stay out of that path, each for its own reason: a workbook is a
-grid, a deck is a set of boxes at coordinates, and plain text is the subject of
-the next section.
+Four formats stay out of that path, each for its own reason: a workbook is a
+grid, a deck is a set of boxes at coordinates, a picture has
+[a section of its own](#a-picture-is-a-page-with-one-thing-on-it), and plain
+text is the subject of the next section.
 
 Decision tree 44 was applied twice with different answers, and both are worth
 recording:
@@ -173,6 +174,36 @@ reason**, never hidden: a control that vanishes between two documents is a
 control somebody hunts for. `appliesTo(option, format)` in `domain/convert.ts` is
 the single predicate, shared by the panel, the coercion an MCP call goes
 through, and the tests.
+
+---
+
+## A picture is a page with one thing on it
+
+One picture makes one page: centred, shrunk to the margins, never enlarged past
+its own size, and the page turns to match its shape unless the reader chose an
+orientation. `appliesTo` leaves it page size, orientation and margin.
+
+**PDF stores PNG and JPEG, so those two are never redrawn.** The bytes go in as
+they are, with no second compression, and that is also why they are the only two
+that work over MCP and in the bots. Everything else goes through a
+`PictureRedraw` that the workbench passes in (`domain/redraw-picture.ts`); with
+none passed, the answer is `unsupported_picture`. Photographic formats come back
+as JPEG on white, drawings as PNG with their transparency kept.
+
+- **The bytes decide the format, not the name.** A `.png` holding a JPEG is
+  common. SVG is the exception, because it is text and has no signature.
+- **The ceiling is in pixels, and it is checked from the header.** A small PNG can
+  unpack to hundreds of megabytes, so `MAX_PDF_PICTURE_PIXELS` is asked before
+  anything is decoded. JPEG is exempt: it is embedded without being unpacked.
+- **A phone stores an upright photo on its side.** The EXIF orientation decides
+  which way the page turns, so it is read before the page is laid out.
+- **`png-js` 1.1.0 loses a colour.** Given a 256-colour palette with a shorter
+  transparency list, it fills the list to 255 entries and the last colour turns
+  invisible. pngquant and TinyPNG write exactly such files. `domain/png-alpha.ts`
+  completes the list first, for full palettes only: on a smaller one, a list
+  longer than the palette makes a strict decoder drop the transparency.
+- **HEIC is left out of the file picker on purpose.** Only Safari can open it, and
+  an iPhone asked for JPEG converts the photo itself.
 
 ---
 

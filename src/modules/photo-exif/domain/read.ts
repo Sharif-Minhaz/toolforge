@@ -14,7 +14,7 @@ import {
 import { MAX_PHOTO_BYTES, MAX_TAG_TEXT_LENGTH } from "./constants";
 import { detectPhotoFormat } from "./format";
 import { readJpegComments } from "./jpeg";
-import { EXIF_HEADER } from "./tiff";
+import { EXIF_HEADER } from "@/modules/tools/domain/exif-orientation";
 import { webpBlocks } from "./webp";
 
 type RawGroups = Partial<Record<string, Record<string, unknown>>>;

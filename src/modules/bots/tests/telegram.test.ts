@@ -490,7 +490,46 @@ describe("the Telegram handler", () => {
         expect(messages(second.sent)[0]?.text).toContain("attack at dawn");
     });
 
-    test("a picture given to the PDF converter is told what it reads", async () => {
+    test("a photo sent as a photo still reaches the PDF converter, at its largest", async () => {
+        const { ports, sent } = build({});
+        const fetched: string[] = [];
+        let received: Record<string, unknown> = {};
+
+        await handleTelegramUpdate(
+            telegramUpdateSchema.parse({
+                update_id: 3,
+                message: {
+                    message_id: 52,
+                    from: { id: 7, language_code: "en" },
+                    chat: { id: 7, type: "private" },
+                    caption: "/pdf_converter",
+                    photo: [{ file_id: "small" }, { file_id: "large" }],
+                },
+            }),
+            {
+                ...ports,
+                api: {
+                    ...ports.api,
+                    download: async (fileId) => {
+                        fetched.push(fileId);
+
+                        return new Uint8Array([0xff, 0xd8, 0xff]);
+                    },
+                },
+                run: async (operation, person, args) => {
+                    received = args;
+
+                    return ports.run(operation, person, args);
+                },
+            },
+        );
+
+        expect(fetched).toEqual(["large"]);
+        expect(received).toMatchObject({ filename: "photo.jpg", encoding: "base64" });
+        expect(messages(sent)[0]?.text ?? "").not.toContain("compressed");
+    });
+
+    test("a picture only a browser can open is told what the converter reads", async () => {
         const { ports, sent } = build({});
 
         await handleTelegramUpdate(
@@ -501,7 +540,7 @@ describe("the Telegram handler", () => {
                     from: { id: 7, language_code: "en" },
                     chat: { id: 7, type: "private" },
                     caption: "/pdf_converter",
-                    document: { file_id: "f", file_name: "cats.jpg" },
+                    document: { file_id: "f", file_name: "cats.webp" },
                 },
             }),
             ports,

@@ -1,4 +1,4 @@
-import { formatFromFilename } from "@/modules/pdf-converter/domain/source-format";
+import { convertsWithoutBrowser } from "@/modules/pdf-converter/domain/source-format";
 import { absoluteUrl } from "@/modules/seo/domain/site";
 
 import {
@@ -191,11 +191,11 @@ async function handleCommand(
 
         const filename = attached.filename;
 
-        // The PDF converter reads documents; say what it reads before fetching.
+        // The PDF converter reads some files and not others; say which before fetching.
         if (
             operation.tool.name === "toolforge_pdf_converter_convert" &&
             filename !== undefined &&
-            formatFromFilename(filename) === null
+            !convertsWithoutBrowser(filename)
         ) {
             return say(chrome(language, "unreadableDocument", { command: operation.command }));
         }
