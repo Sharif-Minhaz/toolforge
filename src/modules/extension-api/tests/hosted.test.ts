@@ -5,6 +5,7 @@ import {
     HOSTED_REFUSALS,
     HOSTED_STATUS,
     hostedRequestSchema,
+    hostedUrl,
     listHosted,
     MAX_HOSTED_PER_SERVICE,
     removeHosted,
@@ -285,5 +286,32 @@ describe("the request's shape", () => {
         expect(HOSTED_STATUS.quota_exhausted).toBe(429);
         expect(HOSTED_STATUS.not_owner).toBe(403);
         expect(HOSTED_STATUS.storage_unavailable).toBe(503);
+    });
+});
+
+describe("hostedUrl", () => {
+    const SITE = "https://tools.example.com";
+
+    test.each([
+        ["json-server", "https://json.example.com/abc"],
+        ["graphql-server", "https://gql.example.com/abc"],
+        ["mock-server", "https://mock.example.com/abc"],
+    ] as const)("%s answers on its own subdomain, as the site shows it", (service, expected) => {
+        expect(hostedUrl(service, "abc", SITE, "tools.example.com", "example.com")).toBe(expected);
+    });
+
+    test("falls back to the path where no subdomain can answer", () => {
+        expect(
+            hostedUrl(
+                "json-server",
+                "abc",
+                "http://localhost:3000",
+                "localhost:3000",
+                "example.com",
+            ),
+        ).toBe("http://localhost:3000/j/abc");
+        expect(hostedUrl("json-server", "abc", SITE, "tools.example.com", null)).toBe(
+            `${SITE}/j/abc`,
+        );
     });
 });

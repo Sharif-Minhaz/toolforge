@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { GRAPHQL_SERVICE } from "@/modules/graphql-server/domain/constants";
+import { JSON_SERVICE } from "@/modules/json-server/domain/constants";
+import { MOCK_SERVICE } from "@/modules/mock-server/domain/constants";
 import { readDocument } from "@/modules/tools/domain/json-document";
 import type { RandomBytes } from "@/modules/tools/types";
 import { createAccessToken } from "@/modules/tools/domain/access-token";
@@ -15,6 +18,11 @@ import {
     suggestServerKey,
 } from "@/modules/tools/domain/server-key";
 import { checkServerName } from "@/modules/tools/domain/server-name";
+import {
+    SERVICE_DOMAIN,
+    serviceBase,
+    type PublicService,
+} from "@/modules/tools/domain/service-hosts";
 import type { JsonDocument } from "@/modules/tools/types/json-document";
 import { MAX_UPLOAD_BYTES } from "@/modules/tools/domain/document-limits";
 
@@ -47,6 +55,27 @@ export const HOSTED_SERVICES = ["json-server", "graphql-server", "mock-server"] 
 export const DOCUMENT_SERVICES = ["json-server", "graphql-server"] as const;
 
 export type HostedService = (typeof HOSTED_SERVICES)[number];
+
+const PUBLIC_SERVICES: Readonly<Record<HostedService, PublicService>> = {
+    "json-server": JSON_SERVICE,
+    "graphql-server": GRAPHQL_SERVICE,
+    "mock-server": MOCK_SERVICE,
+};
+
+/**
+ * The address a server is handed out on. `host` is the one the request arrived at, so the
+ * extension shows the same `json.<domain>` address the studio does, and the path form when it
+ * is pointed at a deployment outside the domain.
+ */
+export function hostedUrl(
+    service: HostedService,
+    key: string,
+    origin: string,
+    host: string | null,
+    domain: string | null = SERVICE_DOMAIN,
+): string {
+    return `${serviceBase(PUBLIC_SERVICES[service], origin, host, domain)}/${key}`;
+}
 export type DocumentService = (typeof DOCUMENT_SERVICES)[number];
 
 /** The most servers one install holds, per service — the site's own per-browser cap. */

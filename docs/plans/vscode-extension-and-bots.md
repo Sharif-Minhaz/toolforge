@@ -662,7 +662,8 @@ of its own whose policy alone may reach `speed.cloudflare.com`; verdicts are the
 site's); both are tier `online` ("Needs internet"). _Hosted fixtures:_ **JSON
 Server** and **GraphQL Server** through `POST /api/ext/hosted`
 (`extension-api/`): create from a document, list mine, copy or open the address,
-delete. Ownership is unchanged — a secret per server — but the editor keeps the
+delete. The address comes from the host the request arrived at, so it is the
+`json.<domain>` form the studio shows, not the path. Ownership is unchanged — a secret per server — but the editor keeps the
 secrets in `SecretStorage`, and the GitHub account is what is _metered_ (the
 studios' own creation allowance, keyed `gh:<id>`; there is no CAPTCHA, the verified
 account stands in for it). The list answer pairs each server with the secret that

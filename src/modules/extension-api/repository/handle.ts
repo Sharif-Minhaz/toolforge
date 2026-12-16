@@ -1,16 +1,13 @@
 import "server-only";
 
-import { GRAPHQL_SERVICE } from "@/modules/graphql-server/domain/constants";
-import { JSON_SERVICE } from "@/modules/json-server/domain/constants";
-import { MOCK_SERVICE } from "@/modules/mock-server/domain/constants";
 import { describeError, logEvent } from "@/modules/observability/domain/logger";
-import { serviceBase, type PublicService } from "@/modules/tools/domain/service-hosts";
 
 import {
     createHosted,
     DOCUMENT_SERVICES,
     HOSTED_STATUS,
     hostedRequestSchema,
+    hostedUrl,
     listHosted,
     removeHosted,
     rotateHosted,
@@ -32,18 +29,8 @@ import { mockPortsFor, portsFor } from "./hosted";
  * rather than one per verb, so there is one place a request is authenticated (`gate.ts`).
  */
 
-const SERVICES: Readonly<Record<HostedService, PublicService>> = {
-    "json-server": JSON_SERVICE,
-    "graphql-server": GRAPHQL_SERVICE,
-    "mock-server": MOCK_SERVICE,
-};
-
 function refuse(failure: HostedFailure): Response {
     return reply(failure, HOSTED_STATUS[failure.reason]);
-}
-
-function withUrl<T extends HostedServer>(service: HostedService, origin: string, server: T) {
-    return { ...server, url: `${serviceBase(SERVICES[service], origin, null)}/${server.key}` };
 }
 
 function isDocumentService(service: HostedService): service is DocumentService {
@@ -73,7 +60,11 @@ export async function handleHostedRequest(
 
     const input: HostedRequest = parsed.data;
     const origin = new URL(request.url).origin;
-    const url = <T extends HostedServer>(server: T) => withUrl(input.service, origin, server);
+    const host = request.headers.get("host");
+    const url = <T extends HostedServer>(server: T) => ({
+        ...server,
+        url: hostedUrl(input.service, server.key, origin, host),
+    });
 
     try {
         // Mock Server is a workspace of imported endpoints; the others are one document each.
