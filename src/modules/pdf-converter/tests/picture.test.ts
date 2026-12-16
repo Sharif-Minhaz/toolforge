@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import sharp from "sharp";
 
 import {
     DEFAULT_PDF_OPTIONS,
@@ -16,9 +15,17 @@ import { buildDocDefinition } from "@/modules/pdf-converter/domain/render";
 import { convertsWithoutBrowser } from "@/modules/pdf-converter/domain/source-format";
 import type { PdfConverterOptions, SourceDocument } from "@/modules/pdf-converter/types";
 
-/** Pictures come from libvips, which is not this code and not the engine's reader either. */
-function canvas(width: number, height: number) {
-    return sharp({ create: { width, height, channels: 3, background: "#3366cc" } });
+import * as fixtures from "./picture-fixtures";
+
+/** A PNG whose header claims this size, which is all the reader and the layout go by. */
+function pngSized(width: number, height: number): Uint8Array {
+    const png = fixtures.PNG.slice();
+    const header = new DataView(png.buffer);
+
+    header.setUint32(16, width);
+    header.setUint32(20, height);
+
+    return png;
 }
 
 async function read(filename: string, bytes: Uint8Array, redrawPicture?: PictureRedraw) {
@@ -52,45 +59,39 @@ function placed(document: SourceDocument, options: Partial<PdfConverterOptions> 
 describe("reading a picture", () => {
     test("a PNG and a JPEG go in byte for byte", async () => {
         for (const [name, bytes] of [
-            ["a.png", await canvas(40, 30).png().toBuffer()],
-            ["a.jpg", await canvas(40, 30).jpeg().toBuffer()],
+            ["a.png", fixtures.PNG],
+            ["a.jpg", fixtures.JPEG],
         ] as const) {
             const { document, format } = await pictureOf(name, bytes);
 
             expect(format).toBe("image");
             expect(document.size).toEqual({ width: 40, height: 30 });
-            expect(document.image.dataUri).toEndWith(bytes.toString("base64"));
+            expect(document.image.dataUri).toEndWith(Buffer.from(bytes).toString("base64"));
         }
     });
 
     test("the bytes decide the format, not the name", async () => {
-        const jpeg = await canvas(40, 30).jpeg().toBuffer();
-
         for (const name of ["wrong.png", "Screenshot_2026-12-11_a23b203fd3aafc6dcb84e"]) {
-            const { document } = await pictureOf(name, jpeg);
+            const { document } = await pictureOf(name, fixtures.JPEG);
 
             expect(document.image.dataUri).toStartWith("data:image/jpeg;base64,");
         }
     });
 
     test("a photo stored on its side reports its upright size", async () => {
-        const photo = await canvas(400, 300).withMetadata({ orientation: 6 }).jpeg().toBuffer();
+        const { document } = await pictureOf("phone.jpg", fixtures.JPEG_ON_ITS_SIDE);
 
-        expect((await pictureOf("phone.jpg", photo)).document.size).toEqual({
-            width: 300,
-            height: 400,
-        });
+        expect(document.size).toEqual({ width: 30, height: 40 });
     });
 
     test("anything else is redrawn where there is a browser, and named where there is not", async () => {
-        const webp = await canvas(40, 30).webp().toBuffer();
-        const png = await canvas(40, 30).png().toBuffer();
+        const webp = fixtures.WEBP;
         const asked: string[] = [];
 
         const { document } = await pictureOf("a.webp", webp, async (_, format) => {
             asked.push(format);
 
-            return { bytes: new Uint8Array(png), format: "png" };
+            return { bytes: fixtures.PNG, format: "png" };
         });
 
         expect(asked).toEqual(["webp"]);
@@ -103,11 +104,7 @@ describe("reading a picture", () => {
     });
 
     test("a picture that would unpack to gigabytes is refused before it is", async () => {
-        const png = new Uint8Array(await canvas(1, 1).png().toBuffer());
-        const view = new DataView(png.buffer);
-
-        view.setUint32(16, 10_000);
-        view.setUint32(20, MAX_PDF_PICTURE_PIXELS / 10_000 + 1);
+        const png = pngSized(10_000, MAX_PDF_PICTURE_PIXELS / 10_000 + 1);
 
         expect(await read("bomb.png", png)).toEqual({ ok: false, reason: "too_many_pixels" });
     });
@@ -127,8 +124,8 @@ describe("reading a picture", () => {
 
 describe("the page it lands on", () => {
     test("turns to match the picture, unless told otherwise", async () => {
-        const wide = (await pictureOf("w.png", await canvas(800, 200).png().toBuffer())).document;
-        const tall = (await pictureOf("t.png", await canvas(200, 800).png().toBuffer())).document;
+        const wide = (await pictureOf("w.png", pngSized(800, 200))).document;
+        const tall = (await pictureOf("t.png", pngSized(200, 800))).document;
 
         expect(placed(wide).page.width).toBeGreaterThan(placed(wide).page.height);
         expect(placed(tall).page.height).toBeGreaterThan(placed(tall).page.width);
@@ -143,10 +140,7 @@ describe("the page it lands on", () => {
             [4000, 3000, true],
             [64, 64, false],
         ] as const) {
-            const { document } = await pictureOf(
-                "a.png",
-                await canvas(width, height).png().toBuffer(),
-            );
+            const { document } = await pictureOf("a.png", pngSized(width, height));
             const { image, page } = placed(document);
             const [w, h] = image.fit;
 
@@ -162,14 +156,13 @@ describe("the page it lands on", () => {
     });
 
     test("the engine writes one page for every kind of PNG and JPEG", async () => {
-        const raw = canvas(300, 200).ensureAlpha(0.5);
-
         for (const bytes of [
-            await raw.clone().png().toBuffer(),
-            await raw.clone().png({ progressive: true }).toBuffer(),
-            await raw.clone().png({ palette: true }).toBuffer(),
-            await canvas(300, 200).toColourspace("cmyk").jpeg().toBuffer(),
-            await canvas(300, 200).withMetadata({ orientation: 8 }).jpeg().toBuffer(),
+            fixtures.PNG_ALPHA,
+            fixtures.PNG_INTERLACED,
+            fixtures.PNG_PALETTE,
+            fixtures.PNG_PALETTE_256,
+            fixtures.JPEG_CMYK,
+            fixtures.JPEG_ON_ITS_SIDE,
         ]) {
             const { document } = await pictureOf("a.png", bytes);
             const rendered = await renderPdfBytes(
@@ -203,7 +196,7 @@ describe("what the panel does with one", () => {
     });
 
     test("the summary counts one picture and no words", async () => {
-        const { document } = await pictureOf("a.png", await canvas(9, 9).png().toBuffer());
+        const { document } = await pictureOf("a.png", fixtures.PNG);
 
         expect(describeDocument(document)).toEqual({
             layout: "picture",
@@ -216,45 +209,32 @@ describe("what the panel does with one", () => {
 });
 
 describe("padPaletteAlpha", () => {
-    /** Noise, so libvips has a use for as many colours as it is allowed. */
-    const palette = (colours: number) => {
-        let seed = 1;
-        const noise = Buffer.from(
-            Array.from({ length: 64 * 64 * 4 }, () => {
-                seed = (seed * 48_271) % 2_147_483_647;
-
-                return seed % 256;
-            }),
-        );
-
-        return sharp(noise, { raw: { width: 64, height: 64, channels: 4 } })
-            .png({ palette: true, colours, dither: 0 })
-            .toBuffer();
-    };
-
-    test("completes a full palette and changes no pixel", async () => {
-        const png = await palette(256);
-        const listed = png.readUInt32BE(png.indexOf("tRNS") - 4);
-        const padded = Buffer.from(padPaletteAlpha(new Uint8Array(png)));
+    test("completes a full palette's list with solid, and touches nothing else", () => {
+        const png = Buffer.from(fixtures.PNG_PALETTE_256);
+        const padded = Buffer.from(padPaletteAlpha(fixtures.PNG_PALETTE_256));
+        const list = png.indexOf("tRNS") + 4;
+        const listed = png.readUInt32BE(list - 8);
 
         expect(png.readUInt32BE(png.indexOf("PLTE") - 4)).toBe(768);
-        expect(listed).toBeLessThanOrEqual(256);
-        expect(padded.readUInt32BE(padded.indexOf("tRNS") - 4)).toBe(256);
-        expect(await sharp(padded).raw().toBuffer()).toEqual(await sharp(png).raw().toBuffer());
+        expect(listed).toBe(255);
+        expect(padded.readUInt32BE(list - 8)).toBe(256);
+
+        // The same opacities, then one more that says solid, which is what its absence meant.
+        expect(padded.subarray(list, list + listed)).toEqual(png.subarray(list, list + listed));
+        expect(padded[list + listed]).toBe(255);
+
+        // Past the list's own checksum, and before its length, every byte is the original.
+        expect(padded.subarray(0, list - 8)).toEqual(png.subarray(0, list - 8));
+        expect(padded.subarray(list + 256 + 4)).toEqual(png.subarray(list + listed + 4));
     });
 
-    test("a smaller palette is left alone", async () => {
-        const png = new Uint8Array(await palette(32));
-
-        expect(padPaletteAlpha(png)).toBe(png);
+    test("a smaller palette is left alone", () => {
+        expect(padPaletteAlpha(fixtures.PNG_PALETTE_32)).toBe(fixtures.PNG_PALETTE_32);
     });
 
-    test("leaves every other picture alone", async () => {
-        const png = new Uint8Array(await canvas(4, 4).png().toBuffer());
-        const jpeg = new Uint8Array(await canvas(4, 4).jpeg().toBuffer());
-
-        expect(padPaletteAlpha(png)).toBe(png);
-        expect(padPaletteAlpha(jpeg)).toBe(jpeg);
+    test("leaves every other picture alone", () => {
+        expect(padPaletteAlpha(fixtures.PNG)).toBe(fixtures.PNG);
+        expect(padPaletteAlpha(fixtures.JPEG)).toBe(fixtures.JPEG);
     });
 });
 
