@@ -3,12 +3,13 @@ name: add-tool
 description: >
   Any work on a ToolForge tool — building a new one, changing an existing one's controls, or
   refactoring one — covering the domain layer, tests, client island, route, article, both
-  locales, and catalog and overview wiring, reusing the patterns the UUID and Base64 tools
-  already set.
+  locales, catalog and overview wiring, the MCP adapter, and the VS Code extension and the
+  Discord and Telegram bots, reusing the patterns the UUID and Base64 tools already set.
   Triggers on "add a new tool", "add <x> to the platform", "build the <x> tool",
   "new toolforge tool", "add this facility to <tool>", and equally on "refactor the <x>
   tool", "clean up the <x> module", "rework/restructure <x>", "extract this into a shared
-  component", "move <x> out of <tool>", or /add-tool.
+  component", "move <x> out of <tool>", "rename/remove the <x> tool", "add <x> to the
+  extension / the bots", or /add-tool.
 ---
 
 # Adding a tool to ToolForge
@@ -17,8 +18,9 @@ description: >
 traps, not a replacement for them.
 
 The UUID and Base64 tools are the reference implementations. **Read the closest one before
-writing anything** — Base64 for input→output converters, UUID for generators. Copy their
-structure; do not invent a second way to do the same thing.
+writing anything** — Base64 for input→output converters, UUID for generators, and
+`html-markdown` or `bson` for the workbench layout. Copy their structure; do not invent a
+second way to do the same thing.
 
 ---
 
@@ -30,8 +32,8 @@ structure; do not invent a second way to do the same thing.
 | A control added, removed, or changed on an existing tool | *When a tool's controls change later* |
 | Restructuring, extracting, renaming, or tidying existing tool code | *Refactoring an existing tool* |
 
-The last two still end at *Step 10 — verify, then hand off*. Every path finishes with the
-same checks.
+The last two still go through *Step 8c — the extension and both bots* and end at *Step 10 —
+verify, then hand off*. Every path finishes with the same checks.
 
 ---
 
@@ -47,7 +49,7 @@ same checks.
 4. **Both locales, every key.** `en.json` and `bn.json` change in the same edit.
 5. **Light and dark via semantic tokens only.** No raw colours, ever.
 6. **Every server-runnable tool is exposed over MCP**, in the same change. See *Step 8b*.
-7. **Every tool addition, change, rename or removal is reflected in the VS Code extension, the Discord bot and the Telegram bot**, in the same change (CLAUDE.md rule 20a). See *Step 8c*.
+7. **Every tool addition, change, rename or removal is reflected in the VS Code extension, the Discord bot and the Telegram bot**, in the same change (CLAUDE.md rule 20a). You edit those surfaces yourself; green sync tests alone do not prove they are right. See *Step 8c*.
 8. **Never commit, branch, or push.** Note that `git mv` stages — say so in the handoff.
 9. **Never start a dev server, build, or browser without asking that time.**
 
@@ -77,6 +79,10 @@ Go straight to building for a simple tool: one input, one output, a couple of sw
 - Pick an `accent` from the five brand hues and an `icon` from `ToolIconName`. If no icon
   fits, add the key to **both** the union in `types/index.ts` and the map in
   `tool-icon.tsx`.
+- `runsOn` is a claim the front page counts: `"browser"` only if nothing the reader enters
+  leaves the tab, `"hybrid"` for a local tool with an online feature, `"server"` otherwise. Anything
+  but `"browser"` also goes in the `networked` list in `tools/tests/catalog.test.ts`.
+- `beta` and `desktopOnly` are optional; their comments in `types/index.ts` say when.
 - `addedOn` is the real ship date, so "recent tools" stays honest.
 
 ## Step 2 — copy for both locales
@@ -84,7 +90,9 @@ Go straight to building for a simple tool: one input, one output, a couple of sw
 `tools.<id>.name` and `tools.<id>.description` in `en.json` **and** `bn.json`.
 
 Name the tool for everything it does. A converter is `"X Encoder / Decoder"`, not
-`"X Encoder"` — the sidebar label is the only name most users ever see.
+`"X Encoder"` — the sidebar label is the only name most users ever see. It must fit the sidebar
+on **one line** in both locales (about the width of "QR Code Generator / Reader"): shorten the
+name, never truncate or wrap it. A longer form belongs in the page title.
 
 ## Step 3 — domain layer, with tests, before any UI
 
@@ -129,7 +137,8 @@ Server component. Mirror `src/app/[locale]/tools/base64/page.tsx`:
   subtitle, badges and the GitHub "Improve" menu (Report a problem → a prefilled issue; Edit on
   GitHub → the tool's module). Pass strings from `<tool>.hero`, an array of `{ label, Icon }`
   badges, and the catalogue id. The breadcrumb's category comes from the catalog entry — there is
-  no `eyebrow` prop or `hero.eyebrow` key:
+  no `eyebrow` prop or `hero.eyebrow` key. The subtitle is at most 150 characters in either
+  locale (tested), and phones hide the badges, so nothing essential lives only there:
 
   ```tsx
   <ToolPageHeader
@@ -152,6 +161,7 @@ Server component. Mirror `src/app/[locale]/tools/base64/page.tsx`:
 - `loading.tsx` with skeletons matching the real layout block for block, opening with
   `<ToolPageHeaderSkeleton />` (`titleClassName` / `badgeClassName` / `badgeCount` to match the
   real title and badges). The same test fails a `loading.tsx` without it.
+- End the page with `<RelatedTools toolId="<id>" />`, and `loading.tsx` with its three cards.
 
 Next **shallow-merges** metadata: a page that declares `openGraph` replaces the layout's entirely,
 image included. That is the whole reason `buildPageMetadata` exists — a page that skips it silently
@@ -161,6 +171,17 @@ ships without a social card.
 
 One `"use client"` component holds state; everything else stays a server component.
 
+- **Lay it out as `docs/patterns/workbench-layout.md` says**: no card header, `StepLabel` 1 on
+  the input and 2 on the result, one filled button, rare settings in `OptionsDisclosure`. Write
+  spacing phone first, down to 320 px (`docs/design-system.md`, *Small screens*).
+- **Code is highlighted on both sides**: `CodeEditor` for input, `CodeBlock` for output.
+- **Every free-text field gets a ceiling and `InputLimitMeter`**, and a content box is never cut
+  with `maxLength`. See `docs/patterns/input-limits.md`.
+- **A press that produces a result scrolls it into view** with `useResultScroll`. Live results
+  do not scroll.
+- **No privacy or disclosure banner**, on any tool. If it needs explaining, use the FAQ.
+- A tool that loads from a CDN or `public/` at runtime, or has one online feature, has offline
+  work to do: `docs/patterns/offline.md`, *Adding a tool*.
 - Derive the result **during render** from a pure domain function. Do not generate in a
   `useState` initialiser — server and client would disagree and hydration breaks.
 - **Debounce typed input at 300 ms** with `useDebouncedValue`. Discrete actions — presets,
@@ -184,13 +205,12 @@ beside the control; a caveat a reader would ask about becomes an FAQ answer.
 
 - Flip the catalog entry to `status: "available"`. The featured, popular, recent, and
   category grids are catalog-driven and pick it up automatically.
-- Extend the client message slice in `src/app/layout.tsx` with the namespaces the island
+- Extend the client message slice in `src/app/[locale]/layout.tsx` with the namespaces the island
   needs. A missing namespace only fails at runtime, so check it deliberately.
-- **Add one Quick Action** in `src/modules/overview/components/quick-actions.tsx` for the
-  new tool, with `overview.quickActions.<key>.{title,description}` in both locales. Point it
-  at the single most common task, using search params where they help. Cap the list at six —
-  when a seventh arrives, drop the entry for the lowest-`popularity` tool. Give it an accent
-  not already used by its neighbours.
+- **Quick Actions** (`src/modules/overview/components/quick-actions.tsx`) are capped at six, and
+  full. The new tool takes a place only if its `popularity` beats the lowest one listed; then swap
+  them, with `overview.quickActions.<key>.{title,description}` in both locales, pointing at its
+  most common task. Otherwise leave the list alone.
 - Nothing to do for `sitemap.ts` or `robots.ts`: the sitemap reads `getAvailableTools()`, so
   flipping the status is what publishes the route. Confirm it appears rather than assuming it —
   a tool left at `"planned"` is silently absent from the sitemap.
@@ -249,43 +269,64 @@ the SDK's own client.
 
 Read [`docs/case-studies/mcp.md`](../../../docs/case-studies/mcp.md) before the first one.
 
-## Step 8c — reflect it in the extension and both bots
+## Step 8c — the extension and both bots
 
-Mandatory (CLAUDE.md rule 20a). The VS Code extension, the Discord bot and the Telegram bot are
-generated from `MCP_TOOLS` plus a classification of what MCP leaves out.
+Mandatory (CLAUDE.md rule 20a), and part of this change. The VS Code extension
+(`packages/vscode/`) and the bots (`src/modules/bots/`) are built from `MCP_TOOLS` and
+`src/modules/mcp/domain/surfaces.ts`, so a tool *appears* in them almost for free. How it
+*behaves* there is in hand-written tables, and several of those fall back silently.
 
-- Has an MCP adapter: the registry entry feeds all three. Run the surfaces' sync tests.
-- No adapter: add it to each surface's classification (extension tier C/D/excluded, bots
-  link-out/excluded) so it is classified exactly once.
-- Renamed or removed: rename or remove it in all three, including command titles, slash-command
-  choices and favourites keys.
-- Changed options, behaviour, name or description: update what each surface shows or sends.
+**Read [`references/surfaces.md`](references/surfaces.md) now** and work through the section for
+your case. It lists every table, when it applies, and whether a test catches a missing entry.
 
-Say in the handoff which surfaces changed and which tests prove it. A surface that has not shipped
-yet is an open item in `docs/plans/vscode-extension-and-bots.md`.
+| The change | What the surfaces need |
+| --- | --- |
+| New tool **with** an MCP adapter | Bots: handling class, default verb, file input. Extension: sample, output, run mode, languages. Regenerate. |
+| New tool **without** one | One entry in `surfaces.ts`, which all three read. Regenerate. |
+| Option, output field, limit or accepted file type changed | Recheck every table entry for that operation, and any special case in the bot handlers. |
+| Name, description, icon or category changed | Regenerate. |
+| Renamed or removed | Rename or remove every entry. Grep for the old id and the old operation name. |
+| Internal refactor, nothing visible changed | No table edits. Still run the extension's type check: it imports `src/modules/`. |
+
+Then regenerate the extension's committed files, from the repository root:
+
+```bash
+bun scripts/build-vscode-manifest.ts
+```
+
+Never hand-edit what it writes: `contributes` in `packages/vscode/package.json`,
+`package.nls.json`, `package.nls.bn.json`, `src/generated/catalogue.json` and
+`media/tool-icons/`.
+
+If a surface truly does not apply, or cannot be updated, name it and say why in the handoff.
 
 ## Step 9 — update the documentation
 
 A tool is not shipped until the docs stop describing the repository as it was before it.
 Documentation drift is a defect in *this* change, never a follow-up.
 
-- **`README.md` Tools table** — add the row (name, route, category, one line on what it does)
-  and remove the tool from the planned list underneath.
-- **`README.md` MCP section** — the tool-count sentence and the list of what is exposed, whenever
-  an adapter is added or removed.
+- **`README.md` Tools table** — the tool's short name in its category's row, `\*` if it needs a
+  server. Nothing longer: no description, route, count or design note. How it works goes in its
+  case study.
 - **`example.env` and the README environment table** — together, never one without the other.
-  Say what each variable is for and what degrades when it is blank.
-- **README configuration table** — any new top-level config file, or a change to what an
-  existing one owns.
+  `example.env` says what each is for and what degrades when it is blank; the README only names
+  the feature that needs it.
+- **`docs/architecture.md`** — a new kind of directory under `src/`, or a config setting whose
+  reason is not obvious.
 - **README Scripts table** — any new `package.json` script.
-- **README project structure** — any new directory under `src/modules/<feature>/`.
+- **`packages/vscode/CHANGELOG.md`** — a line under `## Unreleased` (add the heading at the top
+  if it is missing) for anything an extension user would notice. The release script files it
+  under the next version. Never bump the version yourself.
+- **`packages/vscode/README.md`** and **`docs/case-studies/bots.md`** — when the change makes a
+  sentence in either untrue.
 - **`CONTRIBUTING.md`** — only when the tool changes how contributors work: a new shared
   component worth reusing, a new directory in the module layout, a new verification step.
-- **`CLAUDE.md`** — only when the tool establishes a pattern the next one should follow, or a
-  trap the next author would otherwise walk into.
+- **`docs/`** — a shape a second tool would copy goes in `docs/patterns/`, a defect that cost
+  something in `docs/case-studies/<module>.md`, each with its row in `docs/README.md` (and, for a
+  case study, in `CLAUDE.md`'s table).
+- **`CLAUDE.md`** rules — only when the tool adds or changes a rule: one line, reasoning in `docs/`.
 
-Re-read the sections you touched and ask whether they are still true. A reader landing on the
-README must never be told a shipped tool is still planned.
+Re-read the sections you touched and ask whether they are still true.
 
 ## Step 10 — verify, then hand off
 
@@ -296,6 +337,15 @@ bun test
 bunx tsc --noEmit
 bunx eslint .
 bunx prettier --check "src/**/*.{ts,tsx,css,json}"
+```
+
+The root `tsc` excludes `packages/`, and that `prettier` glob does not reach it. CI checks the
+extension separately, so run its two as well, whenever the tool is on a surface or the
+extension imports a file you touched:
+
+```bash
+bunx tsc -p packages/vscode --noEmit
+bunx prettier --check "packages/vscode/**/*.{ts,tsx,css}"
 ```
 
 Then check locale parity — a missing Bangla key is a runtime failure, not a type error:
@@ -315,8 +365,18 @@ has, **verify that part on Node separately** and say which route you used — se
 `references/pitfalls.md`.
 
 Hand off with a plain statement that the UI is unverified visually, plus what to look at:
-light and dark, English and Bangla, 390 px and 1440 px, sidebar expanded and collapsed, and
-`document.documentElement.scrollWidth === window.innerWidth` at 390 px.
+light and dark, English and Bangla, 320 px, 390 px and 1440 px, sidebar expanded and collapsed,
+and `document.documentElement.scrollWidth === window.innerWidth` at 320 px and 390 px.
+
+Report the surfaces in the same handoff, one line each for the **VS Code extension**, the
+**Discord bot** and the **Telegram bot**: what changed there, or why nothing had to, and which
+test proves it. Then say what is left for the user, because none of it is yours to run:
+
+- the chat command lists are live only after the deploy *and* a re-registration
+  (`bun run release telegram discord`), needed when a command, its description or its options
+  changed;
+- the extension reaches its users only with a release (`bun run release marketplace openvsx`);
+- neither the extension nor a bot was tried in a real editor or chat, unless it was.
 
 ---
 
@@ -324,15 +384,17 @@ light and dark, English and Bangla, 390 px and 1440 px, sidebar expanded and col
 
 This is the step that gets skipped. Adding, removing, or renaming a control means all of:
 
-1. The **article** — the options table, the caveats about option interactions, and any FAQ
-   answer that names a control or a default.
+1. The **hints** beside the controls, and any **FAQ answer** that names a control or a default.
 2. `<tool>.meta.description` and `hero.subtitle` — both describe the feature set and quietly
    go stale.
-3. `loading.tsx` — the skeleton must still match the real layout.
+3. `<tool>-workbench-skeleton.tsx`, shared by `loading.tsx` and the page's `<Suspense>` — it
+   must still match the real layout.
 4. Both locales for every string above.
 5. Tests for the new behaviour, and the shared-domain tests if a signature moved.
 6. The **MCP adapter** in `src/modules/mcp/tools/`, if the tool has one — a control added to the
    page and not to the adapter is a tool that behaves differently depending on who asks.
+7. The **extension and both bots** — *Step 8c*. A changed option, output field, limit or
+   accepted file type can leave a hand-written table there describing the old tool.
 
 Treat "the copy underneath still describes the old tool" as a bug in the change, not a
 follow-up.
@@ -371,12 +433,21 @@ partial rename still type-checks whenever the old union member is left in place.
 function, not each call site; if the tests do not have one, that is the refactor to do first.
 
 **Message keys are not type-checked on the way out.** Removing or renaming a key means
-removing it from `en.json`, `bn.json`, and the client slice in `src/app/layout.tsx`. An
+removing it from `en.json`, `bn.json`, and the client slice in `src/app/[locale]/layout.tsx`. An
 orphaned key rots silently; a missing one fails at runtime.
 
+**The extension imports site code directly**, mostly `domain/` and `types/` files, and the root
+`tsc` does not look there. Before moving or renaming a file, grep `packages/vscode` for its
+path and update those imports too. A domain file the extension bundles must not start importing
+`repository/`, Prisma, Supabase, Next or React; `packages/vscode/tests/bundle.test.ts` fails if
+it does.
+
+**Renaming or removing a tool, or an MCP verb, changes its name on every surface.** Follow
+*Renamed or removed* in `references/surfaces.md`.
+
 **After any refactor, grep for what the compiler cannot see:** stale message keys, stale
-`data-*` or `layoutId` strings, and imports that resolve but now cross a module boundary
-they should not.
+`data-*` or `layoutId` strings, old tool ids and `toolforge_*` operation names, and imports that
+resolve but now cross a module boundary they should not.
 
 ---
 
@@ -391,6 +462,9 @@ they should not.
 | Article loading skeleton | `@/modules/tools/components/article-skeleton` |
 | Workbench steps, result tray, folded options | `@/modules/tools/components/workbench-step` — see `docs/patterns/workbench-layout.md` |
 | FAQ | `@/modules/tools/components/faq-accordion` |
+| Related tools at the foot of the page | `@/modules/tools/components/related-tools` |
+| Highlighted code, editable and read-only | `@/modules/tools/components/code-editor`, `code-block` |
+| Field ceiling and countdown; verdict under a control | `@/modules/tools/components/input-limit-meter`, `status-strip` |
 | Copy button, copy/check swap | `@/modules/tools/components/copy-button` |
 | Accent vars, icon tile | `@/modules/tools/components/tool-accent` |
 | Catalog icon | `@/modules/tools/components/tool-icon` |
@@ -407,6 +481,10 @@ they should not.
 | Canonical URLs, OG image, site constants | `@/modules/seo/domain/site` |
 | Structured logging | `@/modules/observability/domain/logger` |
 | MCP tool definition | `@/modules/mcp/domain/define-tool` |
+| How a tool outside MCP reaches the extension and bots | `@/modules/mcp/domain/surfaces` |
+
+This is the everyday half. List `src/modules/tools/components/` and `domain/` before writing a
+helper: image intake, time zones, quotas, document reading and more are already there.
 
 Shared UI belongs in `modules/tools/`, never inside another tool's module. If a second tool
 needs something the first one owns, lift it — and update the first tool's imports in the

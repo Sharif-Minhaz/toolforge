@@ -57,6 +57,9 @@ docs/
 ├── security.md                 how gates fail, abuse surfaces, secrets, the
 │                               guard stack
 │
+├── tool-notes.md               what each tool does in detail, moved out of the
+│                               README; look a tool up, add new notes elsewhere
+│
 ├── workflow/
 │   ├── adding-a-tool.md        the nine-step order for shipping a new tool
 │   ├── verification.md         what to run, what needs permission, the `tsc`

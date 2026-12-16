@@ -235,10 +235,10 @@ Rules below are graded. Treat them differently:
 16. **Always Bun.** Never npm, pnpm or yarn.
 17. **No `console.*` in feature code.** `logEvent` from
     `src/modules/observability/domain/logger.ts`.
-18. **Ship documentation with the code.** A new tool updates the README tool
-    table; a new variable updates `example.env` and the environment table
-    together. Stale docs are a defect in the change that caused them. →
-    [`docs/workflow/documentation.md`](docs/workflow/documentation.md)
+18. **Ship documentation with the code.** A new tool adds its name, and nothing
+    longer, to the README tool table; a new variable updates `example.env` and
+    the environment table together. Stale docs are a defect in the change that
+    caused them. → [`docs/workflow/documentation.md`](docs/workflow/documentation.md)
 19. **Say plainly when UI work has not been checked in a browser**, and list what
     needs looking at.
 20. **Expose every server-runnable tool over MCP, in the same change that ships

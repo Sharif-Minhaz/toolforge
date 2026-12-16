@@ -119,14 +119,18 @@ mandatory (rule 20a in [`CLAUDE.md`](../../CLAUDE.md)).
   does it reach another host?), give a multi-operation tool a default verb in
   `DEFAULT_VERBS` in `operations.ts`, and name an operation that reads a file in
   `FILE_INPUTS`. `bun test src/modules/bots` fails until the first is done.
-- **Has no MCP adapter** (browser-only, link-out, excluded): add it to each
-  surface's classification — the extension's tier C, D or excluded map, and the
-  bots' link-out or excluded list — so it is classified exactly once.
+- **Has no MCP adapter** (browser-only, link-out, excluded): add it once, to the
+  matching list in `src/modules/mcp/domain/surfaces.ts`. All three surfaces read
+  that file.
 - **Renamed or removed:** rename or remove it in all three, including command
   titles, menus, slash-command choices and any saved favourites key. A command
   that points at a deleted tool is a defect.
 - **Changed** options, behaviour, name or description: check what each surface
   shows or sends, and update it.
+
+Every hand-written table behind those surfaces, and which ones no test guards, is
+listed in
+[`.agents/skills/add-tool/references/surfaces.md`](../../.agents/skills/add-tool/references/surfaces.md).
 
 Say plainly in the handoff which surfaces were touched and which tests prove it.
 Until a surface has shipped, its half is an open item in

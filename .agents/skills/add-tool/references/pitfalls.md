@@ -146,7 +146,7 @@ export type Failure = {
   where the number mirrors machine input.
 - Proper names — `UTF-8`, `Shift_JIS`, `LF (Unix)`, `RFC 4648` — are **data, not copy**.
   Keep them out of the message catalogue.
-- The client bundle gets a hand-picked slice in `src/app/layout.tsx`. A namespace missing
+- The client bundle gets a hand-picked slice in `src/app/[locale]/layout.tsx`. A namespace missing
   there fails at runtime, not at build.
 - Bengali ascenders are taller than Latin: never `leading-none` on a localised string. Use
   `leading-[1.3]` or looser.

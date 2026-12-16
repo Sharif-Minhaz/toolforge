@@ -21,6 +21,8 @@ src/
       tools/<tool>/page.tsx
       tools/<tool>/loading.tsx
     api/ m/ j/ g/ q/ s/       route handlers: no locale, never rewritten
+                              (m, j, g: hosted mock, JSON and GraphQL servers;
+                              q, s: dynamic QR and short-link redirects)
   components/
     brand/                    logo mark and wordmark
     layout/                   app shell, sidebar, drawer, theme, locale
@@ -40,6 +42,23 @@ src/
       types/                  shared types and literal unions
       validation/             Zod schemas
 ```
+
+### Configuration files
+
+Only what a file's name does not tell you:
+
+- `next.config.ts` — `serverActions.bodySizeLimit` is `11mb` so the Watermark
+  Remover can forward a 10 MB upload; `msedge-tts` is in `serverExternalPackages`
+  so its `ws` socket loads from `node_modules` and not through the bundler.
+- `prisma.config.ts` — loads `.env.local` then `.env` itself, and gives
+  `DIRECT_URL` to CLI commands only. The schema file holds no connection URL.
+- `bunfig.toml` — preloads `scripts/bun-test-preload.ts`, because Bun 1.3.x
+  throws from a `v8` call `bson@7` makes on load. Drop both once Bun ≥ 1.4 is
+  required.
+- `src/lib/prisma.ts` pins the client on `globalThis` in development, so a running
+  `next dev` keeps the old client after `db:generate`. The symptom is a
+  `PrismaClientValidationError` naming a value that is plainly in the schema.
+  Restart the server.
 
 ### Layer rules
 
