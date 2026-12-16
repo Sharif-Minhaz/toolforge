@@ -278,8 +278,8 @@ export function PortScannerWorkbench({
 
     return (
         <div className={cn("flex flex-col gap-6", TOOL_ACCENT_VARS.rose)}>
-            <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-                <CardContent className="flex flex-col gap-5">
+            <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+                <CardContent className="flex flex-col gap-4 sm:gap-5">
                     <div className="flex flex-col gap-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <StepLabel step={1} htmlFor={hostId}>
@@ -474,7 +474,7 @@ export function PortScannerWorkbench({
                 )}
 
                 {!running && report !== null && (
-                    <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+                    <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
                         <CardHeader>
                             <StepLabel step={2}>{t("resultsTitle")}</StepLabel>
                             <CardDescription className="font-mono text-[0.75rem]">
@@ -566,7 +566,7 @@ export function PortScannerWorkbench({
                     have been, or the reader arrives somewhere empty and has to
                     scroll back to learn why. */}
                 {!running && report === null && failure !== null && !showSyntaxComplaintHere && (
-                    <Card className="[--card-spacing:--spacing(5)]">
+                    <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(5)]">
                         <CardContent>
                             <p
                                 role="alert"

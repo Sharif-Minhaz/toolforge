@@ -440,8 +440,8 @@ export function TextToSpeechWorkbench({
             : 0;
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-5">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-5">
                 <Tabs
                     value={mode}
                     onValueChange={(next) => setMode(next === "file" ? "file" : "text")}

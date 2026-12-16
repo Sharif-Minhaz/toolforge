@@ -9,7 +9,7 @@ import { CopyValueButton } from "./copy-value-button";
 import { DetailList } from "./detail-list";
 
 export const REPORT_CARD =
-    "bg-card ring-border/70 flex min-w-0 flex-col gap-5 rounded-xl p-5 ring-1 ring-inset sm:p-6";
+    "bg-card ring-border/70 flex min-w-0 flex-col gap-4 sm:gap-5 rounded-xl p-3 ring-1 ring-inset sm:p-6";
 
 type MyIpReportProps = {
     request: VisitorRequest;

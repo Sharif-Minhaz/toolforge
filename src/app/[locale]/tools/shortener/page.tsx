@@ -74,7 +74,7 @@ export default async function ShortenerToolPage({ params, searchParams }: Shorte
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="shortener"
                     title={t("title")}

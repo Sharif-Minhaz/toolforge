@@ -9,7 +9,7 @@ export function AesWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-6 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-6 sm:p-6"
         >
             <Skeleton className="h-4 w-full max-w-xl" />
 
@@ -37,9 +37,9 @@ export function AesWorkbenchSkeleton() {
                 <div className="flex min-w-0 flex-col gap-4">
                     {/* The payload box. */}
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-start">
                             <Skeleton className="h-5 w-24" />
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 <Skeleton className="h-7 w-16 rounded-lg" />
                                 <Skeleton className="h-7 w-14 rounded-lg" />
                                 <Skeleton className="h-7 w-16 rounded-lg" />
@@ -56,7 +56,7 @@ export function AesWorkbenchSkeleton() {
                             <Skeleton className="h-7 w-24 rounded-lg" />
                         </div>
                         <Skeleton className="h-9 w-full rounded-lg" />
-                        <Skeleton className="h-3 w-64" />
+                        <Skeleton className="h-3 w-64 max-w-full" />
                     </div>
 
                     <Skeleton className="h-5 w-36" />
@@ -69,9 +69,9 @@ export function AesWorkbenchSkeleton() {
                 </div>
 
                 <div className="bg-muted/40 ring-border flex min-w-0 flex-col gap-3 rounded-xl p-3 ring-1 ring-inset sm:p-4">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-start">
                         <Skeleton className="h-5 w-24" />
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                             <Skeleton className="h-7 w-16 rounded-lg" />
                             <Skeleton className="h-7 w-24 rounded-lg" />
                             <Skeleton className="h-7 w-28 rounded-lg" />

@@ -398,8 +398,8 @@ export function EquationWorkbench({
     );
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 <div className="flex flex-col gap-2">
                     <Label id={sourceLabelId} className="text-muted-foreground text-xs">
                         {t("sourceModeLabel")}
@@ -407,7 +407,7 @@ export function EquationWorkbench({
                     <div
                         role="radiogroup"
                         aria-labelledby={sourceLabelId}
-                        className="bg-muted/70 ring-border/60 inline-flex w-fit items-center gap-1 rounded-xl p-1 ring-1 ring-inset"
+                        className="bg-muted/70 ring-border/60 inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl p-1 ring-1 ring-inset"
                     >
                         {EQUATION_SOURCES.map((mode) => (
                             <button
@@ -447,7 +447,7 @@ export function EquationWorkbench({
                             <StepLabel step={1} htmlFor={inputId}>
                                 {t("inputLabel")}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 <InputLimitMeter reading={inputLimit} />
                                 <button
                                     type="button"

@@ -9,7 +9,7 @@ export function BackgroundRemoverWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-6 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-6 sm:p-6"
         >
             <Skeleton className="h-5 w-24" />
 
@@ -27,8 +27,8 @@ export function BackgroundRemoverWorkbenchSkeleton() {
                     <div className="ring-border/70 flex flex-col gap-2 rounded-2xl p-3 ring-1 ring-inset sm:p-4">
                         <Skeleton className="mx-auto aspect-3/2 w-full rounded-lg" />
                     </div>
-                    <Skeleton className="h-3 w-64" />
-                    <div className="flex gap-2">
+                    <Skeleton className="h-3 w-64 max-w-full" />
+                    <div className="flex flex-wrap gap-2">
                         <Skeleton className="h-9 w-40 rounded-xl" />
                         <Skeleton className="h-9 w-28 rounded-xl" />
                     </div>
@@ -47,9 +47,12 @@ export function BackgroundRemoverWorkbenchSkeleton() {
             </div>
 
             {/* The strip, centred under both columns. */}
-            <div className="flex justify-center gap-2">
+            <div className="flex justify-center gap-2 overflow-hidden">
                 {Array.from({ length: 4 }, (_, index) => (
-                    <Skeleton key={index} className="size-16 shrink-0 rounded-xl" />
+                    <Skeleton
+                        key={index}
+                        className="size-16 shrink-0 rounded-xl max-sm:last:hidden"
+                    />
                 ))}
             </div>
 

@@ -290,7 +290,7 @@ export function JwtEncoder({ example }: JwtEncoderProps) {
             <div className={RESULT_TRAY}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <StepLabel step={2}>{tEncoder("tokenLabel")}</StepLabel>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                         <button
                             type="button"
                             onClick={handleDownload}

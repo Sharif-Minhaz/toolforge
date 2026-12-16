@@ -251,7 +251,7 @@ export function QrWorkbench({
 
     return (
         <div className="flex flex-col gap-6">
-            <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+            <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
                 <CardContent>
                     <Tabs defaultValue="generate">
                         <TabsList className="w-full">

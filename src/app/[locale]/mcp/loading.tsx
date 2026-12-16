@@ -8,15 +8,15 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export default function McpLoading() {
     return (
-        <div className="flex flex-col gap-10 lg:gap-12" aria-hidden="true">
-            <div className="flex flex-col gap-4">
-                <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-9 w-80 sm:h-10" />
+        <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12" aria-hidden="true">
+            <div className="flex flex-col gap-2 sm:gap-4">
+                <Skeleton className="h-4 w-40 max-sm:hidden" />
+                <Skeleton className="h-8 w-72 max-w-full sm:h-10 sm:w-80" />
                 <div className="flex flex-col gap-2">
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-3/5" />
                 </div>
-                <div className="flex gap-1.5">
+                <div className="hidden gap-1.5 sm:flex">
                     {Array.from({ length: 3 }, (_, index) => (
                         <Skeleton key={index} className="h-6 w-28 rounded-full" />
                     ))}
@@ -33,7 +33,7 @@ export default function McpLoading() {
                     </div>
                 </div>
 
-                <div className="flex min-w-0 flex-col gap-12 xl:order-1">
+                <div className="flex min-w-0 flex-col gap-8 sm:gap-12 xl:order-1">
                     {Array.from({ length: 3 }, (_, section) => (
                         <div key={section} className="flex flex-col gap-4">
                             <Skeleton className="h-6 w-56" />

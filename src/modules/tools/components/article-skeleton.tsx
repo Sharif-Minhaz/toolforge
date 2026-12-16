@@ -6,8 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export function ArticleSkeleton() {
     return (
-        <div className="flex flex-col gap-12">
-            <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-7 sm:gap-12">
+            <div className="flex flex-col gap-2.5 sm:gap-4">
                 <Skeleton className="h-6 w-56" />
                 <div className="flex flex-col gap-2.5">
                     <Skeleton className="h-4 w-full" />
@@ -20,7 +20,7 @@ export function ArticleSkeleton() {
                 </div>
             </div>
 
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2.5 sm:gap-4">
                 <Skeleton className="h-6 w-40" />
                 <div className="flex flex-col gap-2.5">
                     <Skeleton className="h-32 w-full rounded-xl" />

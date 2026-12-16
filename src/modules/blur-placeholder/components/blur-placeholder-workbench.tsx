@@ -371,8 +371,8 @@ export function BlurPlaceholderWorkbench({
     const status = describeStatus();
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 {/* Which way round, then how — the how folded away, so the
                     input and its placeholder are the first things on screen. */}
                 <div className="flex min-w-0 flex-col gap-3">
@@ -524,7 +524,7 @@ export function BlurPlaceholderWorkbench({
                                 onDragLeave={() => setDragging(false)}
                                 onDrop={handleDrop}
                                 className={cn(
-                                    "border-border/80 bg-card/40 hover:border-primary/50 peer-focus-visible:ring-ring flex min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center transition-colors duration-200 peer-focus-visible:ring-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-60",
+                                    "border-border/80 bg-card/40 hover:border-primary/50 peer-focus-visible:ring-ring flex min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-5 text-center transition-colors duration-200 peer-focus-visible:ring-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 sm:py-8",
                                     dragging &&
                                         "border-primary/70 bg-[color-mix(in_oklch,var(--primary)_6%,transparent)]",
                                 )}

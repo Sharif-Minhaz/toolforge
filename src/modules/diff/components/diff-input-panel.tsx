@@ -59,8 +59,8 @@ export function DiffInputPanel({
                     {label}
                 </StepLabel>
 
-                <div className="flex items-center gap-1">
-                    <InputLimitMeter reading={reading} className="mr-1" />
+                <div className="flex items-center gap-1 max-sm:flex-wrap">
+                    <InputLimitMeter reading={reading} className="mr-1 max-sm:w-full" />
 
                     {/* A styled label keeps the file picker a real <input>, so it
                         stays keyboard reachable without any imperative click. */}

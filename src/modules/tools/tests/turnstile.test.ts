@@ -5,6 +5,7 @@ import {
     TURNSTILE_SCRIPT_URL,
     TURNSTILE_VERIFY_TIMEOUT_MS,
     TURNSTILE_VERIFY_URL,
+    turnstileSizeFor,
 } from "@/modules/tools/domain/turnstile";
 import { turnstileVerificationSchema } from "@/modules/tools/validation/turnstile";
 
@@ -21,6 +22,19 @@ describe("turnstileVerificationSchema", () => {
 
     test("rejects a reply with no verdict in it", () => {
         expect(turnstileVerificationSchema.safeParse({}).success).toBe(false);
+    });
+});
+
+describe("turnstileSizeFor", () => {
+    test("a slot under Cloudflare's 300px floor gets the compact widget", () => {
+        // 320px phone: 12px page gutter and 12px card padding on each side.
+        expect(turnstileSizeFor(272)).toBe("compact");
+        expect(turnstileSizeFor(299.9)).toBe("compact");
+    });
+
+    test("anything from 300px keeps the full-width one", () => {
+        expect(turnstileSizeFor(300)).toBe("flexible");
+        expect(turnstileSizeFor(328)).toBe("flexible");
     });
 });
 

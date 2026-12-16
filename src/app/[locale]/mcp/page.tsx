@@ -93,9 +93,9 @@ export default async function McpPage({ params }: { params: LocaleParams }) {
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
-                <FadeIn className="flex flex-col gap-4">
-                    <nav aria-label={tNav("breadcrumb")}>
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
+                <FadeIn className="flex flex-col gap-2 sm:gap-4">
+                    <nav aria-label={tNav("breadcrumb")} className="max-sm:hidden">
                         <ol className="text-muted-foreground flex items-center gap-1 text-xs">
                             <li>
                                 <Link
@@ -112,16 +112,16 @@ export default async function McpPage({ params }: { params: LocaleParams }) {
                         </ol>
                     </nav>
 
-                    <div className="flex flex-col gap-3">
-                        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                    <div className="flex flex-col gap-1.5 sm:gap-3">
+                        <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
                             {t("title")}
                         </h1>
-                        <p className="text-muted-foreground text-[0.9375rem] leading-7 sm:text-base">
+                        <p className="text-muted-foreground text-sm leading-6 sm:text-base sm:leading-7">
                             {t("subtitle")}
                         </p>
                     </div>
 
-                    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <ul className="hidden flex-wrap items-center gap-x-4 gap-y-1.5 sm:flex">
                         {badges.map(({ label, Icon }) => (
                             <li
                                 key={label}
@@ -140,7 +140,7 @@ export default async function McpPage({ params }: { params: LocaleParams }) {
                             <ArticleToc title={tToc("title")} items={tocItems} />
                         </aside>
 
-                        <article className="flex min-w-0 flex-col gap-12 xl:order-1">
+                        <article className="flex min-w-0 flex-col gap-8 sm:gap-12 xl:order-1">
                             <McpIntroduction />
                             <McpConnection
                                 origin={new URL(SITE_URL).origin}

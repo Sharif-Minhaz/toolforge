@@ -9,7 +9,7 @@ export function BlurPlaceholderWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-6 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-6 sm:p-6"
         >
             {/* Encode / decode switch, then the folded options. */}
             <div className="flex flex-col gap-3">
@@ -23,7 +23,7 @@ export function BlurPlaceholderWorkbenchSkeleton() {
             <div className="flex flex-col gap-2">
                 <Skeleton className="h-5 w-40" />
                 <Skeleton className="h-32 w-full rounded-xl" />
-                <Skeleton className="h-3.5 w-64" />
+                <Skeleton className="h-3.5 w-64 max-w-full" />
             </div>
 
             {/* The two copyable strings, the picture beside its blur, the snippet. */}

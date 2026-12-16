@@ -179,7 +179,7 @@ export function WebcamTesterWorkbench({
     return (
         <Card className="gap-0 overflow-hidden p-0">
             <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-                <div className="border-border/70 flex min-w-0 flex-col gap-3 border-b p-4 sm:p-5 lg:border-r lg:border-b-0">
+                <div className="border-border/70 flex min-w-0 flex-col gap-3 border-b p-3 sm:p-5 lg:border-r lg:border-b-0">
                     <StepLabel step={1}>{t("previewLabel")}</StepLabel>
 
                     <div className="bg-muted/30 ring-border/60 relative aspect-video overflow-hidden rounded-2xl ring-1 ring-inset">
@@ -297,7 +297,7 @@ export function WebcamTesterWorkbench({
                     />
                 </div>
 
-                <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
+                <div className="flex min-w-0 flex-col gap-4 p-3 sm:p-5">
                     <StepLabel step={2}>{t("reportLabel")}</StepLabel>
 
                     {reading === null || live === null ? (

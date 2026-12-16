@@ -67,7 +67,7 @@ export default async function MyIpPage({ params }: { params: LocaleParams }) {
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="my-ip"
                     title={t("title")}

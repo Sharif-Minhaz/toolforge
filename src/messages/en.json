@@ -64,6 +64,7 @@
         "collapse": "Collapse sidebar",
         "expand": "Expand sidebar",
         "openMenu": "Open navigation",
+        "closeMenu": "Close navigation",
         "backToTop": "Back to top",
         "menuTitle": "Navigation",
         "menuDescription": "Browse every ToolForge utility.",

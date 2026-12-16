@@ -218,7 +218,7 @@ export function ServerLauncher({ overview, turnstileSiteKey }: ServerLauncherPro
         <div className="flex flex-col gap-6">
             <section
                 aria-labelledby="gain-heading"
-                className="border-border/70 bg-card rounded-2xl border p-5 shadow-xs"
+                className="border-border/70 bg-card rounded-2xl border p-3.5 shadow-xs sm:p-5"
             >
                 <h2 id="gain-heading" className="sr-only">
                     {panel === "create" ? t("createTitle") : t("importTitle")}
@@ -400,7 +400,7 @@ export function ServerLauncher({ overview, turnstileSiteKey }: ServerLauncherPro
                 <section
                     ref={recoveryRef}
                     aria-labelledby="recovery-heading"
-                    className="border-brand-amber/45 bg-brand-amber/6 scroll-mt-6 rounded-2xl border p-5"
+                    className="border-brand-amber/45 bg-brand-amber/6 scroll-mt-6 rounded-2xl border p-3.5 sm:p-5"
                 >
                     <div className="flex items-start gap-3">
                         <IconKey
@@ -466,7 +466,7 @@ export function ServerLauncher({ overview, turnstileSiteKey }: ServerLauncherPro
                 </h2>
 
                 {servers.length === 0 ? (
-                    <p className="border-border/70 text-muted-foreground mt-3 rounded-2xl border border-dashed p-6 text-center text-xs leading-relaxed">
+                    <p className="border-border/70 text-muted-foreground mt-3 rounded-2xl border border-dashed p-4 text-center text-xs leading-relaxed sm:p-6">
                         {t("empty")}
                         <span className="text-muted-foreground/70 mt-1 block">
                             {t("emptyHint")}

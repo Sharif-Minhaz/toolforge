@@ -78,7 +78,7 @@ export default async function ImageCombinerToolPage({
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="image-combiner"
                     title={t("title")}

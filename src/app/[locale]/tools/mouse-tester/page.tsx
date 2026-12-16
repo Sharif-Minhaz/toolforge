@@ -75,7 +75,7 @@ export default async function MouseTesterPage({ params, searchParams }: MouseTes
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="mouse-tester"
                     title={t("title")}

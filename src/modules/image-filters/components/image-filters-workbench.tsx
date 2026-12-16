@@ -309,7 +309,7 @@ export function ImageFiltersWorkbench({
             : t("strengthHintAmount");
 
     return (
-        <div className="bg-card ring-border/70 flex flex-col gap-5 rounded-xl p-5 ring-1 ring-inset sm:p-6">
+        <div className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-5 sm:p-6">
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
                 {/*
                  * The picture stays put while the column of looks scrolls past
@@ -333,7 +333,7 @@ export function ImageFiltersWorkbench({
                             disabled={busy}
                             describedById={hintId}
                             onFiles={(files) => void handleFiles(files)}
-                            className="min-h-64"
+                            className="min-h-36 sm:min-h-64"
                         />
                     ) : (
                         <div ref={frameRef} className="flex min-w-0 scroll-mt-24 flex-col gap-3">

@@ -195,7 +195,7 @@ export function MouseTesterWorkbench({ initialFaultWindow }: MouseTesterWorkbenc
                 {/* The capture area. Everything a mouse does in here is
                     measured, and nothing it does leaves: no Back, no Forward,
                     no context menu, no autoscroll, no page scroll. */}
-                <div className="border-border/70 flex flex-col gap-3 border-b p-4 sm:p-5 lg:border-r lg:border-b-0">
+                <div className="border-border/70 flex flex-col gap-3 border-b p-3 sm:p-5 lg:border-r lg:border-b-0">
                     {/* The way in. The area keeps its own `aria-label`, so this
                         names it for the eye without changing what it announces. */}
                     <StepLabel step={1}>{t("zoneLabel")}</StepLabel>
@@ -326,7 +326,7 @@ export function MouseTesterWorkbench({ initialFaultWindow }: MouseTesterWorkbenc
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-4 p-4 sm:p-5">
+                <div className="flex flex-col gap-4 p-3 sm:p-5">
                     <section
                         aria-labelledby={`${zoneHintId}-buttons`}
                         className="flex flex-col gap-2"
@@ -467,13 +467,13 @@ export function MouseTesterWorkbench({ initialFaultWindow }: MouseTesterWorkbenc
                 </div>
             </div>
 
-            <div className="border-border/70 grid gap-4 border-t p-4 sm:p-5 lg:grid-cols-2">
+            <div className="border-border/70 grid gap-4 border-t p-3 sm:p-5 lg:grid-cols-2">
                 <DiagnosisPanel diagnosis={diagnosis} />
 
                 <div className="flex min-w-0 flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-sm font-medium">{t("eventLog")}</h3>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                             {/* The one filled button: the report is what the reader
                                 takes away. */}
                             <Button

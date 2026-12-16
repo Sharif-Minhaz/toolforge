@@ -12,8 +12,8 @@ import { ArticleSkeleton } from "@/modules/tools/components/article-skeleton";
  */
 export default function MockStudioLoading() {
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12">
-            <div className="flex flex-col gap-3">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 sm:gap-8 sm:px-6 sm:py-8 lg:py-12">
+            <div className="flex flex-col gap-1.5 sm:gap-3">
                 <div className="flex items-center justify-between gap-3">
                     <Skeleton className="h-3 w-28" />
                     <Skeleton className="h-7 w-24 rounded-lg" />
@@ -21,7 +21,7 @@ export default function MockStudioLoading() {
                 <Skeleton className="h-8 w-full max-w-md" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-full max-w-lg" />
-                <div className="mt-1 flex flex-wrap gap-2">
+                <div className="mt-1 hidden flex-wrap gap-2 sm:flex">
                     <Skeleton className="h-6 w-28 rounded-lg" />
                     <Skeleton className="h-6 w-32 rounded-lg" />
                     <Skeleton className="h-6 w-24 rounded-lg" />

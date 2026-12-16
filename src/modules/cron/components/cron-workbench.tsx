@@ -241,11 +241,11 @@ export function CronWorkbench({
     return (
         <Card
             className={cn(
-                "[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]",
+                "[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]",
                 TOOL_ACCENT_VARS.emerald,
             )}
         >
-            <CardContent className="flex flex-col gap-6">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-2">
                         <StepLabel step={1} htmlFor={inputId}>

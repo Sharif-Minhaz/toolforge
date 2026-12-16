@@ -169,7 +169,7 @@ export function VariableTable({ workspaceId, servers, initial, environments }: V
 
             <section
                 aria-labelledby="add-variable"
-                className="border-border/70 bg-card rounded-2xl border p-5 shadow-xs"
+                className="border-border/70 bg-card rounded-2xl border p-3.5 shadow-xs sm:p-5"
             >
                 <h2 id="add-variable" className="text-foreground text-sm font-semibold">
                     {t("addTitle")}
@@ -258,7 +258,7 @@ export function VariableTable({ workspaceId, servers, initial, environments }: V
             </section>
 
             {shown.length === 0 ? (
-                <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-6 text-center text-xs leading-relaxed">
+                <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-4 text-center text-xs leading-relaxed sm:p-6">
                     {t("empty")}
                 </p>
             ) : (

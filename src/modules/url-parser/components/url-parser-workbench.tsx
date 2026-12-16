@@ -165,14 +165,14 @@ export function UrlParserWorkbench({ initialUrl, initialView }: UrlParserWorkben
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 <div className="flex flex-col gap-3">
                     <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
                         <StepLabel step={1} htmlFor={inputId}>
                             {t("inputLabel")}
                         </StepLabel>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                             <InputLimitMeter reading={urlLimit} />
                             <Button variant="ghost" size="sm" onClick={() => setUrl(SAMPLE_URL)}>
                                 <IconWand className="size-3.5" stroke={1.8} aria-hidden="true" />

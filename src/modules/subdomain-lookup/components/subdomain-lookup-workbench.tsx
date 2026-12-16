@@ -252,8 +252,8 @@ export function SubdomainLookupWorkbench({
 
     return (
         <div className={cn("flex flex-col gap-6", TOOL_ACCENT_VARS.cyan)}>
-            <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-                <CardContent className="flex flex-col gap-5">
+            <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+                <CardContent className="flex flex-col gap-4 sm:gap-5">
                     {/* The only line on the form saying what the index is, and
                         that the lookup probes nothing. */}
                     <p className="text-muted-foreground text-sm">{t("description")}</p>
@@ -362,7 +362,7 @@ export function SubdomainLookupWorkbench({
                 )}
 
                 {!running && report !== null && (
-                    <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+                    <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
                         <CardHeader>
                             <StepLabel step={2}>{t("resultsTitle")}</StepLabel>
                             <CardDescription className="font-mono text-[0.75rem]">
@@ -535,7 +535,7 @@ export function SubdomainLookupWorkbench({
                                                     >
                                                         {t("pageStatus", { page, pages })}
                                                     </span>
-                                                    <div className="flex items-center gap-1.5">
+                                                    <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                                         <Button
                                                             variant="outline"
                                                             size="sm"
@@ -625,7 +625,7 @@ export function SubdomainLookupWorkbench({
                     scroll back to learn why. The input complaints are already
                     beside the box, so they are excluded here. */}
                 {!running && report === null && failure !== null && !showComplaintHere && (
-                    <Card className="[--card-spacing:--spacing(5)]">
+                    <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(5)]">
                         <CardContent>
                             <p
                                 role="alert"

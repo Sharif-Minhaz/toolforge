@@ -30,7 +30,7 @@ export async function DomainInspectorArticle() {
     ]);
 
     return (
-        <article className="flex min-w-0 flex-col gap-12">
+        <article className="flex min-w-0 flex-col gap-7 sm:gap-12">
             <ArticleSection id="what" title={t("what.title")}>
                 <div className={PROSE}>
                     <p>{t("what.p1")}</p>

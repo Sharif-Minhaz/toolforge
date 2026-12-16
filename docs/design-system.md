@@ -32,6 +32,32 @@ comment where you write it — see
 
 ---
 
+## Small screens
+
+The floor is **320px**, and below `sm` the workbench has to start on the first
+screen. It once started 350–440px down, under a full-size title, a four-line
+subtitle and a row of badges.
+
+- **The shell owns the page gutter** (`px-3` below `sm`). A page never adds its own
+  under `sm`; `/mock`, `/json` and `/graphql` did, and lost 32px on each side.
+- **Spacing is written phone first:** page stack `gap-5 sm:gap-10 lg:gap-12`, workbench
+  card `[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]`, its content
+  `gap-4 sm:gap-6`, a plain panel `p-3 sm:p-5`. The skeleton takes the same classes.
+- **`ToolPageHeader` folds** to a title row and two subtitle lines. Nothing a reader
+  needs may live only in the badges or the end of the subtitle.
+- **Labels in a segmented control wrap, never truncate:** `min-h-10` rather than `h-10`,
+  `min-w-0` on the button. Tabs get the same from `globals.css`.
+- **A toolbar with two or more buttons** beside a `StepLabel` takes `max-sm:flex-wrap`.
+  Its `InputLimitMeter` takes `max-sm:w-full`, so the count wraps and not the last
+  button: the JSON tool once gave a lone `×` a row to itself.
+- **Third-party frames have floors of their own.** Turnstile's `flexible` widget never
+  draws under 300px, so `TurnstileWidget` measures its slot and asks for `compact`. Give
+  it a full-width parent and no fixed height.
+- The bar is 48px, so anything sticky under it is `max-lg:top-12`. Controls in the bar
+  and the drawer are at least 40px.
+
+---
+
 ## Motion
 
 - `motion` (Framer). 200–300 ms, ease `[0.22, 0.61, 0.36, 1]`; springs for

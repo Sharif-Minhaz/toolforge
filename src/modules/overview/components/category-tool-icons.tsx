@@ -45,19 +45,23 @@ export function CategoryToolIcons({ tools, label }: CategoryToolIconsProps) {
     const t = useTranslations("common");
 
     return (
-        <ul aria-label={label} className="-ml-1.5 flex flex-wrap items-center gap-0.5">
+        <ul
+            aria-label={label}
+            className="flex flex-wrap items-center gap-1.5 sm:-ml-1.5 sm:gap-0.5"
+        >
             {tools.map((tool) => {
                 const available = tool.status === "available";
 
                 const tile = (
                     <>
-                        <ToolIcon name={tool.icon} className="size-4" />
-                        <span className="sr-only">{tool.name}</span>
+                        <ToolIcon name={tool.icon} className="size-4 shrink-0" />
+                        {/* A touch screen has no hover to name an icon with. */}
+                        <span className="sm:sr-only">{tool.name}</span>
                     </>
                 );
 
                 const tileClassName = cn(
-                    "text-muted-foreground grid size-8 place-items-center rounded-lg outline-none transition-colors duration-150",
+                    "text-muted-foreground flex h-9 items-center gap-1.5 rounded-lg px-2 text-xs outline-none transition-colors duration-150 max-sm:bg-muted/50 sm:size-8 sm:justify-center sm:px-0",
                     available
                         ? "hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted data-popup-open:text-foreground"
                         : "opacity-55",

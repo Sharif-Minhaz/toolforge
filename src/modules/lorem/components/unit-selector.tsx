@@ -34,7 +34,7 @@ export function UnitSelector({ value, onChange, labelId }: UnitSelectorProps) {
                             aria-checked={selected}
                             onClick={() => onChange(unit)}
                             className={cn(
-                                "relative flex h-9 items-center justify-center rounded-lg px-2 text-[0.8125rem] font-medium",
+                                "relative flex min-h-9 min-w-0 items-center justify-center rounded-lg px-1.5 py-1 text-[0.8125rem] font-medium sm:px-2",
                                 "transition-colors duration-200 outline-none",
                                 "focus-visible:ring-ring focus-visible:ring-2",
                                 selected
@@ -49,7 +49,9 @@ export function UnitSelector({ value, onChange, labelId }: UnitSelectorProps) {
                                     className="bg-card ring-border absolute inset-0 rounded-lg shadow-[0_1px_2px_oklch(0_0_0/0.08)] ring-1"
                                 />
                             )}
-                            <span className="relative leading-[1.3]">{t(`${unit}.label`)}</span>
+                            <span className="relative min-w-0 text-center leading-[1.3] wrap-break-word">
+                                {t(`${unit}.label`)}
+                            </span>
                         </button>
                     );
                 })}

@@ -218,8 +218,8 @@ export function PasswordWorkbench({ initialOptions }: PasswordWorkbenchProps) {
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 {/* What shapes the password, then the rarer settings folded
                     away, so the choice and its result are the first things on
                     screen. */}

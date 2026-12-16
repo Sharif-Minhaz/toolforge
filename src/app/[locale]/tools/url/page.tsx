@@ -72,7 +72,7 @@ export default async function UrlToolPage({ params, searchParams }: UrlPageProps
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="url"
                     title={t("title")}

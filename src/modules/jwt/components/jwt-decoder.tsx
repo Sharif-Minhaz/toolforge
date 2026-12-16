@@ -267,8 +267,11 @@ export function JwtDecoder({ initialNow, example }: JwtDecoderProps) {
                             <StepLabel step={1} htmlFor={tokenId}>
                                 {tDecoder("tokenLabel")}
                             </StepLabel>
-                            <div className="flex items-center gap-1">
-                                <InputLimitMeter reading={tokenLimit} className="mr-1" />
+                            <div className="flex items-center gap-1 max-sm:flex-wrap">
+                                <InputLimitMeter
+                                    reading={tokenLimit}
+                                    className="mr-1 max-sm:w-full"
+                                />
 
                                 <IconCopyButton
                                     copied={copied === "token"}

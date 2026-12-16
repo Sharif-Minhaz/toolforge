@@ -232,13 +232,13 @@ export function LandWorkbench({ initialValue, initialOptions }: LandWorkbenchPro
         // `overflow-visible` overrides the vendor Card's `overflow-hidden`, which
         // would otherwise become the sticky input row's scroll container and
         // leave it nothing to slide against.
-        <Card className="overflow-visible [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+        <Card className="overflow-visible [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
             <CardContent className="flex flex-col gap-3">
                 <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
                     <StepLabel step={1} htmlFor={inputId}>
                         {t("inputLabel")}
                     </StepLabel>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                         <InputLimitMeter reading={inputLimit} />
                         <button
                             type="button"
@@ -263,7 +263,7 @@ export function LandWorkbench({ initialValue, initialOptions }: LandWorkbenchPro
                     card's content on purpose: a sticky element only slides
                     within its parent. The negative margin carries its
                     background to the card's edges. */}
-                <div className="bg-card -mx-5 flex min-w-0 gap-2 px-5 max-lg:sticky max-lg:top-14 max-lg:z-20 max-lg:-my-2 max-lg:py-2 sm:-mx-6 sm:px-6">
+                <div className="bg-card -mx-(--card-spacing) flex min-w-0 gap-2 px-(--card-spacing) max-lg:sticky max-lg:top-12 max-lg:z-20 max-lg:-my-2 max-lg:py-2">
                     <Input
                         id={inputId}
                         value={value}

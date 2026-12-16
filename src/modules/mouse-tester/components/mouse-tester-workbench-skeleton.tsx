@@ -12,7 +12,7 @@ export function MouseTesterWorkbenchSkeleton() {
             <ModeSwitchSkeleton />
             <div className="bg-card ring-border/70 flex flex-col overflow-hidden rounded-xl ring-1 ring-inset">
                 <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                    <div className="border-border/70 flex flex-col gap-3 border-b p-4 sm:p-5 lg:border-r lg:border-b-0">
+                    <div className="border-border/70 flex flex-col gap-3 border-b p-3 sm:p-5 lg:border-r lg:border-b-0">
                         {/* The step label over the capture area. */}
                         <Skeleton className="h-5 w-36" />
                         <Skeleton className="min-h-80 w-full rounded-2xl sm:min-h-96" />
@@ -20,7 +20,7 @@ export function MouseTesterWorkbenchSkeleton() {
                         <Skeleton className="h-20 w-full rounded-xl" />
                     </div>
 
-                    <div className="flex flex-col gap-4 p-4 sm:p-5">
+                    <div className="flex flex-col gap-4 p-3 sm:p-5">
                         <Skeleton className="h-3 w-28" />
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                             {Array.from({ length: 12 }, (_, index) => (
@@ -37,7 +37,7 @@ export function MouseTesterWorkbenchSkeleton() {
                     </div>
                 </div>
 
-                <div className="border-border/70 grid gap-4 border-t p-4 sm:p-5 lg:grid-cols-2">
+                <div className="border-border/70 grid gap-4 border-t p-3 sm:p-5 lg:grid-cols-2">
                     <div className="flex flex-col gap-2">
                         <Skeleton className="h-5 w-28" />
                         <Skeleton className="h-4 w-4/5" />

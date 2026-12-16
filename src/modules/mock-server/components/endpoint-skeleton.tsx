@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function EndpointSkeleton() {
     return (
         <div
-            className="border-border/70 bg-card flex flex-col gap-4 rounded-2xl border p-5 shadow-xs"
+            className="border-border/70 bg-card flex flex-col gap-4 rounded-2xl border p-3.5 shadow-xs sm:p-5"
             // One announcement for the whole panel, so a screen reader is told
             // the editor is loading rather than read fifteen empty boxes.
             role="status"
@@ -33,7 +33,7 @@ export function EndpointSkeleton() {
                 ))}
             </div>
 
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-start">
                 <div className="flex min-w-0 flex-col gap-1.5">
                     <Skeleton className="h-3 w-16" />
                     <Skeleton className="h-3 w-56 max-w-full" />

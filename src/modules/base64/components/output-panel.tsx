@@ -40,7 +40,7 @@ export function OutputPanel({
                     {t("outputLabel")}
                 </StepLabel>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                     {error === null && (
                         <ByteSize
                             bytes={outputBytes}

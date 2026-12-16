@@ -192,8 +192,8 @@ export function ShortenerWorkbench({
 
     return (
         <div className="flex flex-col gap-6">
-            <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-                <CardContent className="flex flex-col gap-5">
+            <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+                <CardContent className="flex flex-col gap-4 sm:gap-5">
                     {created !== null ? (
                         <>
                             <div ref={createdRef} className={cn(RESULT_TRAY, "scroll-mt-6")}>

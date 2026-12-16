@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function DomainInspectorWorkbenchSkeleton() {
     return (
         <div aria-hidden="true" className="flex min-w-0 flex-col gap-4">
-            <div className="bg-card ring-border/70 flex flex-col gap-5 rounded-xl p-5 ring-1 ring-inset sm:p-6">
+            <div className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-5 sm:p-6">
                 {/* The lookup console: one frame holding the field and its verdict. */}
                 <div className="flex flex-col gap-2">
                     <Skeleton className="h-5 w-32" />
@@ -28,7 +28,7 @@ export function DomainInspectorWorkbenchSkeleton() {
             </div>
 
             {/* The propagation card: verdict, then the node list beside the map. */}
-            <div className="bg-card ring-border/70 flex flex-col gap-4 rounded-2xl p-5 ring-1 ring-inset sm:p-6">
+            <div className="bg-card ring-border/70 flex flex-col gap-4 rounded-2xl p-3 ring-1 ring-inset sm:p-6">
                 <Skeleton className="h-2.5 w-32" />
                 <div className="flex flex-col gap-2">
                     <Skeleton className="h-6 w-44" />

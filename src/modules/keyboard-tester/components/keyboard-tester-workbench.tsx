@@ -167,7 +167,7 @@ export function KeyboardTesterWorkbench({
             className="gap-0 overflow-hidden p-0 [&:fullscreen]:overflow-auto [&:fullscreen]:rounded-none"
         >
             {/* 1 — what is being tested, and what to do with the result. */}
-            <div className="border-border/70 flex flex-col gap-3 border-b p-4 sm:p-5 lg:flex-row lg:items-end">
+            <div className="border-border/70 flex flex-col gap-3 border-b p-3 sm:p-5 lg:flex-row lg:items-end">
                 <div className="grid flex-1 gap-3 sm:grid-cols-3">
                     <OptionSelect
                         label={t("size")}
@@ -223,7 +223,7 @@ export function KeyboardTesterWorkbench({
             </div>
 
             {/* 2 — the board, and what it just heard. */}
-            <div className="flex flex-col gap-3 p-4 sm:p-5">
+            <div className="flex flex-col gap-3 p-3 sm:p-5">
                 {/* The way in. The area keeps its own `aria-label`, so this
                     names it for the eye without changing what it announces. */}
                 <StepLabel step={1}>{t("areaLabel")}</StepLabel>
@@ -413,7 +413,7 @@ export function KeyboardTesterWorkbench({
             </div>
 
             {/* 3 — the readings, one card each, all the same height. */}
-            <div className="border-border/70 grid gap-3 border-t p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
+            <div className="border-border/70 grid gap-3 border-t p-3 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
                 <Reading
                     label={t("tested")}
                     value={
@@ -536,7 +536,7 @@ export function KeyboardTesterWorkbench({
             </div>
 
             {/* 4 — ghosting chords. */}
-            <div className="border-border/70 flex flex-col gap-3 border-t p-4 sm:p-5">
+            <div className="border-border/70 flex flex-col gap-3 border-t p-3 sm:p-5">
                 <div className="flex flex-col gap-0.5">
                     <h3 className="text-sm font-medium">{tRollover("chordsTitle")}</h3>
                     <p className="text-muted-foreground max-w-[68ch] text-[0.75rem] leading-5">
@@ -547,7 +547,7 @@ export function KeyboardTesterWorkbench({
             </div>
 
             {/* 5 — the keys a page cannot reach without asking. */}
-            <div className="border-border/70 bg-muted/20 flex flex-col gap-3 border-t p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="border-border/70 bg-muted/20 flex flex-col gap-3 border-t p-3 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-sm font-medium">{t("systemKeysTitle")}</span>
                     {capture.systemKeys === "unsupported" ? (

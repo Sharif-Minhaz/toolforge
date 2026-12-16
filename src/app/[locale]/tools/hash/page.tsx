@@ -94,7 +94,7 @@ export default async function HashToolPage({ params, searchParams }: HashPagePro
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="hash"
                     title={t("title")}

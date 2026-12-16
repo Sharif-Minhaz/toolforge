@@ -74,7 +74,7 @@ export default async function ImageSplitterToolPage({
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="image-splitter"
                     title={t("title")}

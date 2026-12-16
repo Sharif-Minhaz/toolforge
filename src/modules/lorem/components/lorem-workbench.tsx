@@ -282,8 +282,8 @@ export function LoremWorkbench({ initialOptions, initialDraft }: LoremWorkbenchP
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 {/* How much, in what, from which source — the paragraph split
                     and formatting extras folded away below. */}
                 <div className="grid gap-5 md:grid-cols-2 md:gap-6">

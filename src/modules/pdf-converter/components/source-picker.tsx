@@ -114,7 +114,7 @@ export function FilePicker({ file, reading, error, onFile, onClear }: FilePicker
                 onDragLeave={() => setDragging(false)}
                 onDrop={handleDrop}
                 className={cn(
-                    "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-5 py-8 text-center",
+                    "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-5 py-5 text-center sm:py-8",
                     "peer-focus-visible:ring-ring transition-colors duration-200 peer-focus-visible:ring-2",
                     dragging
                         ? "border-primary bg-primary/5"
@@ -219,7 +219,7 @@ export function PastePanel({
                 <div
                     role="radiogroup"
                     aria-labelledby={formatLabelId}
-                    className="bg-muted/50 ring-border/70 inline-flex w-fit gap-1 rounded-xl p-1 ring-1 ring-inset"
+                    className="bg-muted/50 ring-border/70 inline-flex w-fit max-w-full flex-wrap gap-1 rounded-xl p-1 ring-1 ring-inset"
                 >
                     {PDF_PASTEABLE_FORMATS.map((value) => (
                         <button
@@ -248,8 +248,8 @@ export function PastePanel({
                         {t("pasteLabel")}
                     </Label>
 
-                    <div className="flex items-center gap-1.5">
-                        <InputLimitMeter reading={reading} className="mr-1" />
+                    <div className="flex items-center gap-1.5 max-sm:flex-wrap">
+                        <InputLimitMeter reading={reading} className="mr-1 max-sm:w-full" />
                         <Button
                             variant="ghost"
                             size="sm"

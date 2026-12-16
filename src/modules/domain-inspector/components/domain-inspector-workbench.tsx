@@ -256,8 +256,8 @@ export function DomainInspectorWorkbench({
                 TOOL_ACCENT_VARS.emerald,
             )}
         >
-            <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-                <CardContent className="flex min-w-0 flex-col gap-5">
+            <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+                <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-5">
                     <div className="flex min-w-0 flex-col gap-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <StepLabel step={1} htmlFor={inputId}>

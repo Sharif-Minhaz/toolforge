@@ -456,7 +456,7 @@ export function HexEditorWorkbench({
 
                 <div className="order-1 min-h-0 min-w-0 flex-1 lg:order-3">
                     {document === null ? (
-                        <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                        <div className="flex h-full flex-col items-center justify-center gap-3 p-4 text-center sm:p-6">
                             <IconUpload
                                 className="text-muted-foreground/60 size-8"
                                 stroke={1.5}
@@ -512,7 +512,7 @@ export function HexEditorWorkbench({
 
             <Card className="gap-0 overflow-hidden p-0">
                 {fullscreen ? (
-                    <div className="flex flex-col items-start gap-3 p-5">
+                    <div className="flex flex-col items-start gap-3 p-3.5 sm:p-5">
                         <p className="text-muted-foreground text-[0.8125rem] leading-6">
                             {t("fullscreenActive")}
                         </p>

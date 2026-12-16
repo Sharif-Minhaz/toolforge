@@ -68,7 +68,7 @@ export default async function ChmodToolPage({ params, searchParams }: ChmodPageP
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="chmod"
                     title={t("title")}

@@ -338,7 +338,7 @@ export function QrReaderPanel({ onDecoded }: QrReaderPanelProps) {
                         onDragLeave={() => setDragging(false)}
                         onDrop={handleDrop}
                         className={cn(
-                            "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center transition-colors duration-200",
+                            "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-5 text-center transition-colors duration-200 sm:py-8",
                             dragging
                                 ? "border-primary bg-primary/6"
                                 : "border-border/70 bg-card/40",

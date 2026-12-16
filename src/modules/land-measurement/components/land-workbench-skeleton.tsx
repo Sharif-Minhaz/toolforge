@@ -13,7 +13,7 @@ export function LandWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-6 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-6 sm:p-6"
         >
             <div className="flex flex-col gap-3">
                 <div className="flex min-h-7 items-center justify-between gap-2">

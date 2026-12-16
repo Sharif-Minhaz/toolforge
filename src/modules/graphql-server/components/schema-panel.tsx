@@ -122,7 +122,7 @@ export function SchemaPanel({ schema, sdl, serverKey }: SchemaPanelProps) {
 
     if (schema.isEmpty) {
         return (
-            <div className="border-border/70 rounded-2xl border border-dashed p-6 text-center">
+            <div className="border-border/70 rounded-2xl border border-dashed p-4 text-center sm:p-6">
                 <p className="text-foreground text-sm leading-[1.3] font-medium">
                     {t("emptyTitle")}
                 </p>

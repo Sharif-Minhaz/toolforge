@@ -68,7 +68,7 @@ export default async function UuidToolPage({ params, searchParams }: UuidPagePro
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="uuid"
                     title={t("title")}

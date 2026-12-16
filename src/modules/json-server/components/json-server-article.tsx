@@ -40,7 +40,7 @@ export async function JsonServerArticle() {
     ]);
 
     return (
-        <article className="flex min-w-0 flex-col gap-12">
+        <article className="flex min-w-0 flex-col gap-7 sm:gap-12">
             <ArticleSection id="flow" title={t("flow.title")}>
                 <p className={PROSE_TEXT}>{t("flow.intro")}</p>
 

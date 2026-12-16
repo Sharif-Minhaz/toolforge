@@ -235,7 +235,7 @@ export function TypingPanel({
 
     return (
         <Card className="gap-0 overflow-hidden p-0">
-            <div className="border-border/70 flex flex-col gap-4 border-b p-4 sm:p-5">
+            <div className="border-border/70 flex flex-col gap-4 border-b p-3 sm:p-5">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                     <div className="grid flex-1 gap-3 sm:grid-cols-2">
                         <div className="flex min-w-0 flex-col gap-1.5">
@@ -346,7 +346,7 @@ export function TypingPanel({
                 </div>
             </div>
 
-            <div ref={stageRef} className="flex flex-col gap-3 p-4 sm:p-5">
+            <div ref={stageRef} className="flex flex-col gap-3 p-3 sm:p-5">
                 <StepLabel step={1}>{t("stepType")}</StepLabel>
 
                 <div className="flex flex-wrap items-end justify-between gap-3">
@@ -638,7 +638,7 @@ function TypingResult({
     return (
         <section
             aria-label={labels.title}
-            className="border-border/70 flex flex-col gap-4 border-t p-4 sm:p-5"
+            className="border-border/70 flex flex-col gap-4 border-t p-3 sm:p-5"
         >
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-sm font-medium">{labels.title}</h3>

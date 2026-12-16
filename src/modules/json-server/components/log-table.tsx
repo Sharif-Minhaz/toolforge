@@ -56,7 +56,7 @@ export function LogTable({ rows, busy, onRefresh, onClear }: LogTableProps) {
                 <p className="text-muted-foreground max-w-[60ch] text-xs leading-relaxed">
                     {t("description")}
                 </p>
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex items-center gap-1.5 max-sm:shrink max-sm:flex-wrap">
                     <Button
                         type="button"
                         size="sm"
@@ -83,7 +83,7 @@ export function LogTable({ rows, busy, onRefresh, onClear }: LogTableProps) {
             </div>
 
             {rows.length === 0 ? (
-                <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-6 text-center text-xs leading-relaxed">
+                <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-4 text-center text-xs leading-relaxed sm:p-6">
                     {t("empty")}
                 </p>
             ) : (

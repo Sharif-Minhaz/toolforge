@@ -425,7 +425,7 @@ export function ImageTo3dWorkbench({
 
     return (
         <Card>
-            <CardContent className="flex min-w-0 flex-col gap-6">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 {/* Every setting has a default, and none of them costs a second
                     model call — they shape the file, not the description — so
                     the panel is folded above the intake. */}
@@ -536,7 +536,7 @@ export function ImageTo3dWorkbench({
                     {generating ? (
                         <div
                             aria-busy="true"
-                            className="bg-muted/30 ring-border/70 flex flex-col items-center gap-3 rounded-xl px-4 py-10 text-center ring-1 ring-inset"
+                            className="bg-muted/30 ring-border/70 flex flex-col items-center gap-3 rounded-xl px-4 py-6 text-center ring-1 ring-inset sm:py-10"
                         >
                             <ModelSpinner />
                             <p className="text-sm font-medium">{t("generatingTitle")}</p>
@@ -547,7 +547,7 @@ export function ImageTo3dWorkbench({
                     ) : operationFailure !== null ? (
                         <div
                             role="alert"
-                            className="bg-destructive/8 ring-destructive/30 flex flex-col items-center gap-2 rounded-xl px-4 py-10 text-center ring-1 ring-inset"
+                            className="bg-destructive/8 ring-destructive/30 flex flex-col items-center gap-2 rounded-xl px-4 py-6 text-center ring-1 ring-inset sm:py-10"
                         >
                             <IconAlertTriangle
                                 className="text-destructive size-7"
@@ -559,7 +559,7 @@ export function ImageTo3dWorkbench({
                             </p>
                         </div>
                     ) : built === null || spec === null ? (
-                        <div className="text-muted-foreground bg-muted/30 ring-border/70 flex flex-col items-center gap-2 rounded-xl px-4 py-10 text-center text-xs leading-[1.5] ring-1 ring-inset">
+                        <div className="text-muted-foreground bg-muted/30 ring-border/70 flex flex-col items-center gap-2 rounded-xl px-4 py-6 text-center text-xs leading-[1.5] ring-1 ring-inset sm:py-10">
                             <IconCube3dSphere
                                 className="size-8 opacity-40"
                                 stroke={1.4}

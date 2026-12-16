@@ -304,8 +304,8 @@ export function RsaWorkbench({ initialOptions }: RsaWorkbenchProps) {
         JSON.stringify(options) === JSON.stringify(initialOptions);
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <p className="text-muted-foreground max-w-2xl min-w-0 flex-1 text-[0.8125rem] leading-normal">
                         {t("saveNotice")}

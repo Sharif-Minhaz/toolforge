@@ -325,7 +325,7 @@ export function GraphStudio({ ready }: GraphStudioProps) {
                     </div>
 
                     {!inspectorOpen ? null : selected === undefined ? (
-                        <p className="border-border/70 text-muted-foreground mt-2 rounded-xl border border-dashed p-5 text-center text-xs">
+                        <p className="border-border/70 text-muted-foreground mt-2 rounded-xl border border-dashed p-3.5 text-center text-xs sm:p-5">
                             {t("nothingSelected")}
                         </p>
                     ) : selected.kind === "response" ? (

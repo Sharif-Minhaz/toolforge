@@ -72,7 +72,7 @@ export default async function PasswordToolPage({ params, searchParams }: Passwor
                 })}
             />
 
-            <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
+            <div className="flex min-w-0 flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="password"
                     title={t("title")}

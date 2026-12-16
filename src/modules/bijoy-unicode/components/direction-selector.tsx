@@ -33,7 +33,7 @@ export function DirectionSelector({ value, onChange, labelId }: DirectionSelecto
                         aria-checked={selected}
                         onClick={() => onChange(direction)}
                         className={cn(
-                            "relative flex h-10 items-center justify-center rounded-lg px-2 text-sm font-medium",
+                            "relative flex min-h-10 min-w-0 items-center justify-center rounded-lg px-1.5 py-1 text-[0.8125rem] font-medium sm:px-2 sm:text-sm",
                             "transition-colors duration-200 outline-none",
                             "focus-visible:ring-ring focus-visible:ring-2",
                             selected
@@ -48,7 +48,7 @@ export function DirectionSelector({ value, onChange, labelId }: DirectionSelecto
                                 className="bg-card ring-border absolute inset-0 rounded-lg shadow-[0_1px_2px_oklch(0_0_0/0.08)] ring-1"
                             />
                         )}
-                        <span className="relative truncate leading-[1.3]">
+                        <span className="relative min-w-0 text-center leading-[1.3] wrap-break-word">
                             {t(`directions.${direction}`)}
                         </span>
                     </button>

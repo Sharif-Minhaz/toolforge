@@ -281,7 +281,7 @@ export function ServerWorkbench({ detail: initial }: ServerWorkbenchProps) {
 
     return (
         <div className="flex min-w-0 flex-col gap-6">
-            <section className="border-border/70 bg-card flex flex-col gap-4 rounded-2xl border p-5 shadow-xs">
+            <section className="border-border/70 bg-card flex flex-col gap-4 rounded-2xl border p-3.5 shadow-xs sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                         <h2 className="text-foreground text-lg leading-[1.3] font-semibold">

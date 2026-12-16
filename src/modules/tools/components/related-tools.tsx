@@ -35,7 +35,7 @@ export async function RelatedTools({ toolId, limit = 3 }: RelatedToolsProps) {
     return (
         <section
             aria-labelledby="related-tools-title"
-            className="border-border/70 flex flex-col gap-4 border-t pt-8"
+            className="border-border/70 flex flex-col gap-4 border-t pt-5 sm:pt-8"
         >
             <Reveal className="flex flex-wrap items-end justify-between gap-3">
                 <div className="flex flex-col gap-1">

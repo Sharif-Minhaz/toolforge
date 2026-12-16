@@ -48,16 +48,16 @@ export async function StatGrid() {
 
     return (
         <section aria-label={t("title")}>
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
                 {tiles.map((tile, index) => (
                     <Reveal
                         key={tile.key}
                         as="li"
                         delay={staggerDelay(index)}
-                        className="bg-card ring-border/70 flex h-full flex-col gap-1 rounded-2xl p-4 ring-1 ring-inset"
+                        className="bg-card ring-border/70 flex h-full flex-col gap-0.5 rounded-2xl p-3 ring-1 ring-inset sm:gap-1 sm:p-4"
                     >
                         <div className="flex items-center justify-between gap-2">
-                            <span className="font-heading text-2xl font-semibold tracking-tight tabular-nums">
+                            <span className="font-heading text-lg font-semibold tracking-tight tabular-nums sm:text-2xl">
                                 {tile.value}
                             </span>
                             <tile.Icon
@@ -67,7 +67,7 @@ export async function StatGrid() {
                             />
                         </div>
                         <span className="text-[0.8125rem] font-medium">{tile.label}</span>
-                        <span className="text-muted-foreground text-xs leading-relaxed">
+                        <span className="text-muted-foreground hidden text-xs leading-relaxed sm:block">
                             {tile.hint}
                         </span>
                     </Reveal>

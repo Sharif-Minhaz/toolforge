@@ -493,7 +493,7 @@ export function EndpointWorkbench({
                     </div>
 
                     {rows.length === 0 ? (
-                        <p className="border-border/70 text-muted-foreground mt-3 rounded-2xl border border-dashed p-5 text-center text-xs leading-relaxed">
+                        <p className="border-border/70 text-muted-foreground mt-3 rounded-2xl border border-dashed p-3.5 text-center text-xs leading-relaxed sm:p-5">
                             {t("empty")}
                         </p>
                     ) : (
@@ -605,11 +605,11 @@ export function EndpointWorkbench({
                             <EndpointSkeleton />
                         </div>
                     ) : open === null ? (
-                        <p className="border-border/70 text-muted-foreground mt-3 rounded-2xl border border-dashed p-8 text-center text-xs leading-relaxed">
+                        <p className="border-border/70 text-muted-foreground mt-3 rounded-2xl border border-dashed p-4 text-center text-xs leading-relaxed sm:p-8">
                             {t("noSelection")}
                         </p>
                     ) : (
-                        <div className="border-border/70 bg-card mt-3 flex flex-col gap-4 rounded-2xl border p-5 shadow-xs">
+                        <div className="border-border/70 bg-card mt-3 flex flex-col gap-4 rounded-2xl border p-3.5 shadow-xs sm:p-5">
                             <MockUrl base={base} serverKey={serverKey} path={open.path} />
 
                             {open.graphProblem !== null ? (

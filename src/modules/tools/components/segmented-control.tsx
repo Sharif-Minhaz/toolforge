@@ -24,7 +24,8 @@ type SegmentedControlProps<T extends string> = {
 
 /**
  * A radio group drawn as one pill with a sliding indicator — the mode switch
- * and the convert side's calendar switch.
+ * and the convert side's calendar switch. A label too long for its share wraps to
+ * a second line rather than being cut: at 320px three options get ~80px each.
  */
 export function SegmentedControl<T extends string>({
     options,
@@ -52,10 +53,12 @@ export function SegmentedControl<T extends string>({
                         aria-checked={selected}
                         onClick={() => onChange(option)}
                         className={cn(
-                            "relative flex min-w-0 items-center justify-center gap-2 rounded-lg px-2 font-medium",
+                            "relative flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 py-1 font-medium sm:gap-2 sm:px-2",
                             "transition-colors duration-200 outline-none",
                             "focus-visible:ring-ring focus-visible:ring-2",
-                            size === "default" ? "h-10 text-sm" : "h-8 text-[0.8125rem]",
+                            size === "default"
+                                ? "min-h-10 text-[0.8125rem] sm:text-sm"
+                                : "min-h-8 text-[0.8125rem]",
                             selected
                                 ? "text-foreground"
                                 : "text-muted-foreground hover:text-foreground",
@@ -75,7 +78,9 @@ export function SegmentedControl<T extends string>({
                                 aria-hidden="true"
                             />
                         )}
-                        <span className="relative truncate leading-[1.3]">{label}</span>
+                        <span className="relative min-w-0 text-center leading-[1.3] wrap-break-word">
+                            {label}
+                        </span>
                     </button>
                 );
             })}

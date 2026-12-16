@@ -199,8 +199,8 @@ export function HashWorkbench({
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 {/* What to do and with which algorithm, then the settings that
                     family takes, folded away. */}
                 <div className="flex min-w-0 flex-col gap-3">

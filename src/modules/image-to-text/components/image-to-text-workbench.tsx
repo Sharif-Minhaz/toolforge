@@ -487,8 +487,8 @@ export function ImageToTextWorkbench({
     const intakeDisabled = running || languageMissing;
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-5">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-5">
                 <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                     <OptionSelect<OcrLanguage>
                         label={t("languageLabel")}

@@ -522,8 +522,8 @@ export function AesWorkbench({ initialDirection, initialOptions }: AesWorkbenchP
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 <p className="text-muted-foreground max-w-2xl text-[0.8125rem] leading-normal">
                     {t("secretsNotice")}
                 </p>

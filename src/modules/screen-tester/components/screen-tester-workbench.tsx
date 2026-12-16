@@ -97,7 +97,7 @@ export function ScreenTesterWorkbench() {
 
     return (
         <Card className="gap-0 overflow-hidden p-0">
-            <div className="flex flex-col gap-3 p-4 sm:p-5">
+            <div className="flex flex-col gap-3 p-3 sm:p-5">
                 {/* Above the choices: a phone reader learns before starting
                     that the browser bars will stay. */}
                 {!fullscreenEnabled && (
@@ -205,7 +205,7 @@ export function ScreenTesterWorkbench() {
                 </div>
             </div>
 
-            <div className="border-border/70 flex flex-col gap-3 border-t p-4 sm:p-5">
+            <div className="border-border/70 flex flex-col gap-3 border-t p-3 sm:p-5">
                 <StepLabel step={2}>{t("startLabel")}</StepLabel>
 
                 <ul className="grid gap-2 text-[0.75rem] sm:grid-cols-2">

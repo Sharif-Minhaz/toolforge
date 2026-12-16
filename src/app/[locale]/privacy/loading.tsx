@@ -3,10 +3,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** Mirrors the privacy policy: breadcrumb, heading, subtitle, date, then sections. */
 export default function PrivacyLoading() {
     return (
-        <div className="flex flex-col gap-10 lg:gap-12" aria-hidden="true">
+        <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12" aria-hidden="true">
             <div className="flex flex-col gap-4">
                 <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-9 w-72 sm:h-10" />
+                <Skeleton className="h-9 w-72 max-w-full sm:h-10" />
                 <div className="flex flex-col gap-2">
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-3/5" />

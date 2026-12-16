@@ -8,12 +8,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function ConsentSkeleton() {
     return (
         <div
-            className="bg-card ring-border/70 flex w-full max-w-md flex-col gap-5 rounded-2xl p-6 ring-1 ring-inset sm:p-7"
+            className="bg-card ring-border/70 flex w-full max-w-md flex-col gap-4 rounded-2xl p-4 ring-1 ring-inset sm:gap-5 sm:p-7"
             aria-hidden="true"
         >
             <div className="flex flex-col gap-2">
                 <Skeleton className="size-9 rounded-xl" />
-                <Skeleton className="h-6 w-64" />
+                <Skeleton className="h-6 w-64 max-w-full" />
                 <div className="flex flex-col gap-1.5">
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-2/3" />

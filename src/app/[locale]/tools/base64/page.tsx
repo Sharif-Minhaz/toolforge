@@ -72,7 +72,7 @@ export default async function Base64ToolPage({ params, searchParams }: Base64Pag
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="base64"
                     title={t("title")}

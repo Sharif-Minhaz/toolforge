@@ -252,14 +252,14 @@ export function DiffWorkbench({ initialView, initialPrecision }: DiffWorkbenchPr
     }
 
     const emptyViewer = (
-        <p className="bg-card ring-border/70 text-muted-foreground rounded-xl px-4 py-10 text-center text-sm ring-1 ring-inset">
+        <p className="bg-card ring-border/70 text-muted-foreground rounded-xl px-4 py-6 text-center text-sm ring-1 ring-inset sm:py-10">
             {t("unavailable")}
         </p>
     );
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 {/* Nothing here is needed for a first comparison, so it folds
                     away and the two boxes are the first things on screen. */}
                 <OptionsDisclosure>

@@ -36,19 +36,19 @@ export async function OverviewHero() {
                 <div className="animate-drift absolute -right-16 -bottom-32 size-96 rounded-full bg-[radial-gradient(circle,var(--brand-cyan),transparent_65%)] opacity-16 blur-3xl" />
             </div>
 
-            <div className="grid gap-10 px-6 py-12 sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-12 lg:py-16">
-                <FadeIn className="flex min-w-0 flex-col items-start gap-6">
+            <div className="grid gap-10 px-4 py-5 sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-12 lg:py-16">
+                <FadeIn className="flex min-w-0 flex-col items-start gap-3.5 sm:gap-6">
                     <span className="bg-background/70 text-muted-foreground ring-border/70 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset md:backdrop-blur">
                         <IconBolt className="text-primary size-3.5" stroke={2} aria-hidden="true" />
                         {t("badge")}
                     </span>
 
-                    <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-[3.25rem]">
+                    <h1 className="text-[1.625rem] leading-[1.15] font-semibold tracking-tight sm:text-5xl sm:leading-[1.08] lg:text-[3.25rem]">
                         {t("titleLead")}{" "}
                         <span className="md:text-gradient">{t("titleAccent")}</span>
                     </h1>
 
-                    <p className="text-muted-foreground max-w-xl text-[0.9375rem] leading-7 sm:text-base">
+                    <p className="text-muted-foreground max-w-xl text-sm leading-6 sm:text-base sm:leading-7">
                         {t("subtitle")}
                     </p>
 
@@ -87,7 +87,8 @@ export async function OverviewHero() {
                     </div>
                 </FadeIn>
 
-                <FadeIn delay={0.1} className="w-full min-w-0">
+                {/* Illustration, not information: a phone goes straight to the tools. */}
+                <FadeIn delay={0.1} className="hidden w-full min-w-0 sm:block">
                     <div className="bg-background/70 ring-border/80 md:panel-sheen rounded-2xl p-4 ring-1 ring-inset md:backdrop-blur-xl">
                         <div className="flex items-center gap-2 pb-3">
                             <span className="relative flex size-2">

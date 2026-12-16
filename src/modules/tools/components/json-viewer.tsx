@@ -342,7 +342,7 @@ export function JsonViewer({
                     <span className="text-muted-foreground text-[0.6875rem] tabular-nums">
                         {t("lineCount", { count: lines.length })}
                     </span>
-                    <div className="flex items-center gap-0.5">
+                    <div className="flex items-center gap-0.5 max-sm:flex-wrap">
                         {folds.size > 0 ? (
                             <>
                                 <Button

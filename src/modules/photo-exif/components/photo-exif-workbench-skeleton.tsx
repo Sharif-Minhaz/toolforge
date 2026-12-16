@@ -9,7 +9,7 @@ export function PhotoExifWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-6 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-6 sm:p-6"
         >
             <div className="flex flex-col gap-3">
                 <Skeleton className="h-5 w-20" />

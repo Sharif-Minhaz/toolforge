@@ -9,7 +9,7 @@ export function ImageConverterWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-6 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-6 sm:p-6"
         >
             <div className="flex flex-col gap-3">
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -24,9 +24,9 @@ export function ImageConverterWorkbenchSkeleton() {
 
             <div className="flex flex-col gap-2">
                 <Skeleton className="h-5 w-44" />
-                <Skeleton className="h-52 w-full rounded-xl" />
+                <Skeleton className="h-36 w-full rounded-xl sm:h-52" />
                 <Skeleton className="h-8 w-full rounded-lg" />
-                <Skeleton className="h-3.5 w-64" />
+                <Skeleton className="h-3.5 w-64 max-w-full" />
             </div>
 
             <Skeleton className="h-10 w-28 rounded-lg" />

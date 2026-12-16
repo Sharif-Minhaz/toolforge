@@ -69,7 +69,7 @@ export function ScanRadar({ label, captions, restingCaption, className }: ScanRa
             aria-live="polite"
             aria-busy="true"
             className={cn(
-                "bg-card ring-border/70 relative flex min-w-0 flex-col items-center gap-5 overflow-hidden rounded-2xl px-6 py-10 ring-1 ring-inset",
+                "bg-card ring-border/70 relative flex min-w-0 flex-col items-center gap-5 overflow-hidden rounded-2xl px-4 py-6 ring-1 ring-inset sm:px-6 sm:py-10",
                 className,
             )}
         >

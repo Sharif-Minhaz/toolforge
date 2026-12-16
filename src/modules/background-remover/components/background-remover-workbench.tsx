@@ -675,8 +675,8 @@ export function BackgroundRemoverWorkbench({
     const downloadSize = byteLabel(firstRunBytes(quality, RUNTIME_WASM_BYTES.gpu));
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 {/* The tier has a sensible default, so it is folded above the
                     intake rather than standing between the picture and the
                     press that cuts it out. */}
@@ -721,7 +721,7 @@ export function BackgroundRemoverWorkbench({
                                     max: MAX_SHEETS,
                                 })}
                                 onFiles={(files) => void handleFiles(files)}
-                                className="py-10"
+                                className="py-5 sm:py-10"
                             />
                         </>
                     )}

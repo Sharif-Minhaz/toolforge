@@ -244,11 +244,11 @@ export function RegexWorkbench({
     return (
         <Card
             className={cn(
-                "[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]",
+                "[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]",
                 TOOL_ACCENT_VARS.violet,
             )}
         >
-            <CardContent className="flex flex-col gap-5">
+            <CardContent className="flex flex-col gap-4 sm:gap-5">
                 <div className="flex flex-col gap-2">
                     <Label id={modeLabelId} className="text-muted-foreground text-xs">
                         {t("modeLabel")}

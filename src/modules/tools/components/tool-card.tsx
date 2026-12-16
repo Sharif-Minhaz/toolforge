@@ -7,21 +7,23 @@ import type { LocalizedTool } from "../types";
 import { KEYCAP_ICON } from "./tool-accent";
 import { ToolIcon } from "./tool-icon";
 
-/** Card body only. The caller owns the list item — see `FeaturedTools`. */
+/**
+ * Card body only: a compact row on a phone, a tile from `sm`. The caller owns the list item — see `FeaturedTools`.
+ */
 export function ToolCard({ tool }: { tool: LocalizedTool }) {
     const t = useTranslations("common");
     const available = tool.status === "available";
 
     const body = (
         <>
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex shrink-0 items-start justify-between gap-3">
                 <span className={cn(KEYCAP_ICON, "group-hover/card:text-primary size-10")}>
                     <ToolIcon name={tool.icon} className="size-5" />
                 </span>
 
                 {available ? (
                     <IconArrowUpRight
-                        className="text-muted-foreground group-hover/card:text-primary size-4.5 shrink-0 transition duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5"
+                        className="text-muted-foreground group-hover/card:text-primary hidden size-4.5 shrink-0 transition duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 sm:block"
                         stroke={1.9}
                         aria-hidden="true"
                     />
@@ -32,21 +34,23 @@ export function ToolCard({ tool }: { tool: LocalizedTool }) {
                 )}
             </div>
 
-            <div className="flex flex-col gap-1.5">
-                <h3 className="text-base font-semibold tracking-tight sm:text-lg">{tool.name}</h3>
-                <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
+            <div className="flex min-w-0 flex-col gap-0.5 sm:gap-1.5">
+                <h3 className="text-[0.9375rem] font-semibold tracking-tight sm:text-lg">
+                    {tool.name}
+                </h3>
+                <p className="text-muted-foreground line-clamp-2 text-[0.8125rem] leading-snug sm:text-sm sm:leading-relaxed">
                     {tool.description}
                 </p>
             </div>
 
-            <span className="text-muted-foreground mt-auto text-xs font-medium">
+            <span className="text-muted-foreground mt-auto hidden text-xs font-medium sm:block">
                 {tool.categoryLabel}
             </span>
         </>
     );
 
     const shell = cn(
-        "group/card flex h-full flex-col gap-3 rounded-2xl bg-card p-5",
+        "group/card flex h-full gap-3 rounded-2xl bg-card p-3 sm:flex-col sm:p-5",
         "ring-1 ring-border/70 ring-inset transition-colors duration-150",
         available
             ? "hover:ring-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

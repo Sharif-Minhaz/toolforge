@@ -4,6 +4,8 @@ import {
     IconLayoutSidebarLeftCollapse,
     IconLayoutSidebarLeftExpand,
     IconMenu2,
+    IconSearch,
+    IconX,
 } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -35,6 +37,10 @@ import { ThemeToggle } from "./theme-toggle";
 /** Matches the CSS transition below so the rail and the content move as one. */
 const SHELL_EASING = "transition-[width,padding] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]";
 const SWIPE_CLOSE_THRESHOLD = 72;
+
+/** Borderless 40px targets: the bar is 48px tall and belongs to the page under it. */
+const MOBILE_BAR_BUTTON =
+    "text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-10 shrink-0 place-items-center rounded-xl transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none";
 
 /**
  * Routes that render without the application chrome.
@@ -88,6 +94,9 @@ export function ShellFrame({ tools, children }: ShellFrameProps) {
         expandedOnServer,
     );
     const [mobileOpen, setMobileOpen] = useState(false);
+    // Which control opened the drawer: the search button lands in its field,
+    // the menu button leaves the phone's keyboard down.
+    const [mobileSearch, setMobileSearch] = useState(false);
     const searchRef = useRef<HTMLInputElement>(null);
     const focusSearchOnExpand = useRef(false);
 
@@ -111,6 +120,11 @@ export function ShellFrame({ tools, children }: ShellFrameProps) {
         focusSearchOnExpand.current = true;
         setCollapsedState(false);
     }, [collapsed, setCollapsedState]);
+
+    function openMobileNav(search: boolean) {
+        setMobileSearch(search);
+        setMobileOpen(true);
+    }
 
     useEffect(() => {
         if (collapsed || !focusSearchOnExpand.current) {
@@ -264,14 +278,14 @@ export function ShellFrame({ tools, children }: ShellFrameProps) {
 
             {/* ------------------------------------------------- mobile chrome */}
             {/* Solid, not blurred: a backdrop filter on a sticky bar repaints every scroll frame on a phone. */}
-            <header className="border-border/70 bg-background sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-3 lg:hidden">
+            <header className="border-border/70 bg-background sticky top-0 z-30 flex h-12 items-center gap-1.5 border-b px-2 sm:px-5 lg:hidden">
                 <button
                     type="button"
-                    onClick={() => setMobileOpen(true)}
+                    onClick={() => openMobileNav(false)}
                     aria-label={t("openMenu")}
-                    className="text-muted-foreground ring-border/70 hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-9 place-items-center rounded-xl ring-1 transition-colors duration-200 ring-inset focus-visible:ring-2 focus-visible:outline-none"
+                    className={MOBILE_BAR_BUTTON}
                 >
-                    <IconMenu2 className="size-4.5" stroke={1.8} aria-hidden="true" />
+                    <IconMenu2 className="size-5" stroke={1.8} aria-hidden="true" />
                 </button>
                 <Link
                     href="/"
@@ -281,12 +295,24 @@ export function ShellFrame({ tools, children }: ShellFrameProps) {
                     <ToolForgeMark className="size-7" />
                     <ToolForgeWordmark />
                 </Link>
-                <div className="ml-auto">
-                    <ThemeToggle layoutIdPrefix="mobile" />
-                </div>
+                {/* Finding another tool is what this bar is for; the theme
+                    switch lives in the drawer. */}
+                <button
+                    type="button"
+                    onClick={() => openMobileNav(true)}
+                    aria-label={t("searchLabel")}
+                    className={cn(MOBILE_BAR_BUTTON, "ml-auto")}
+                >
+                    <IconSearch className="size-5" stroke={1.8} aria-hidden="true" />
+                </button>
             </header>
 
-            <MobileNavDrawer open={mobileOpen} onOpenChange={setMobileOpen} tools={tools} />
+            <MobileNavDrawer
+                open={mobileOpen}
+                onOpenChange={setMobileOpen}
+                focusSearch={mobileSearch}
+                tools={tools}
+            />
 
             {/* -------------------------------------------------------- content */}
             <div className={cn("lg:pl-[calc(var(--sidebar-w)+1.5rem)]", SHELL_EASING)}>
@@ -294,7 +320,7 @@ export function ShellFrame({ tools, children }: ShellFrameProps) {
                     id="main-content"
                     // Focusable from script only, so BackToTop can return focus here.
                     tabIndex={-1}
-                    className="mx-auto w-full max-w-296 px-4 pt-6 pb-24 outline-none sm:px-6 lg:px-10 lg:pt-10"
+                    className="mx-auto w-full max-w-296 px-3 pt-3 pb-20 outline-none sm:px-6 sm:pt-6 sm:pb-24 lg:px-10 lg:pt-10"
                 >
                     {children}
                 </main>
@@ -308,11 +334,15 @@ export function ShellFrame({ tools, children }: ShellFrameProps) {
 type MobileNavDrawerProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    /** Opened from the search button, so the caret goes to the field. */
+    focusSearch: boolean;
     tools: readonly LocalizedTool[];
 };
 
-function MobileNavDrawer({ open, onOpenChange, tools }: MobileNavDrawerProps) {
+function MobileNavDrawer({ open, onOpenChange, focusSearch, tools }: MobileNavDrawerProps) {
     const t = useTranslations("nav");
+    const searchRef = useRef<HTMLInputElement>(null);
+    const closeRef = useRef<HTMLButtonElement>(null);
     const dragStart = useRef<{ x: number; y: number } | null>(null);
     const [dragOffset, setDragOffset] = useState(0);
 
@@ -357,7 +387,8 @@ function MobileNavDrawer({ open, onOpenChange, tools }: MobileNavDrawerProps) {
             <SheetContent
                 side="left"
                 showCloseButton={false}
-                className="bg-sidebar w-76 border-r-0 p-0 sm:max-w-76"
+                initialFocus={focusSearch ? searchRef : closeRef}
+                className="bg-sidebar border-r-0 p-0 data-[side=left]:w-76 data-[side=left]:max-w-full data-[side=left]:sm:max-w-76"
             >
                 <SheetTitle className="sr-only">{t("menuTitle")}</SheetTitle>
                 <SheetDescription className="sr-only">{t("menuDescription")}</SheetDescription>
@@ -365,6 +396,8 @@ function MobileNavDrawer({ open, onOpenChange, tools }: MobileNavDrawerProps) {
                 <div
                     className="group/shell relative flex h-full flex-col"
                     data-collapsed={false}
+                    // Rows in `SidebarNav` read this for finger-sized heights.
+                    data-touch=""
                     style={{
                         transform: `translateX(${dragOffset}px)`,
                         transition:
@@ -377,20 +410,35 @@ function MobileNavDrawer({ open, onOpenChange, tools }: MobileNavDrawerProps) {
                     onTouchEnd={handleTouchEnd}
                     onTouchCancel={handleTouchEnd}
                 >
-                    <div className="flex items-center gap-2 px-4 pt-4 pb-1">
-                        <ToolForgeMark />
+                    <div className="flex h-12 shrink-0 items-center gap-2 pr-1.5 pl-3">
+                        <ToolForgeMark className="size-7" />
                         <ToolForgeWordmark />
+                        {/* At 320px the drawer covers all but a sliver of the
+                            page, so tapping outside is not a way out. */}
+                        <button
+                            ref={closeRef}
+                            type="button"
+                            onClick={() => onOpenChange(false)}
+                            aria-label={t("closeMenu")}
+                            className={cn(MOBILE_BAR_BUTTON, "ml-auto")}
+                        >
+                            <IconX className="size-5" stroke={1.8} aria-hidden="true" />
+                        </button>
                     </div>
 
                     <SidebarNav
                         tools={tools}
                         collapsed={false}
                         layoutIdPrefix="mobile"
+                        searchRef={searchRef}
                         onNavigate={() => onOpenChange(false)}
                     />
 
-                    <div className="border-sidebar-border flex items-center justify-between gap-2 border-t px-4 py-3">
-                        <ThemeToggle layoutIdPrefix="mobile-drawer" />
+                    <div className="border-sidebar-border flex items-center justify-between gap-2 border-t px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+                        <ThemeToggle
+                            layoutIdPrefix="mobile-drawer"
+                            className="[&_[role=radio]]:size-8"
+                        />
                         <div className="flex items-center gap-1.5">
                             <RepoLink />
                             <LocaleSwitcher />

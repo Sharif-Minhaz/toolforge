@@ -41,7 +41,7 @@ export function ModeSelector({ value, onChange, labelId }: ModeSelectorProps) {
                         aria-checked={selected}
                         onClick={() => onChange(mode)}
                         className={cn(
-                            "relative flex h-10 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium",
+                            "relative flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 py-1 text-[0.8125rem] font-medium sm:gap-2 sm:px-2 sm:text-sm",
                             "transition-colors duration-200 outline-none",
                             "focus-visible:ring-ring focus-visible:ring-2",
                             selected
@@ -61,7 +61,7 @@ export function ModeSelector({ value, onChange, labelId }: ModeSelectorProps) {
                             stroke={1.8}
                             aria-hidden="true"
                         />
-                        <span className="relative truncate leading-[1.3]">
+                        <span className="relative min-w-0 text-center leading-[1.3] wrap-break-word">
                             {t(`modes.${mode}`)}
                         </span>
                     </button>

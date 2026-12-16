@@ -70,7 +70,7 @@ export default async function WebcamTesterPage({ params, searchParams }: WebcamT
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="webcam-tester"
                     title={t("title")}

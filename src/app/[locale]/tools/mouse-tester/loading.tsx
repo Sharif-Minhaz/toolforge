@@ -9,7 +9,7 @@ import { ToolPageHeaderSkeleton } from "@/modules/tools/components/tool-page-hea
  */
 export default function MouseTesterLoading() {
     return (
-        <div className="flex flex-col gap-10 lg:gap-12" aria-hidden="true">
+        <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12" aria-hidden="true">
             <ToolPageHeaderSkeleton titleClassName="w-56" badgeClassName="w-36" />
 
             <MouseTesterWorkbenchSkeleton />

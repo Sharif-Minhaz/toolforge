@@ -39,7 +39,7 @@ export function RecentLinksPanel({ entries, onCopy, onForget, onClear }: RecentL
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                     <IconHistory className="text-primary size-4" stroke={1.9} aria-hidden="true" />

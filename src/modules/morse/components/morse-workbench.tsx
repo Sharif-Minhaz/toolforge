@@ -174,8 +174,8 @@ export function MorseWorkbench({
     const outputMono = direction === "to-morse";
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 <div className="flex flex-col gap-2">
                     <Label id={directionLabelId} className="text-muted-foreground text-xs">
                         {t("directionLabel")}
@@ -221,8 +221,8 @@ export function MorseWorkbench({
                             <StepLabel step={1} htmlFor={inputId}>
                                 {t(`inputLabels.${direction}`)}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
-                                <InputLimitMeter reading={inputLimit} />
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
+                                <InputLimitMeter reading={inputLimit} className="max-sm:w-full" />
                                 <Button
                                     variant="ghost"
                                     size="sm"
@@ -284,7 +284,7 @@ export function MorseWorkbench({
                                 {t(`outputLabels.${direction}`)}
                             </StepLabel>
 
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 <Button
                                     size="sm"
                                     onClick={handleCopy}

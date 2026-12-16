@@ -46,7 +46,7 @@ export default async function JsonServerDetailPage({ params }: PageProps) {
     }
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-5 sm:gap-6 sm:px-6 sm:py-8 lg:py-12">
             <FadeIn>
                 <Link
                     href="/json"

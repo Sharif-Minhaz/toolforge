@@ -8,12 +8,12 @@ export function ImageResizerWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-5 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-5 sm:p-6"
         >
             <div className="flex flex-col gap-2">
                 <Skeleton className="h-32 w-full rounded-xl" />
                 <div className="flex flex-wrap items-center gap-2">
-                    <Skeleton className="h-3.5 w-64 flex-1" />
+                    <Skeleton className="h-3.5 w-64 max-w-full flex-1" />
                     <Skeleton className="h-8 w-24 rounded-lg" />
                 </div>
                 <Skeleton className="h-9 w-full rounded-lg" />

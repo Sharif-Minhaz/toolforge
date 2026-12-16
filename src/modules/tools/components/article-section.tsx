@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Article body text, spanning the full width of the page column. */
-export const PROSE_TEXT = "text-muted-foreground text-[0.9375rem] leading-7";
+export const PROSE_TEXT = "text-muted-foreground text-[0.9375rem] leading-6 sm:leading-7";
 
-export const PROSE = `flex flex-col gap-4 ${PROSE_TEXT}`;
+export const PROSE = `flex flex-col gap-3 sm:gap-4 ${PROSE_TEXT}`;
 
 /**
  * Inline code inside article prose — an algorithm name, a filename, a flag, a
@@ -53,7 +53,7 @@ export const PLAIN_TAGS = {
  */
 export function ArticleExample({ children }: { children: ReactNode }) {
     return (
-        <p className="border-primary/45 text-foreground/85 flex flex-wrap items-center gap-x-2 gap-y-2 border-l-2 py-0.5 pl-3.5 text-[0.875rem] leading-7 wrap-anywhere">
+        <p className="border-primary/45 text-foreground/85 flex flex-wrap items-center gap-x-2 gap-y-2 border-l-2 py-0.5 pl-3.5 text-[0.875rem] leading-7 wrap-anywhere [&>code]:min-w-0 [&>code]:wrap-anywhere">
             {children}
         </p>
     );
@@ -71,7 +71,7 @@ export function ArticleSection({ id, title, children, className }: ArticleSectio
     return (
         <section id={id} className={cn("scroll-mt-24", className)}>
             <h2 className="text-xl font-semibold tracking-tight sm:text-[1.375rem]">{title}</h2>
-            <div className="mt-4">{children}</div>
+            <div className="mt-2.5 sm:mt-4">{children}</div>
         </section>
     );
 }

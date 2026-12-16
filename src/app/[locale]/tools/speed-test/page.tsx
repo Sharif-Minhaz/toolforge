@@ -59,7 +59,7 @@ export default async function SpeedTestToolPage({ params }: { params: LocalePara
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="speed-test"
                     title={t("title")}

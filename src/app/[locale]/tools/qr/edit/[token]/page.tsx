@@ -45,7 +45,7 @@ export default async function DynamicQrEditPage({ params }: EditPageProps) {
         : ({ ok: false, reason: "not_found" } as const);
 
     return (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-5 sm:gap-8">
             <FadeIn className="flex flex-col gap-4">
                 <nav aria-label={tNav("breadcrumb")}>
                     <ol className="text-muted-foreground flex items-center gap-1 text-xs">
@@ -85,7 +85,7 @@ export default async function DynamicQrEditPage({ params }: EditPageProps) {
                         link={toLinkView(found.value, linkBases("qr", SITE_URL, null).redirect)}
                     />
                 ) : (
-                    <div className="bg-card ring-border/70 flex flex-col gap-3 rounded-xl p-5 ring-1 ring-inset sm:p-6">
+                    <div className="bg-card ring-border/70 flex flex-col gap-3 rounded-xl p-3 ring-1 ring-inset sm:p-6">
                         <p className="text-[0.9375rem] font-medium">
                             {found.reason === "not_configured"
                                 ? t("notConfiguredTitle")

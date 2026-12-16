@@ -9,7 +9,7 @@ export function RegexWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-5 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-5 sm:p-6"
         >
             <div className="flex flex-col gap-2">
                 <Skeleton className="h-3.5 w-12" />
@@ -19,7 +19,7 @@ export function RegexWorkbenchSkeleton() {
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-start">
                             <Skeleton className="h-5 w-40" />
                             <div className="flex gap-1.5">
                                 {Array.from({ length: 3 }, (_, index) => (
@@ -33,7 +33,7 @@ export function RegexWorkbenchSkeleton() {
                     <Skeleton className="h-3.5 w-56" />
 
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-start">
                             <Skeleton className="h-5 w-28" />
                             <div className="flex gap-1.5">
                                 <Skeleton className="h-7 w-16 rounded-lg" />

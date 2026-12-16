@@ -65,7 +65,7 @@ export function KeyInputPanel({
                     <span className="leading-[1.3]">{t(`keyLabel.${kind}`)}</span>
                 </Label>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                     <InputLimitMeter reading={limit} id={meterId} />
 
                     {/* A styled label keeps the picker a real <input>, so it

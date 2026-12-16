@@ -108,13 +108,13 @@ export function DynamicQrEditor({ editToken, link }: DynamicQrEditorProps) {
     const unchanged = target.trim() === current.target;
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
             <CardHeader>
                 <CardTitle className="text-lg">{t("title")}</CardTitle>
                 <CardDescription>{t("description")}</CardDescription>
             </CardHeader>
 
-            <CardContent className="flex flex-col gap-5">
+            <CardContent className="flex flex-col gap-4 sm:gap-5">
                 <div className="flex flex-col gap-1.5">
                     <p className="text-muted-foreground text-xs">{t("shortUrl")}</p>
                     <div className="bg-card/60 ring-border/70 flex items-center gap-2 rounded-lg px-2.5 py-1.5 ring-1 ring-inset">

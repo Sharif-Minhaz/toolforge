@@ -99,7 +99,10 @@ export function MorseSoundSettings({ settings, onChange, onReset }: MorseSoundSe
                 <IconAdjustmentsHorizontal className="size-4" stroke={1.8} aria-hidden="true" />
                 {t("open")}
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-80 gap-4 p-4">
+            <PopoverContent
+                align="start"
+                className="w-80 max-w-[calc(100vw-1.5rem)] gap-4 p-3 sm:p-4"
+            >
                 <p className="text-sm font-medium">{t("title")}</p>
 
                 <SettingRow

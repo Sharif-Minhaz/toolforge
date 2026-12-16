@@ -62,7 +62,7 @@ export default async function OverviewPage({ params }: { params: LocaleParams })
                 }}
             />
 
-            <div className="flex flex-col gap-12 lg:gap-16">
+            <div className="flex flex-col gap-7 sm:gap-12 lg:gap-16">
                 <OverviewHero />
                 <StatGrid />
                 <QuickActions />

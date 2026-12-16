@@ -20,8 +20,8 @@ import { cn } from "@/lib/utils";
 import type { ToolSourceLinks } from "../domain/tool-source";
 
 /**
- * The "Improve" button in every tool header: one short label that fits beside
- * the breadcrumb on a phone, opening a menu with room for both full names and
+ * The "Improve" button in every tool header: one short label beside the
+ * breadcrumb, icon-only beside the title on a phone, opening a menu with room for both full names and
  * a line on each. The links are worked out on the server and passed in.
  *
  * The items are Base UI's `LinkItem` — a real `<a>` that the menu still
@@ -44,7 +44,7 @@ export function ToolSourceMenu({
                 className={cn(
                     // Full foreground on a card surface: the one action in the
                     // header, so it reads as a button rather than as metadata.
-                    "text-foreground bg-card inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap shadow-xs",
+                    "text-foreground bg-card inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap shadow-xs max-sm:size-8 max-sm:justify-center max-sm:px-0",
                     "ring-border ring-1 transition-colors duration-200 ring-inset",
                     "hover:bg-muted data-popup-open:bg-muted",
                     "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
@@ -52,9 +52,9 @@ export function ToolSourceMenu({
                 )}
             >
                 <IconBrandGithub className="size-3.5 shrink-0" stroke={1.9} aria-hidden="true" />
-                {t("trigger")}
+                <span className="max-sm:hidden">{t("trigger")}</span>
                 <IconChevronDown
-                    className="text-muted-foreground size-3.5 shrink-0"
+                    className="text-muted-foreground size-3.5 shrink-0 max-sm:hidden"
                     stroke={1.9}
                     aria-hidden="true"
                 />

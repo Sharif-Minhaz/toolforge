@@ -1278,8 +1278,8 @@ export function ImageResizerWorkbench({
         // overflow is not `visible` becomes the sticky element's scroll
         // container, and a card that never scrolls gives `position: sticky`
         // nothing to slide against.
-        <Card className="overflow-visible [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-5">
+        <Card className="overflow-visible [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-5">
                 <div className="flex min-w-0 flex-col gap-2">
                     <StepLabel step={1} htmlFor={inputId}>
                         {items.length > 0 ? t("dropMoreTitle") : t("dropTitle")}

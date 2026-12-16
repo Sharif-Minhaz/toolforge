@@ -300,8 +300,8 @@ export function PdfConverterWorkbench({
     const convertible = result?.ok === true && !building && !reading;
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 <div className="flex flex-col gap-5">
                     <div className="flex flex-col gap-2">
                         <StepLabel step={1} id={sourceLabelId}>
@@ -310,7 +310,7 @@ export function PdfConverterWorkbench({
                         <div
                             role="radiogroup"
                             aria-labelledby={sourceLabelId}
-                            className="bg-muted/50 ring-border/70 inline-flex w-fit gap-1 rounded-xl p-1 ring-1 ring-inset"
+                            className="bg-muted/50 ring-border/70 inline-flex w-fit max-w-full flex-wrap gap-1 rounded-xl p-1 ring-1 ring-inset"
                         >
                             {(["file", "paste"] as const).map((value) => (
                                 <button

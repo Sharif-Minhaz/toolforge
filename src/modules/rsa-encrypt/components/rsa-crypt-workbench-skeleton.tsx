@@ -9,7 +9,7 @@ export function RsaCryptWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-6 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-6 sm:p-6"
         >
             {/* Encrypt / Decrypt, and Reset. */}
             <div className="flex flex-col gap-2">
@@ -24,9 +24,9 @@ export function RsaCryptWorkbenchSkeleton() {
                 <div className="flex min-w-0 flex-col gap-4">
                     {/* The payload box. */}
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-start">
                             <Skeleton className="h-5 w-24" />
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 <Skeleton className="h-7 w-16 rounded-lg" />
                                 <Skeleton className="h-7 w-24 rounded-lg" />
                                 <Skeleton className="h-7 w-14 rounded-lg" />
@@ -49,9 +49,9 @@ export function RsaCryptWorkbenchSkeleton() {
 
                     {/* The key box, then the folded padding and hash. */}
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-start">
                             <Skeleton className="h-3.5 w-24" />
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 <Skeleton className="h-7 w-16 rounded-lg" />
                                 <Skeleton className="h-7 w-24 rounded-lg" />
                                 <Skeleton className="h-7 w-14 rounded-lg" />
@@ -71,9 +71,9 @@ export function RsaCryptWorkbenchSkeleton() {
                 </div>
 
                 <div className="bg-muted/40 ring-border flex min-w-0 flex-col gap-3 rounded-xl p-3 ring-1 ring-inset sm:p-4">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-start">
                         <Skeleton className="h-5 w-28" />
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                             <Skeleton className="h-7 w-16 rounded-lg" />
                             <Skeleton className="h-7 w-24 rounded-lg" />
                             <Skeleton className="h-7 w-32 rounded-lg" />

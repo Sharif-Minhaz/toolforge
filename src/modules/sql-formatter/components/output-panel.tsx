@@ -37,7 +37,7 @@ export function OutputPanel({
                     {t("outputLabel")}
                 </StepLabel>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                     <ByteSize
                         bytes={outputBytes}
                         className="text-muted-foreground mr-1 font-mono text-[0.6875rem] tabular-nums"

@@ -59,12 +59,12 @@ export function InputPanel({
                     {t("inputLabel")}
                 </StepLabel>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                     {/* Bytes, because that is what the ceiling measures. */}
                     <InputLimitMeter
                         reading={sizeReading}
                         format={byteLabel}
-                        className="mr-1"
+                        className={cn("mr-1", sizeReading.state !== "ok" && "max-sm:w-full")}
                         always
                     />
 

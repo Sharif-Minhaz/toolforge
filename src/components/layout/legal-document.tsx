@@ -58,7 +58,7 @@ export async function LegalDocument({
                 </nav>
 
                 <div className="flex flex-col gap-3">
-                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
                     <p className="text-muted-foreground text-[0.9375rem] leading-7 sm:text-base">
                         {subtitle}
                     </p>

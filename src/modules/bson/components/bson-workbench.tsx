@@ -272,8 +272,8 @@ export function BsonWorkbench({
     const size = sizeSummary();
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 {/* What to read and write, then the finer settings folded away,
                     so the input and its result are the first things on screen. */}
                 <div className="flex flex-col gap-3">
@@ -305,8 +305,11 @@ export function BsonWorkbench({
                             <StepLabel step={1} htmlFor={inputId}>
                                 {t("inputLabel")}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
-                                <InputLimitMeter reading={inputLimit} className="mr-1" />
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
+                                <InputLimitMeter
+                                    reading={inputLimit}
+                                    className="mr-1 max-sm:w-full"
+                                />
 
                                 <Button
                                     variant="ghost"
@@ -421,7 +424,7 @@ export function BsonWorkbench({
                             <StepLabel step={2} id={outputId}>
                                 {t("outputLabel")}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 {/* The one filled button: taking the result is
                                 where the tool ends. */}
                                 <Button

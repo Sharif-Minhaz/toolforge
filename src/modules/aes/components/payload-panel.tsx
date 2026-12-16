@@ -95,7 +95,7 @@ export function PayloadPanel({
                     {t(`inputLabel.${side}`)}
                 </StepLabel>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                     {file === null ? (
                         <>
                             <span className="text-muted-foreground font-mono text-[0.6875rem] tabular-nums">
@@ -108,7 +108,7 @@ export function PayloadPanel({
                             reading={fileLimit}
                             format={byteLabel}
                             id={meterId}
-                            className="mr-1"
+                            className="mr-1 max-sm:w-full"
                             always
                         />
                     )}

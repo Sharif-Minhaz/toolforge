@@ -69,7 +69,7 @@ export default async function LoremToolPage({ params, searchParams }: LoremPageP
                 })}
             />
 
-            <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
+            <div className="flex min-w-0 flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="lorem"
                     title={t("title")}

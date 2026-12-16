@@ -16,7 +16,7 @@ import {
 import { InstallChannelAction } from "./install-channel-action";
 
 const CARD =
-    "group/channel bg-background/70 ring-border/70 relative flex h-full flex-col gap-4 overflow-hidden rounded-2xl p-5 ring-1 ring-inset";
+    "group/channel bg-background/70 ring-border/70 relative flex h-full flex-col gap-2.5 sm:gap-4 overflow-hidden rounded-2xl p-3.5 sm:p-5 ring-1 ring-inset";
 
 /*
  * The logos are each platform's own mark, in its own colours, from
@@ -90,20 +90,20 @@ export async function Channels() {
                 <div className="absolute -bottom-32 -left-20 size-80 rounded-full bg-[radial-gradient(circle,var(--brand-cyan),transparent_65%)] opacity-12 blur-3xl" />
             </div>
 
-            <div className="flex flex-col gap-7 px-5 py-9 sm:px-10 sm:py-11">
+            <div className="flex flex-col gap-4 px-3 py-5 sm:gap-7 sm:px-10 sm:py-11">
                 <Reveal className="flex flex-col gap-2">
                     <h2
                         id="channels-title"
-                        className="text-2xl font-semibold tracking-tight sm:text-3xl"
+                        className="text-xl font-semibold tracking-tight sm:text-3xl"
                     >
                         {t("title")}
                     </h2>
-                    <p className="text-muted-foreground text-[0.9375rem] leading-7">
+                    <p className="text-muted-foreground text-sm leading-6 sm:text-[0.9375rem] sm:leading-7">
                         {t("description")}
                     </p>
                 </Reveal>
 
-                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+                <ul className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-6">
                     {channels.map((channel, index) => {
                         const body = (
                             <>
@@ -111,7 +111,7 @@ export async function Channels() {
                                     <span
                                         className={cn(
                                             KEYCAP_ICON,
-                                            "size-12 shrink-0 transition-transform duration-200 group-hover/channel:-translate-y-0.5",
+                                            "size-10 shrink-0 transition-transform duration-200 group-hover/channel:-translate-y-0.5 sm:size-12",
                                         )}
                                     >
                                         {/* The name is beside it, so the mark is decoration. */}
@@ -120,7 +120,7 @@ export async function Channels() {
                                             alt=""
                                             width={28}
                                             height={28}
-                                            className="size-7 object-contain"
+                                            className="size-6 object-contain sm:size-7"
                                         />
                                     </span>
                                     <span className="flex min-w-0 flex-col gap-0.5">

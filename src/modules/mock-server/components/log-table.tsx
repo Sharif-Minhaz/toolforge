@@ -122,7 +122,7 @@ export function LogTable({ workspaceId, initialRows }: LogTableProps) {
             </p>
 
             {rows.length === 0 ? (
-                <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-8 text-center text-xs leading-relaxed">
+                <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-4 text-center text-xs leading-relaxed sm:p-8">
                     {t("empty")}
                     <span className="text-muted-foreground/70 mt-1 block">{t("emptyHint")}</span>
                 </p>

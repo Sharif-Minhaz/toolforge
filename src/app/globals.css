@@ -443,6 +443,43 @@
 }
 
 /*
+ * Small screens, for the vendor parts `components/ui` is not ours to edit.
+ * Unlayered for the same reason as the focus rule above.
+ */
+@media (width < 40rem) {
+    /* A tab label wraps instead of running out of its pill: three tabs at 320px
+       get about 85px each, and a Bangla label rarely fits that on one line. */
+    [data-slot="tabs-list"][data-slot] {
+        max-width: 100%;
+        height: auto;
+        min-height: 2.25rem;
+    }
+
+    [data-slot="tabs-trigger"][data-slot] {
+        min-width: 0;
+        min-height: 1.875rem;
+        height: auto;
+        font-size: 0.8125rem;
+        line-height: 1.2;
+        white-space: normal;
+    }
+
+    /* iOS Safari zooms the page when a field under 16px takes focus, and leaves
+       it zoomed. `-webkit-touch-callout` is how a stylesheet asks for iOS.
+       Transparent textareas sit over a highlighted copy whose metrics they must
+       match, so those keep their size. */
+    @supports (-webkit-touch-callout: none) {
+        :is(
+            input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+            select,
+            textarea:not(.text-transparent)
+        ) {
+            font-size: 16px;
+        }
+    }
+}
+
+/*
  * Printing one pane of the page.
  *
  * A tool marks the region it wants on paper with `.print-region`; everything

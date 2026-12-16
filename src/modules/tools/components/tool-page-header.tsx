@@ -24,6 +24,11 @@ type ToolPageHeaderProps = {
  * The top of every page under `/tools`: breadcrumb with the "Improve" menu
  * beside it, the title, the subtitle, and the badges. Static — it renders in
  * the prerendered shell, so nothing per-request may be passed in.
+ *
+ * Below `sm` it folds to a title row and two lines of subtitle: on a 320px
+ * phone the full version took the whole first screen and the workbench started
+ * under the fold. The breadcrumb's job is done there by the sticky bar, and the
+ * badges repeat what the workbench and the FAQ say.
  */
 export async function ToolPageHeader({ toolId, title, subtitle, badges }: ToolPageHeaderProps) {
     const [tNav, tCategories] = await Promise.all([
@@ -35,9 +40,9 @@ export async function ToolPageHeader({ toolId, title, subtitle, badges }: ToolPa
     const category = getToolById(toolId)?.category;
 
     return (
-        <FadeIn className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
-                <nav aria-label={tNav("breadcrumb")} className="min-w-0">
+        <FadeIn className="relative flex flex-col gap-1.5 sm:gap-4">
+            <div className="flex items-center justify-between gap-3 max-sm:absolute max-sm:top-0 max-sm:right-0">
+                <nav aria-label={tNav("breadcrumb")} className="min-w-0 max-sm:hidden">
                     <ol className="text-muted-foreground flex flex-wrap items-center gap-1 text-xs">
                         <li>
                             <Link
@@ -62,14 +67,17 @@ export async function ToolPageHeader({ toolId, title, subtitle, badges }: ToolPa
                 <ToolSourceMenu links={toolSourceLinks(toolId)} />
             </div>
 
-            <div className="flex flex-col gap-3">
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-                <p className="text-muted-foreground text-[0.9375rem] leading-7 sm:text-base">
+            <div className="flex flex-col gap-1 sm:gap-3">
+                {/* Clear of the "Improve" button, which sits in this row on a phone. */}
+                <h1 className="text-xl leading-8 font-semibold tracking-tight max-sm:pr-11 sm:text-4xl sm:leading-10">
+                    {title}
+                </h1>
+                <p className="text-muted-foreground line-clamp-2 text-[0.8125rem] leading-5 sm:line-clamp-none sm:text-base sm:leading-7">
                     {subtitle}
                 </p>
             </div>
 
-            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <ul className="hidden flex-wrap items-center gap-x-4 gap-y-1.5 sm:flex">
                 {badges.map(({ label, Icon }) => (
                     <li
                         key={label}

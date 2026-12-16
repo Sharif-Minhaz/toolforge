@@ -375,8 +375,8 @@ export function LinkPreviewWorkbench({
 
     return (
         <div className={cn("flex flex-col gap-6", TOOL_ACCENT_VARS.violet)}>
-            <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-                <CardContent className="flex flex-col gap-5">
+            <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+                <CardContent className="flex flex-col gap-4 sm:gap-5">
                     <p className="text-muted-foreground text-sm">{t("description")}</p>
 
                     <div className="flex flex-col gap-2">
@@ -474,8 +474,11 @@ export function LinkPreviewWorkbench({
                                     <StepLabel step={1} htmlFor={htmlId}>
                                         {t("pasteLabel")}
                                     </StepLabel>
-                                    <div className="flex items-center gap-1.5">
-                                        <InputLimitMeter reading={pasteLimit} className="mr-1" />
+                                    <div className="flex items-center gap-1.5 max-sm:flex-wrap">
+                                        <InputLimitMeter
+                                            reading={pasteLimit}
+                                            className="mr-1 max-sm:w-full"
+                                        />
                                         <Button
                                             variant="ghost"
                                             size="sm"
@@ -610,7 +613,7 @@ export function LinkPreviewWorkbench({
                 {!(mode === "fetch" && running) && view !== null && tally !== null && (
                     <Card
                         className={cn(
-                            "[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]",
+                            "[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]",
                             mode === "paste" && pasteStale && "opacity-55 transition-opacity",
                         )}
                     >
@@ -729,7 +732,7 @@ export function LinkPreviewWorkbench({
                                     >
                                         {t("snippetTitle")}
                                     </h2>
-                                    <div className="flex items-center gap-1.5">
+                                    <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                         <Button size="sm" onClick={handleCopySnippet}>
                                             {t("copySnippet")}
                                         </Button>
@@ -780,7 +783,7 @@ export function LinkPreviewWorkbench({
                     report === null &&
                     failure !== null &&
                     !showComplaintHere && (
-                        <Card className="[--card-spacing:--spacing(5)]">
+                        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(5)]">
                             <CardContent>
                                 <p
                                     role="alert"

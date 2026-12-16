@@ -50,9 +50,9 @@ export async function OpenSource() {
             aria-labelledby="open-source-title"
             className="bg-card/60 ring-border/70 relative isolate overflow-hidden rounded-3xl ring-1 ring-inset"
         >
-            <div className="flex flex-col gap-8 px-6 py-10 sm:px-10 sm:py-12">
-                <Reveal className="flex min-w-0 flex-col items-start gap-4">
-                    <span className="bg-background/70 text-muted-foreground ring-border/70 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 backdrop-blur ring-inset">
+            <div className="flex flex-col gap-4 px-3 py-5 sm:gap-8 sm:px-10 sm:py-12">
+                <Reveal className="flex min-w-0 flex-col items-start gap-3 sm:gap-4">
+                    <span className="bg-background/70 text-muted-foreground ring-border/70 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset md:backdrop-blur">
                         <IconBrandGithub
                             className="text-primary size-3.5"
                             stroke={2}
@@ -63,12 +63,12 @@ export async function OpenSource() {
 
                     <h2
                         id="open-source-title"
-                        className="max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl"
+                        className="max-w-2xl text-xl font-semibold tracking-tight sm:text-3xl"
                     >
                         {t("title")}
                     </h2>
 
-                    <p className="text-muted-foreground max-w-[68ch] text-[0.9375rem] leading-7">
+                    <p className="text-muted-foreground text-sm leading-6 sm:text-[0.9375rem] sm:leading-7">
                         {t("description")}
                     </p>
 

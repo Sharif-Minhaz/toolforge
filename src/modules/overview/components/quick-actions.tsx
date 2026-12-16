@@ -88,12 +88,12 @@ export async function QuickActions() {
         <section className="flex flex-col gap-4">
             <SectionHeading title={t("title")} description={t("description")} />
 
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
                 {actions.map((action, index) => (
                     <Reveal key={action.key} as="li" delay={staggerDelay(index)} className="h-full">
                         <Link
                             href={action.href}
-                            className={`group/action bg-card ring-border/70 hover:ring-border focus-visible:ring-ring relative flex h-full items-start gap-3 overflow-hidden rounded-2xl p-4 ring-1 transition duration-200 ring-inset focus-visible:ring-2 focus-visible:outline-none`}
+                            className={`group/action bg-card ring-border/70 hover:ring-border focus-visible:ring-ring relative flex h-full items-start gap-3 overflow-hidden rounded-2xl p-3 ring-1 transition duration-200 ring-inset focus-visible:ring-2 focus-visible:outline-none sm:p-4`}
                         >
                             <span
                                 className={cn(
@@ -107,7 +107,7 @@ export async function QuickActions() {
                                 <span className="text-[0.9375rem] font-medium tracking-tight">
                                     {action.title}
                                 </span>
-                                <span className="text-muted-foreground text-[0.8125rem] leading-relaxed">
+                                <span className="text-muted-foreground text-[0.8125rem] leading-snug sm:leading-relaxed">
                                     {action.description}
                                 </span>
                             </span>

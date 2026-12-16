@@ -45,7 +45,7 @@ export function RouteTable({ routes, resources, writesLocked }: RouteTableProps)
 
     if (routes.length === 0) {
         return (
-            <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-6 text-center text-xs leading-relaxed">
+            <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-4 text-center text-xs leading-relaxed sm:p-6">
                 {t("empty")}
             </p>
         );

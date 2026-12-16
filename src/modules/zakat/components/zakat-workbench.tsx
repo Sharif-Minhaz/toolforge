@@ -152,7 +152,7 @@ export function ZakatWorkbench({
     return (
         <Card className="gap-0 overflow-hidden p-0">
             {/* Core choices: what the figure is in, whose opinions, whose prices. */}
-            <div className="border-border/70 flex flex-col gap-4 border-b p-4 sm:p-5">
+            <div className="border-border/70 flex flex-col gap-4 border-b p-3 sm:p-5">
                 <div className="grid gap-3 sm:grid-cols-3">
                     <OptionSelect
                         label={t("currency")}
@@ -216,7 +216,7 @@ export function ZakatWorkbench({
             </div>
 
             <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-                <div className="border-border/70 flex min-w-0 flex-col gap-6 border-b p-4 sm:p-5 lg:border-r lg:border-b-0">
+                <div className="border-border/70 flex min-w-0 flex-col gap-6 border-b p-3 sm:p-5 lg:border-r lg:border-b-0">
                     <StepLabel step={1}>{t("stepEnter")}</StepLabel>
 
                     <FormSection title={tSections("prices.title")} hint={tSections("prices.hint")}>
@@ -382,7 +382,7 @@ export function ZakatWorkbench({
                     </FormSection>
                 </div>
 
-                <div className="min-w-0 p-4 sm:p-5">
+                <div className="min-w-0 p-3 sm:p-5">
                     <div className="flex flex-col gap-3 lg:sticky lg:top-4">
                         <StepLabel step={2}>{t("stepResult")}</StepLabel>
                         <div className={RESULT_TRAY}>

@@ -26,8 +26,8 @@ export function JwtWorkbench({ initialMode, initialNow, example }: JwtWorkbenchP
     const [mode, setMode] = useState<JwtMode>(initialMode);
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 <div className="flex max-w-md flex-col gap-2">
                     <Label id={modeLabelId} className="text-muted-foreground text-xs">
                         {t("modeLabel")}

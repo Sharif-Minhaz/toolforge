@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** Matches the environments page: header, picker, rows, then the add card. */
 export default function EnvironmentsLoading() {
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 sm:gap-8 sm:px-6 sm:py-8 lg:py-12">
             <div className="flex flex-col gap-3">
                 <Skeleton className="h-4 w-32" />
                 <Skeleton className="h-8 w-full max-w-sm" />

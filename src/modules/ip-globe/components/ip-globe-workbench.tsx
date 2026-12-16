@@ -216,7 +216,7 @@ export function IpGlobeWorkbench({
     return (
         <div className={cn("flex flex-col gap-6", TOOL_ACCENT_VARS.violet)}>
             <Card>
-                <CardContent className="flex flex-col gap-5">
+                <CardContent className="flex flex-col gap-4 sm:gap-5">
                     {/* The only line on the form saying who the addresses go to. */}
                     <p className="text-muted-foreground text-sm">{t("description")}</p>
 
@@ -369,7 +369,7 @@ export function IpGlobeWorkbench({
                             </CardDescription>
                         </CardHeader>
 
-                        <CardContent className="flex flex-col gap-5">
+                        <CardContent className="flex flex-col gap-4 sm:gap-5">
                             {markers.length > 0 && (
                                 <div className="mx-auto w-full max-w-md">
                                     <RouteGlobe

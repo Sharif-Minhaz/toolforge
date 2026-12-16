@@ -243,7 +243,7 @@ export default function ModelPreview({ mesh, className }: ModelPreviewProps) {
         return (
             <div
                 className={cn(
-                    "bg-muted/40 ring-border/70 text-muted-foreground flex items-center justify-center rounded-xl p-6 text-center text-xs ring-1 ring-inset",
+                    "bg-muted/40 ring-border/70 text-muted-foreground flex items-center justify-center rounded-xl p-4 text-center text-xs ring-1 ring-inset sm:p-6",
                     className,
                 )}
             >

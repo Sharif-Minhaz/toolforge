@@ -30,7 +30,7 @@ export async function ConsentCard({ authorization }: { authorization: PendingAut
     return (
         <section
             aria-labelledby="consent-title"
-            className="bg-card ring-border/70 flex flex-col gap-5 rounded-2xl p-6 ring-1 ring-inset sm:p-7"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-2xl p-4 ring-1 ring-inset sm:gap-5 sm:p-7"
         >
             <div className="flex flex-col gap-2">
                 <span className="bg-primary/12 text-primary flex size-9 items-center justify-center rounded-xl">

@@ -78,7 +78,7 @@ export default async function WorkspacePage({ params }: WorkspacePageProps) {
     ] as const;
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 sm:gap-8 sm:px-6 sm:py-8 lg:py-12">
             <FadeIn>
                 <header className="flex flex-col gap-3">
                     <Link
@@ -90,7 +90,7 @@ export default async function WorkspacePage({ params }: WorkspacePageProps) {
                     </Link>
 
                     <p className="text-muted-foreground text-xs font-medium">{t("eyebrow")}</p>
-                    <h1 className="text-foreground text-2xl leading-[1.2] font-semibold text-balance sm:text-3xl">
+                    <h1 className="text-foreground text-xl leading-[1.2] font-semibold text-balance sm:text-3xl">
                         {workspace?.name ?? tWorkspace("title")}
                     </h1>
                     <p className="text-muted-foreground text-sm leading-relaxed">{t("subtitle")}</p>
@@ -120,7 +120,7 @@ export default async function WorkspacePage({ params }: WorkspacePageProps) {
 
             {workspace === undefined ? (
                 <Reveal>
-                    <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-8 text-center text-sm leading-relaxed">
+                    <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-4 text-center text-sm leading-relaxed sm:p-8">
                         {t("notFound")}
                         <span className="text-muted-foreground/70 mt-1 block text-xs">
                             {t("notFoundHint")}

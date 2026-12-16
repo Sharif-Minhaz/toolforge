@@ -73,7 +73,7 @@ export default async function DomainInspectorToolPage({
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="domain-inspector"
                     title={t("title")}

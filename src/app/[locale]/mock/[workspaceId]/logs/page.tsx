@@ -30,7 +30,7 @@ export default async function LogsPage({ params }: LogsPageProps) {
     const rows = await getRequestLogs({ workspaceId });
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 sm:gap-8 sm:px-6 sm:py-8 lg:py-12">
             <FadeIn>
                 <header className="flex flex-col gap-3">
                     <Link
@@ -41,7 +41,7 @@ export default async function LogsPage({ params }: LogsPageProps) {
                         {tWorkspace("back")}
                     </Link>
 
-                    <h1 className="text-foreground text-2xl leading-[1.2] font-semibold text-balance sm:text-3xl">
+                    <h1 className="text-foreground text-xl leading-[1.2] font-semibold text-balance sm:text-3xl">
                         {t("title")}
                     </h1>
                     <p className="text-muted-foreground text-sm leading-relaxed">{t("subtitle")}</p>

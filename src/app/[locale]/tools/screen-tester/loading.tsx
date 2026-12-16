@@ -5,7 +5,7 @@ import { ToolPageHeaderSkeleton } from "@/modules/tools/components/tool-page-hea
 /** Mirrors the Screen Tester layout: header, the workbench card, then the article. */
 export default function ScreenTesterLoading() {
     return (
-        <div className="flex flex-col gap-10 lg:gap-12" aria-hidden="true">
+        <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12" aria-hidden="true">
             <ToolPageHeaderSkeleton titleClassName="w-72" badgeClassName="w-36" />
 
             <ScreenTesterWorkbenchSkeleton />

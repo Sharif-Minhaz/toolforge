@@ -71,7 +71,7 @@ export default async function ImageRedactToolPage({ params, searchParams }: Imag
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="image-redact"
                     title={t("title")}

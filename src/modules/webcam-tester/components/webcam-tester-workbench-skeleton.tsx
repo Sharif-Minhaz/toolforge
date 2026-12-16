@@ -11,7 +11,7 @@ export function WebcamTesterWorkbenchSkeleton() {
             className="bg-card ring-border/70 flex flex-col overflow-hidden rounded-xl ring-1 ring-inset"
         >
             <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-                <div className="border-border/70 flex flex-col gap-3 border-b p-4 sm:p-5 lg:border-r lg:border-b-0">
+                <div className="border-border/70 flex flex-col gap-3 border-b p-3 sm:p-5 lg:border-r lg:border-b-0">
                     <Skeleton className="h-5 w-36" />
                     <Skeleton className="aspect-video w-full rounded-2xl" />
                     <Skeleton className="h-9 w-36 rounded-lg" />
@@ -26,7 +26,7 @@ export function WebcamTesterWorkbenchSkeleton() {
                     <Skeleton className="h-16 w-full rounded-xl" />
                 </div>
 
-                <div className="flex flex-col gap-4 p-4 sm:p-5">
+                <div className="flex flex-col gap-4 p-3 sm:p-5">
                     <Skeleton className="h-5 w-44" />
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-3/5" />

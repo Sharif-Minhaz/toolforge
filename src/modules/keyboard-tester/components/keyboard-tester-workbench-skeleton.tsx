@@ -11,7 +11,7 @@ export function KeyboardTesterWorkbenchSkeleton() {
             {/* The key test / typing test switch. */}
             <ModeSwitchSkeleton />
             <div className="bg-card ring-border/70 flex flex-col overflow-hidden rounded-xl ring-1 ring-inset">
-                <div className="border-border/70 grid gap-3 border-b p-4 sm:grid-cols-3 sm:p-5">
+                <div className="border-border/70 grid gap-3 border-b p-3 sm:grid-cols-3 sm:p-5">
                     {Array.from({ length: 3 }, (_, index) => (
                         <div key={index} className="flex flex-col gap-1.5">
                             <Skeleton className="h-3 w-20" />
@@ -20,7 +20,7 @@ export function KeyboardTesterWorkbenchSkeleton() {
                     ))}
                 </div>
                 {/* The board under its step label, then the readings. */}
-                <div className="flex flex-col gap-3 p-4 sm:p-5">
+                <div className="flex flex-col gap-3 p-3 sm:p-5">
                     <Skeleton className="h-5 w-40" />
                     <Skeleton className="aspect-[22.5/6.5] w-full rounded-2xl" />
                     <Skeleton className="h-4 w-2/3" />
@@ -30,12 +30,12 @@ export function KeyboardTesterWorkbenchSkeleton() {
                         ))}
                     </div>
                 </div>
-                <div className="border-border/70 grid gap-3 border-t p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
+                <div className="border-border/70 grid gap-3 border-t p-3 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
                     {Array.from({ length: 4 }, (_, index) => (
                         <Skeleton key={index} className="h-36 rounded-xl" />
                     ))}
                 </div>
-                <div className="border-border/70 grid gap-5 border-t p-4 sm:p-5 lg:grid-cols-3">
+                <div className="border-border/70 grid gap-5 border-t p-3 sm:p-5 lg:grid-cols-3">
                     {Array.from({ length: 3 }, (_, index) => (
                         <div key={index} className="flex flex-col gap-3">
                             <Skeleton className="h-4 w-32" />

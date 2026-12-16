@@ -22,7 +22,7 @@ export async function PdfConverterArticle() {
     ]);
 
     return (
-        <article className="flex min-w-0 flex-col gap-12">
+        <article className="flex min-w-0 flex-col gap-7 sm:gap-12">
             <ArticleSection id="formats" title={t("formats.title")}>
                 <div className={PROSE}>
                     <p>{t("formats.p1")}</p>

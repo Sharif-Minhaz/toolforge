@@ -51,6 +51,11 @@ A generator with no input numbers its settings `1` and the output `2`. A single
 interactive surface (a hex grid, a capture area) numbers its entry point and the
 report the reader takes away, and changes nothing about how the surface works.
 
+## On a phone
+
+Same order, less air: spacing, wrapping and the 320px floor are in
+[`design-system.md`](../design-system.md#small-screens).
+
 ## Chrome around it
 
 The workbench is quiet so the result can carry the page: one accent (`--primary`)

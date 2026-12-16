@@ -70,7 +70,7 @@ export function ServerExport({ workspaceId, serverId, base }: ServerExportProps)
     return (
         <section
             aria-labelledby="export-heading"
-            className="border-border/70 bg-card rounded-2xl border p-4 shadow-xs sm:p-5"
+            className="border-border/70 bg-card rounded-2xl border p-3 shadow-xs sm:p-5"
         >
             <h2 id="export-heading" className="text-foreground text-sm leading-[1.3] font-semibold">
                 {t("title")}

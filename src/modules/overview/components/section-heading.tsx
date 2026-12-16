@@ -13,7 +13,7 @@ export function SectionHeading({ title, description, action, lead = false }: Sec
         <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-col gap-1.5">
                 {lead ? (
-                    <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
+                    <h2 className="text-2xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
                 ) : (
                     <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight sm:text-2xl">
                         <span

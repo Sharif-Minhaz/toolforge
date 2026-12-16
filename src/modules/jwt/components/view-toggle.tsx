@@ -22,7 +22,7 @@ export function ViewToggle({ value, onChange, labelId }: ViewToggleProps) {
         <div
             role="radiogroup"
             aria-labelledby={labelId}
-            className="bg-muted/70 ring-border/60 inline-flex gap-0.5 rounded-lg p-0.5 ring-1 ring-inset"
+            className="bg-muted/70 ring-border/60 inline-flex max-w-full flex-wrap gap-0.5 rounded-lg p-0.5 ring-1 ring-inset"
         >
             {DECODED_VIEWS.map((view) => {
                 const selected = view === value;

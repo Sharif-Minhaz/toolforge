@@ -26,7 +26,7 @@ export async function DiffArticle() {
     const [t, faqs] = await Promise.all([getTranslations("diff.article"), getDiffFaqEntries()]);
 
     return (
-        <article className="flex min-w-0 flex-col gap-12">
+        <article className="flex min-w-0 flex-col gap-7 sm:gap-12">
             <ArticleSection id="howItWorks" title={t("howItWorks.title")}>
                 <div className={PROSE}>
                     <p>{t("howItWorks.p1")}</p>

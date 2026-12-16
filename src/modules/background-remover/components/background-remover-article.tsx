@@ -32,7 +32,7 @@ export async function BackgroundRemoverArticle() {
     ]);
 
     return (
-        <article className="flex min-w-0 flex-col gap-12">
+        <article className="flex min-w-0 flex-col gap-7 sm:gap-12">
             <ArticleSection id="whatItIs" title={t("whatItIs.title")}>
                 <div className={PROSE}>
                     <p>{t.rich("whatItIs.p1", ARTICLE_TAGS)}</p>

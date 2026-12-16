@@ -213,7 +213,7 @@ export function EquationImageInput({
                     onDragLeave={() => setDragging(false)}
                     onDrop={handleDrop}
                     className={cn(
-                        "border-border/80 bg-card/40 hover:border-primary/50 peer-focus-visible:ring-ring flex min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center transition-colors duration-200 peer-focus-visible:ring-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-60",
+                        "border-border/80 bg-card/40 hover:border-primary/50 peer-focus-visible:ring-ring flex min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-5 text-center transition-colors duration-200 peer-focus-visible:ring-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 sm:py-8",
                         dragging &&
                             "border-primary/70 bg-[color-mix(in_oklch,var(--primary)_6%,transparent)]",
                     )}

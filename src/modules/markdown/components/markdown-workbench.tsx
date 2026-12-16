@@ -434,10 +434,10 @@ export function MarkdownWorkbench({
 
     return (
         <>
-            <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-                <CardContent className="flex flex-col gap-5">
+            <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+                <CardContent className="flex flex-col gap-4 sm:gap-5">
                     {fullscreen ? (
-                        <div className="bg-muted/40 ring-border/60 flex flex-col items-start gap-3 rounded-xl p-5 ring-1 ring-inset">
+                        <div className="bg-muted/40 ring-border/60 flex flex-col items-start gap-3 rounded-xl p-3.5 ring-1 ring-inset sm:p-5">
                             <p className="text-muted-foreground text-[0.8125rem] leading-6">
                                 {t("fullscreenActive")}
                             </p>

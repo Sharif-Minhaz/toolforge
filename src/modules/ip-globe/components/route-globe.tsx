@@ -349,7 +349,7 @@ export function RouteGlobe({
         return (
             <div
                 className={cn(
-                    "bg-card/60 ring-border/70 text-muted-foreground flex items-center justify-center rounded-xl p-6 text-center text-xs leading-[1.5] ring-1 ring-inset",
+                    "bg-card/60 ring-border/70 text-muted-foreground flex items-center justify-center rounded-xl p-4 text-center text-xs leading-[1.5] ring-1 ring-inset sm:p-6",
                     className,
                 )}
             >

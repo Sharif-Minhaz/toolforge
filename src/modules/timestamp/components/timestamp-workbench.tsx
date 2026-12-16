@@ -259,8 +259,8 @@ export function TimestampWorkbench({
 
     return (
         <div className={cn("flex flex-col gap-6", TOOL_ACCENT_VARS.cyan)}>
-            <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-                <CardContent className="flex flex-col gap-5">
+            <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+                <CardContent className="flex flex-col gap-4 sm:gap-5">
                     <TimestampInput
                         value={input}
                         inputId={inputId}
@@ -327,7 +327,7 @@ export function TimestampWorkbench({
 
             {result.ok && (
                 <>
-                    <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+                    <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
                         <CardHeader>
                             <CardTitle className="text-lg">{t("zonesTitle")}</CardTitle>
                             <CardDescription>{t("zonesDescription")}</CardDescription>
@@ -437,7 +437,7 @@ export function TimestampWorkbench({
                         </CardContent>
                     </Card>
 
-                    <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+                    <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
                         <CardHeader>
                             <CardTitle className="text-lg">{t("detailsTitle")}</CardTitle>
                             <CardDescription>{t("detailsDescription")}</CardDescription>

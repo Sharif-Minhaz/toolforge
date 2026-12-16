@@ -33,14 +33,18 @@ export function PermissionGrid({ mode, onToggle }: PermissionGridProps) {
     return (
         <div className="flex flex-col gap-4">
             <div className="overflow-x-auto">
-                <table className="w-full min-w-72 border-separate border-spacing-y-1 text-sm">
+                <table className="w-full border-separate border-spacing-y-1 text-sm sm:min-w-72">
                     <thead>
                         <tr className="text-muted-foreground text-xs">
                             <th scope="col" className="text-left font-medium">
                                 <span className="sr-only">{t("classHeader")}</span>
                             </th>
                             {PERMISSIONS.map((permission) => (
-                                <th key={permission} scope="col" className="px-2 font-medium">
+                                <th
+                                    key={permission}
+                                    scope="col"
+                                    className="px-1 font-medium sm:px-2"
+                                >
                                     <span className="flex flex-col items-center gap-0.5 leading-[1.3]">
                                         {tPermissions(permission)}
                                         <span className="font-mono text-[0.6875rem]">
@@ -49,7 +53,7 @@ export function PermissionGrid({ mode, onToggle }: PermissionGridProps) {
                                     </span>
                                 </th>
                             ))}
-                            <th scope="col" className="px-2 text-right font-medium">
+                            <th scope="col" className="px-1 text-right font-medium sm:px-2">
                                 {t("digitHeader")}
                             </th>
                         </tr>

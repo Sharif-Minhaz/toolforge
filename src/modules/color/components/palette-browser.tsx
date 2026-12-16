@@ -53,7 +53,7 @@ export function PaletteBrowser({ activeHex, onSelect }: PaletteBrowserProps) {
     const t = useTranslations("color.palette");
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
             <CardHeader>
                 <CardTitle className="text-lg">{t("title")}</CardTitle>
                 <CardDescription>{t("description")}</CardDescription>

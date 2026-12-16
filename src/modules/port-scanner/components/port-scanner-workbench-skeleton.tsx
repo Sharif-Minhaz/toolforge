@@ -9,7 +9,7 @@ export function PortScannerWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-5 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-5 sm:p-6"
         >
             <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">

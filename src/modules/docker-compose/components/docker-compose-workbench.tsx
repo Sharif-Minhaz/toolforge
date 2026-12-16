@@ -174,8 +174,8 @@ export function DockerComposeWorkbench({
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 <div className="flex flex-col gap-2">
                     <Label className="text-muted-foreground text-xs">
                         <span className="leading-[1.3]">{t("directionLabel")}</span>
@@ -204,8 +204,11 @@ export function DockerComposeWorkbench({
                             <StepLabel step={1} htmlFor={inputId}>
                                 {toCompose ? t("inputLabelRun") : t("inputLabelCompose")}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
-                                <InputLimitMeter reading={inputLimit} className="mr-1" />
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
+                                <InputLimitMeter
+                                    reading={inputLimit}
+                                    className="mr-1 max-sm:w-full"
+                                />
 
                                 <Button
                                     variant="ghost"
@@ -298,7 +301,7 @@ export function DockerComposeWorkbench({
                             <StepLabel step={2}>
                                 {toCompose ? t("outputLabelCompose") : t("outputLabelRun")}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 {/* The one filled button: taking the result is where the tool ends. */}
                                 <Button
                                     size="sm"

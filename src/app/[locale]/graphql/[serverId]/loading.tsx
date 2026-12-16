@@ -8,14 +8,14 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export default function GraphqlServerDetailLoading() {
     return (
-        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-5 sm:gap-6 sm:px-6 sm:py-8 lg:py-12">
             <Skeleton className="h-4 w-24" />
 
-            <div className="border-border/70 bg-card flex flex-col gap-4 rounded-2xl border p-5">
+            <div className="border-border/70 bg-card flex flex-col gap-4 rounded-2xl border p-3.5 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex flex-col gap-2">
                         <Skeleton className="h-6 w-48" />
-                        <Skeleton className="h-3 w-64" />
+                        <Skeleton className="h-3 w-64 max-w-full" />
                     </div>
                     <Skeleton className="h-8 w-24 rounded-xl" />
                 </div>

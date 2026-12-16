@@ -69,7 +69,7 @@ export default async function MicTesterPage({ params, searchParams }: MicTesterP
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="mic-tester"
                     title={t("title")}

@@ -109,7 +109,7 @@ all by CSS over markup that is the same on server and client:
   shows one list; from `lg` both columns sit side by side and the switch is
   gone. Nothing is dropped — "Copy all" still copies every unit, and the
   group headings stay for assistive tech.
-- **The input row is sticky** under the 56 px mobile header (`top-14`). It is a
+- **The input row is sticky** under the 48 px mobile header (`top-12`). It is a
   direct child of `CardContent`, because a sticky element only slides inside
   its parent, and the card takes `overflow-visible` for the same reason the
   image resizer's does. The field is 16 px on a phone so iOS does not zoom it.

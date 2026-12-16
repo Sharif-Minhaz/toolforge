@@ -39,7 +39,7 @@ export default async function ServerPage({ params }: ServerPageProps) {
 
     if (server === null) {
         return (
-            <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 lg:py-12">
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 sm:gap-6 sm:px-6 sm:py-8 lg:py-12">
                 <Link
                     href={`/mock/${workspaceId}`}
                     className="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1.5 text-xs transition-colors"
@@ -47,7 +47,7 @@ export default async function ServerPage({ params }: ServerPageProps) {
                     <IconArrowLeft className="size-3.5" aria-hidden="true" />
                     {t("back")}
                 </Link>
-                <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-8 text-center text-sm leading-relaxed">
+                <p className="border-border/70 text-muted-foreground rounded-2xl border border-dashed p-4 text-center text-sm leading-relaxed sm:p-8">
                     {t("notFound")}
                 </p>
             </div>
@@ -55,7 +55,7 @@ export default async function ServerPage({ params }: ServerPageProps) {
     }
 
     return (
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 sm:gap-8 sm:px-6 sm:py-8 lg:py-12">
             <FadeIn>
                 <header className="flex flex-col gap-3">
                     <Link
@@ -66,7 +66,7 @@ export default async function ServerPage({ params }: ServerPageProps) {
                         {t("back")}
                     </Link>
 
-                    <h1 className="text-foreground text-2xl leading-[1.2] font-semibold text-balance sm:text-3xl">
+                    <h1 className="text-foreground text-xl leading-[1.2] font-semibold text-balance sm:text-3xl">
                         {server.name}
                     </h1>
 

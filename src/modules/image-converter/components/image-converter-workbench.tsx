@@ -553,8 +553,8 @@ export function ImageConverterWorkbench({
     const status = describeStatus();
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 {/* What to convert to, then how — the how folded away, so the
                     intake and the queue are the first things on screen. */}
                 <div className="flex min-w-0 flex-col gap-3">
@@ -695,7 +695,7 @@ export function ImageConverterWorkbench({
                         describedById={hintId}
                         multiple
                         compact={items.length > 0}
-                        className={items.length === 0 ? "min-h-52" : undefined}
+                        className={items.length === 0 ? "min-h-36 sm:min-h-52" : undefined}
                         accept={IMAGE_ACCEPT_ATTRIBUTE}
                         disabled={working}
                         // The step label above carries the title and labels the

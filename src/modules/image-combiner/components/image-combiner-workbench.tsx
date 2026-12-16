@@ -378,7 +378,7 @@ export function ImageCombinerWorkbench({
     const canDownload = plan !== null && !working;
 
     return (
-        <div className="bg-card ring-border/70 flex flex-col gap-5 rounded-xl p-5 ring-1 ring-inset sm:p-6">
+        <div className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-5 sm:p-6">
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
                 <div className="flex min-w-0 flex-col gap-3">
                     <StepLabel step={1} htmlFor={inputId}>
@@ -398,7 +398,7 @@ export function ImageCombinerWorkbench({
                         disabled={working}
                         describedById={hintId}
                         onFiles={handleFiles}
-                        className={items.length === 0 ? "min-h-64" : undefined}
+                        className={items.length === 0 ? "min-h-36 sm:min-h-64" : undefined}
                     />
 
                     <ImageSourceControls

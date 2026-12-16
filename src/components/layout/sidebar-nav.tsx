@@ -146,7 +146,9 @@ function NavRow({
     const rowClassName = cn(
         "group/row relative flex w-full items-center px-1.5 outline-none",
         "transition-colors duration-200",
-        tree ? "h-8 gap-2 rounded-lg" : "h-10 gap-2.5 rounded-xl",
+        tree
+            ? "h-8 gap-2 rounded-lg group-data-touch/shell:h-10"
+            : "h-10 gap-2.5 rounded-xl group-data-touch/shell:h-11",
         accentClass,
         interactive
             ? "hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
@@ -154,7 +156,7 @@ function NavRow({
         active && "hover:bg-transparent",
         collapsed && "justify-center gap-0",
         // Room for the × so a long name truncates before it, not under it.
-        removable && "pr-8",
+        removable && "pr-8 group-data-touch/shell:pr-9",
     );
 
     const row = interactive ? (
@@ -223,7 +225,7 @@ function NavRow({
                         onRemove();
                         neighbour?.focus();
                     }}
-                    className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 place-items-center rounded-md opacity-0 transition-[opacity,color,background-color] duration-200 group-hover/item:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none [@media(hover:none)]:opacity-100"
+                    className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 place-items-center rounded-md opacity-0 transition-[opacity,color,background-color] duration-200 group-hover/item:opacity-100 group-data-touch/shell:right-0 group-data-touch/shell:size-9 group-data-touch/shell:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none [@media(hover:none)]:opacity-100"
                 >
                     <IconX className="size-3.5" stroke={2} aria-hidden="true" />
                 </button>
@@ -303,7 +305,7 @@ function NavGroup({
             aria-controls={open ? panelId : undefined}
             onClick={onToggle}
             className={cn(
-                "group/row flex h-10 w-full items-center gap-2.5 rounded-xl px-1.5 outline-none",
+                "group/row flex h-10 w-full items-center gap-2.5 rounded-xl px-1.5 outline-none group-data-touch/shell:h-11",
                 "hover:bg-sidebar-accent/60 focus-visible:ring-ring transition-colors duration-200 focus-visible:ring-2",
                 collapsed && "justify-center gap-0",
             )}
@@ -716,7 +718,7 @@ export function SidebarNav({
                             aria-describedby={searchHintId}
                             placeholder={t("searchPlaceholder")}
                             autoComplete="off"
-                            className="bg-card/70 h-9 rounded-xl pr-9 pl-8 text-[0.8125rem] shadow-xs [&::-webkit-search-cancel-button]:hidden"
+                            className="bg-card/70 h-9 rounded-xl pr-9 pl-8 text-[0.8125rem] shadow-xs group-data-touch/shell:h-10 [&::-webkit-search-cancel-button]:hidden"
                         />
                         {query.length > 0 ? (
                             <button
@@ -730,7 +732,7 @@ export function SidebarNav({
                         ) : (
                             <kbd
                                 aria-hidden="true"
-                                className="bg-muted text-muted-foreground ring-border/70 pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[0.3rem] px-1.5 py-0.5 font-mono text-[0.625rem] leading-none font-medium ring-1 ring-inset"
+                                className="bg-muted text-muted-foreground ring-border/70 pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[0.3rem] px-1.5 py-0.5 font-mono text-[0.625rem] leading-none font-medium ring-1 ring-inset group-data-touch/shell:hidden"
                             >
                                 ⌘K
                             </kbd>

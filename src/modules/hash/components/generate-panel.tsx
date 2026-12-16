@@ -98,11 +98,11 @@ export function GeneratePanel({
                         <StepLabel step={1} htmlFor={inputId}>
                             {t("inputLabel")}
                         </StepLabel>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                             <span className="text-muted-foreground font-mono text-[0.6875rem] tabular-nums">
                                 {format.number(text.length)}
                             </span>
-                            <InputLimitMeter reading={inputLimit} className="mr-1" />
+                            <InputLimitMeter reading={inputLimit} className="mr-1 max-sm:w-full" />
 
                             <button
                                 type="button"
@@ -156,7 +156,7 @@ export function GeneratePanel({
                         <StepLabel step={2} htmlFor={outputId}>
                             {t("outputLabel")}
                         </StepLabel>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                             <button
                                 type="button"
                                 onClick={onDownload}

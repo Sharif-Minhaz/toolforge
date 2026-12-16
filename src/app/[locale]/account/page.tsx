@@ -59,7 +59,7 @@ export default async function AccountPage({
     const [t, tNav] = await Promise.all([getTranslations("account"), getTranslations("nav")]);
 
     return (
-        <div className="flex flex-col gap-10 lg:gap-12">
+        <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
             <header className="flex flex-col gap-4">
                 <nav aria-label={tNav("breadcrumb")}>
                     <ol className="text-muted-foreground flex items-center gap-1 text-xs">
@@ -79,7 +79,7 @@ export default async function AccountPage({
                 </nav>
 
                 <div className="flex flex-col gap-3">
-                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                    <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
                         {t("title")}
                     </h1>
                     <p className="text-muted-foreground text-[0.9375rem] leading-7 sm:text-base">

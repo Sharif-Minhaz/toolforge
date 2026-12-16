@@ -68,7 +68,7 @@ export default async function RsaToolPage({ params, searchParams }: RsaPageProps
                 })}
             />
 
-            <div className="flex flex-col gap-10 lg:gap-12">
+            <div className="flex flex-col gap-5 sm:gap-10 lg:gap-12">
                 <ToolPageHeader
                     toolId="rsa"
                     title={t("title")}

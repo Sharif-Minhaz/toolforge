@@ -130,8 +130,8 @@ export function FaviconGeneratorWorkbench({ initialOptions }: FaviconGeneratorWo
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-4">
                     <div className="flex min-w-0 flex-col gap-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">

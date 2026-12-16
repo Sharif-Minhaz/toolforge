@@ -44,14 +44,14 @@ export function AnalyticsConsentBanner() {
         "fixed right-3 bottom-3 z-50 w-[min(26rem,calc(100vw-1.5rem))] sm:right-4 sm:bottom-4";
 
     const panel = (
-        <div className="bg-card/95 ring-border/70 flex flex-col gap-3 rounded-2xl p-4 shadow-lg ring-1 backdrop-blur">
+        <div className="bg-card md:bg-card/95 ring-border/70 flex flex-col gap-1.5 rounded-2xl p-3 shadow-lg ring-1 sm:gap-3 sm:p-4 md:backdrop-blur">
             <div className="flex items-start gap-2.5">
-                <span className="bg-muted text-primary mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg">
+                <span className="bg-muted text-primary mt-0.5 hidden size-7 shrink-0 place-items-center rounded-lg sm:grid">
                     <IconChartBar className="size-4" stroke={1.9} aria-hidden="true" />
                 </span>
                 <div className="flex min-w-0 flex-col gap-1">
                     <p className="text-sm leading-[1.4] font-semibold">{t("title")}</p>
-                    <p className="text-muted-foreground text-[0.8125rem] leading-[1.6]">
+                    <p className="text-muted-foreground text-xs leading-[1.45] sm:text-[0.8125rem] sm:leading-[1.6]">
                         {t("description")}
                     </p>
                 </div>

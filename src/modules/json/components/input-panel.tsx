@@ -65,7 +65,7 @@ export function InputPanel({
                     <InputLimitMeter
                         reading={sizeReading}
                         format={byteLabel}
-                        className="mr-1"
+                        className="mr-1 max-sm:w-full"
                         always
                     />
 

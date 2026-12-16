@@ -472,8 +472,8 @@ export function ImageCompressorWorkbench({
         // `overflow-visible` overrides the vendor Card's own `overflow-hidden`
         // so the settings column can be sticky: an ancestor whose overflow is
         // not `visible` becomes the sticky element's scroll container.
-        <Card className="overflow-visible [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex min-w-0 flex-col gap-5">
+        <Card className="overflow-visible [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex min-w-0 flex-col gap-4 sm:gap-5">
                 <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
                     {/*
                      * The picked files sit directly under the intake, not under
@@ -502,7 +502,9 @@ export function ImageCompressorWorkbench({
                                 describedById={hintId}
                                 multiple
                                 compact={items.length > 0}
-                                className={items.length === 0 ? "min-h-52 flex-1" : undefined}
+                                className={
+                                    items.length === 0 ? "min-h-36 flex-1 sm:min-h-52" : undefined
+                                }
                                 accept={IMAGE_ACCEPT_ATTRIBUTE}
                                 disabled={working}
                                 title={null}

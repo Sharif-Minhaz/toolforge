@@ -71,7 +71,7 @@ export function RefreshRateTesterWorkbench({ initialSpeed }: RefreshRateTesterWo
     return (
         <Card className="gap-0 overflow-hidden p-0">
             <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                <div className="border-border/70 flex flex-col gap-3 border-b p-4 sm:p-5 lg:border-r lg:border-b-0">
+                <div className="border-border/70 flex flex-col gap-3 border-b p-3 sm:p-5 lg:border-r lg:border-b-0">
                     <StepLabel step={1}>{t("rateLabel")}</StepLabel>
 
                     <div className="bg-muted/30 ring-border/60 flex min-h-56 flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center ring-1 ring-inset">
@@ -103,7 +103,7 @@ export function RefreshRateTesterWorkbench({ initialSpeed }: RefreshRateTesterWo
                     </div>
                 </div>
 
-                <section aria-labelledby={timingId} className="flex flex-col gap-3 p-4 sm:p-5">
+                <section aria-labelledby={timingId} className="flex flex-col gap-3 p-3 sm:p-5">
                     <div className="flex items-center justify-between gap-2">
                         <h3 id={timingId} className="text-muted-foreground text-xs font-medium">
                             {t("timingTitle")}
@@ -146,11 +146,11 @@ export function RefreshRateTesterWorkbench({ initialSpeed }: RefreshRateTesterWo
                 </section>
             </div>
 
-            <div className="border-border/70 flex flex-col gap-3 border-t p-4 sm:p-5">
+            <div className="border-border/70 flex flex-col gap-3 border-t p-3 sm:p-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <StepLabel step={2}>{t("motionLabel")}</StepLabel>
-                    <div className="flex items-end gap-2">
-                        <div className="w-48">
+                    <div className="flex min-w-0 items-end gap-2 max-sm:w-full">
+                        <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
                             <OptionSelect
                                 label={t("speed")}
                                 value={speed}

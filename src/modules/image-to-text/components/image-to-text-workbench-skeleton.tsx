@@ -8,7 +8,7 @@ export function ImageToTextWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-5 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-5 sm:p-6"
         >
             {/* The language picker, then the folded text-layout option. */}
             <div className="grid gap-3 sm:grid-cols-2">

@@ -55,7 +55,7 @@ export default async function GraphqlServerStudioPage({ params }: { params: Loca
     ];
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-5 sm:gap-8 sm:px-6 sm:py-8 lg:py-12">
             <JsonLd
                 data={buildToolJsonLd({
                     name: tTools("graphql-server.name"),
@@ -68,17 +68,17 @@ export default async function GraphqlServerStudioPage({ params }: { params: Loca
             />
 
             <FadeIn>
-                <header className="flex flex-col gap-3">
+                <header className="flex flex-col gap-1.5 sm:gap-3">
                     <div className="flex items-center justify-between gap-3">
                         <p className="text-muted-foreground text-xs font-medium">{t("eyebrow")}</p>
                         <ToolSourceMenu links={toolSourceLinks("graphql-server")} />
                     </div>
-                    <h1 className="text-foreground text-2xl leading-[1.2] font-semibold text-balance sm:text-3xl">
+                    <h1 className="text-foreground text-xl leading-[1.2] font-semibold text-balance sm:text-3xl">
                         {t("title")}
                     </h1>
                     <p className="text-muted-foreground text-sm leading-relaxed">{t("subtitle")}</p>
 
-                    <ul className="mt-1 flex flex-wrap gap-2">
+                    <ul className="mt-1 hidden flex-wrap gap-2 sm:flex">
                         {badges.map(({ label, Icon }) => (
                             <li
                                 key={label}

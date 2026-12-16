@@ -232,8 +232,8 @@ export function ExtractInfoWorkbench({ initialText, initialOptions }: ExtractInf
     })();
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 {/* Step 1 beside step 2 on a wide screen; stacked on a narrow one. */}
                 <div className="grid gap-4 lg:grid-cols-2">
                     <div className="flex min-w-0 flex-col gap-3">
@@ -241,8 +241,8 @@ export function ExtractInfoWorkbench({ initialText, initialOptions }: ExtractInf
                             <StepLabel step={1} htmlFor={inputId}>
                                 {t("inputLabel")}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
-                                <InputLimitMeter reading={inputLimit} />
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
+                                <InputLimitMeter reading={inputLimit} className="max-sm:w-full" />
                                 <Button
                                     variant="ghost"
                                     size="sm"

@@ -169,8 +169,8 @@ export function TextCaseWorkbench({ initialText, initialCase }: TextCaseWorkbenc
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 {/* Which case, then the two refinements folded away, so the
                     input and its result are the first things on screen. */}
                 <div className="flex flex-col gap-3">
@@ -221,7 +221,7 @@ export function TextCaseWorkbench({ initialText, initialCase }: TextCaseWorkbenc
                             <StepLabel step={1} htmlFor={inputId}>
                                 {t("inputLabel")}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 <InputLimitMeter reading={inputLimit} />
                                 <button
                                     type="button"
@@ -265,7 +265,7 @@ export function TextCaseWorkbench({ initialText, initialCase }: TextCaseWorkbenc
                                 {t("outputLabel")}
                             </StepLabel>
 
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                 <Button
                                     size="sm"
                                     onClick={handleCopy}

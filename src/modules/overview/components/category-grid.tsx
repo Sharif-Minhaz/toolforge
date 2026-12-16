@@ -22,7 +22,7 @@ export async function CategoryGrid() {
         <section className="flex flex-col gap-4">
             <SectionHeading title={t("title")} description={t("description")} />
 
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid gap-2 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
                 {groups.map((group, index) => {
                     const CategoryIcon = CATEGORY_ICON[group.category];
 
@@ -35,9 +35,9 @@ export async function CategoryGrid() {
                         >
                             <Reveal
                                 delay={staggerDelay(index)}
-                                className="bg-card ring-border/70 flex h-full flex-col gap-4 rounded-2xl p-5 ring-1 ring-inset"
+                                className="bg-card ring-border/70 flex h-full flex-col gap-3 rounded-2xl p-3.5 ring-1 ring-inset sm:gap-4 sm:p-5"
                             >
-                                <div className="flex items-start gap-4">
+                                <div className="flex items-start gap-3 sm:gap-4">
                                     <span className={cn(KEYCAP_ICON, "size-10")}>
                                         <CategoryIcon
                                             className="size-5"

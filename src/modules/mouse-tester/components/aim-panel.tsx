@@ -223,7 +223,7 @@ export function AimPanel({
 
     return (
         <Card className="gap-0 overflow-hidden p-0">
-            <div className="border-border/70 flex flex-col gap-3 border-b p-4 sm:p-5 lg:flex-row lg:items-end">
+            <div className="border-border/70 flex flex-col gap-3 border-b p-3 sm:p-5 lg:flex-row lg:items-end">
                 <div className="grid flex-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
                     <div className="flex min-w-0 flex-col gap-1.5">
                         <Label id={sizeLabelId} className="text-muted-foreground text-xs">
@@ -289,7 +289,7 @@ export function AimPanel({
                 </Button>
             </div>
 
-            <div className="flex flex-col gap-3 p-4 sm:p-5">
+            <div className="flex flex-col gap-3 p-3 sm:p-5">
                 <StepLabel step={1}>{t("stepShoot")}</StepLabel>
 
                 {/* The scoreboard and the arena, fitted to the screen together
@@ -403,7 +403,7 @@ export function AimPanel({
                 <section
                     ref={resultRef}
                     aria-label={t("result.title")}
-                    className="border-border/70 flex flex-col gap-4 border-t p-4 sm:p-5"
+                    className="border-border/70 flex flex-col gap-4 border-t p-3 sm:p-5"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <h3 className="text-sm font-medium">{t("result.title")}</h3>

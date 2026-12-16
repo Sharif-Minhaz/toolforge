@@ -9,20 +9,20 @@ export function PdfConverterWorkbenchSkeleton() {
     return (
         <div
             aria-hidden="true"
-            className="bg-card ring-border/70 flex flex-col gap-6 rounded-xl p-5 ring-1 ring-inset sm:p-6"
+            className="bg-card ring-border/70 flex flex-col gap-4 rounded-xl p-3 ring-1 ring-inset sm:gap-6 sm:p-6"
         >
             <div className="flex flex-col gap-5">
                 {/* Source switch */}
                 <div className="flex flex-col gap-2">
                     <Skeleton className="h-5 w-52" />
-                    <Skeleton className="h-10 w-60 rounded-xl" />
+                    <Skeleton className="h-10 w-60 max-w-full rounded-xl" />
                 </div>
 
                 {/* Format switch, then the document box */}
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-2">
                         <Skeleton className="h-3.5 w-16" />
-                        <Skeleton className="h-10 w-64 rounded-xl" />
+                        <Skeleton className="h-10 w-64 max-w-full rounded-xl" />
                     </div>
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between gap-2">

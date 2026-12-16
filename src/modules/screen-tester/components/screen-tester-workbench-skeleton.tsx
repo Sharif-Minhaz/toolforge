@@ -10,7 +10,7 @@ export function ScreenTesterWorkbenchSkeleton() {
             aria-hidden="true"
             className="bg-card ring-border/70 flex flex-col overflow-hidden rounded-xl ring-1 ring-inset"
         >
-            <div className="flex flex-col gap-3 p-4 sm:p-5">
+            <div className="flex flex-col gap-3 p-3 sm:p-5">
                 <Skeleton className="h-5 w-44" />
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {Array.from({ length: 9 }, (_, index) => (
@@ -30,7 +30,7 @@ export function ScreenTesterWorkbenchSkeleton() {
                 </div>
             </div>
 
-            <div className="border-border/70 flex flex-col gap-3 border-t p-4 sm:p-5">
+            <div className="border-border/70 flex flex-col gap-3 border-t p-3 sm:p-5">
                 <Skeleton className="h-5 w-36" />
                 <div className="grid gap-2 sm:grid-cols-2">
                     {Array.from({ length: 4 }, (_, index) => (

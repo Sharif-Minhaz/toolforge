@@ -63,8 +63,8 @@ export function TestStringPanel({
                 <StepLabel step={2} htmlFor={inputId}>
                     {t("testStringLabel")}
                 </StepLabel>
-                <div className="flex items-center gap-1.5">
-                    <InputLimitMeter reading={reading} className="mr-1" />
+                <div className="flex items-center gap-1.5 max-sm:flex-wrap">
+                    <InputLimitMeter reading={reading} className="mr-1 max-sm:w-full" />
 
                     <Button
                         variant="ghost"

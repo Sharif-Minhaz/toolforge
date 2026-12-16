@@ -10,6 +10,18 @@ export const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile
 export const TURNSTILE_SCRIPT_URL =
     "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
+/** Cloudflare's own floor for the `normal` and `flexible` widgets, in CSS pixels. */
+export const TURNSTILE_FLEXIBLE_MIN_WIDTH = 300;
+
+/**
+ * The widget size that fits a slot this wide. `flexible` never draws narrower
+ * than 300px, so inside a card on a 320px phone it runs out over the edge;
+ * `compact` is the 150px form Cloudflare ships for exactly that.
+ */
+export function turnstileSizeFor(width: number): "flexible" | "compact" {
+    return width >= TURNSTILE_FLEXIBLE_MIN_WIDTH ? "flexible" : "compact";
+}
+
 /** Turnstile tokens are ~600 characters today; the cap only bounds abuse. */
 export const MAX_TURNSTILE_TOKEN_LENGTH = 2_048;
 

@@ -65,7 +65,7 @@ export function InputPanel({
                     {t("inputLabel")}
                 </StepLabel>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                     {/* Against the ceiling rather than a bare size, so the
                         number goes amber before the tool refuses rather than
                         only after. Bytes, because that is what the limit is
@@ -73,7 +73,7 @@ export function InputPanel({
                     <InputLimitMeter
                         reading={sizeReading}
                         format={byteLabel}
-                        className="mr-1"
+                        className={cn("mr-1", sizeReading.state !== "ok" && "max-sm:w-full")}
                         always
                     />
 

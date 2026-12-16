@@ -54,7 +54,7 @@ export function SeparatorPicker({
                 <div
                     role="radiogroup"
                     aria-labelledby={labelId}
-                    className="bg-muted/70 ring-border/60 inline-flex items-center gap-1 rounded-xl p-1 ring-1 ring-inset"
+                    className="bg-muted/70 ring-border/60 inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl p-1 ring-1 ring-inset"
                 >
                     {SLUG_SEPARATORS.map((separator) => {
                         const selected = separator === value;

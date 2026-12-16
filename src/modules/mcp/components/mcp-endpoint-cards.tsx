@@ -108,7 +108,7 @@ function EndpointCard({
         <section
             aria-labelledby={`mcp-endpoint-${mode}`}
             className={cn(
-                "bg-card flex min-w-0 flex-col gap-4 rounded-2xl p-5 ring-1 ring-inset",
+                "bg-card flex min-w-0 flex-col gap-4 rounded-2xl p-3.5 ring-1 ring-inset sm:p-5",
                 recommended ? "ring-primary/45" : "ring-border/70",
             )}
         >

@@ -213,8 +213,8 @@ export function CurlWorkbench({
     }
 
     return (
-        <Card className="[--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(6)]">
-            <CardContent className="flex flex-col gap-6">
+        <Card className="[--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(6)]">
+            <CardContent className="flex flex-col gap-4 sm:gap-6">
                 {/* Which way and into what, then the finer settings folded
                     away, so the input and its result are the first things on
                     screen. */}
@@ -277,8 +277,11 @@ export function CurlWorkbench({
                                     ? t("inputLabelCurl")
                                     : t("inputLabelCode")}
                             </StepLabel>
-                            <div className="flex items-center gap-1.5">
-                                <InputLimitMeter reading={inputLimit} className="mr-1" />
+                            <div className="flex items-center gap-1.5 max-sm:flex-wrap">
+                                <InputLimitMeter
+                                    reading={inputLimit}
+                                    className="mr-1 max-sm:w-full"
+                                />
 
                                 <Button variant="ghost" size="sm" onClick={handleExample}>
                                     <IconWand
@@ -379,7 +382,7 @@ export function CurlWorkbench({
                             <TabsContent value="output" className="flex flex-col gap-3 pt-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <StepLabel step={2}>{t("outputLabel")}</StepLabel>
-                                    <div className="flex items-center gap-1.5">
+                                    <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                                         {/* The one filled button: taking the result is
                                     where the tool ends. */}
                                         <Button

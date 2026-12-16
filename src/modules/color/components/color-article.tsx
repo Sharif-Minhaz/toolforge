@@ -45,7 +45,7 @@ export async function ColorArticle() {
     const [t, faqs] = await Promise.all([getTranslations("color.article"), getColorFaqEntries()]);
 
     return (
-        <article className="flex min-w-0 flex-col gap-12">
+        <article className="flex min-w-0 flex-col gap-7 sm:gap-12">
             <ArticleSection id="understanding" title={t("understanding.title")}>
                 <div className={PROSE}>
                     <p>{t("understanding.p1")}</p>

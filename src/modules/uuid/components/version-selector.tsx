@@ -33,7 +33,7 @@ export function VersionSelector({ value, onChange, labelId }: VersionSelectorPro
                             aria-checked={selected}
                             onClick={() => onChange(version)}
                             className={cn(
-                                "relative flex h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium",
+                                "relative flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 py-1 text-[0.8125rem] font-medium sm:px-2 sm:text-sm",
                                 "transition-colors duration-200 outline-none",
                                 "focus-visible:ring-ring focus-visible:ring-2",
                                 selected
