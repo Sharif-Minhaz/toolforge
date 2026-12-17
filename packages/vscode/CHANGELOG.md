@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 
 - Five new tools in the list, each opening its page: Speed Reader, Signature Generator, Handwriting
   Generator, Fisheye Filter and Screenshot Editor.
