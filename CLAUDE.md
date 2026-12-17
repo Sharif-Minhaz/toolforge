@@ -73,6 +73,7 @@ docs/
 | `domain-inspector`                          | [`docs/case-studies/domain-inspector.md`](docs/case-studies/domain-inspector.md)                                   |
 | `fisheye-filter`                            | [`docs/case-studies/fisheye-filter.md`](docs/case-studies/fisheye-filter.md)                                       |
 | `graphql-server`                            | [`docs/case-studies/graphql-server.md`](docs/case-studies/graphql-server.md)                                       |
+| `handwriting-generator`                     | [`docs/case-studies/handwriting-generator.md`](docs/case-studies/handwriting-generator.md)                         |
 | `hex-editor`                                | [`docs/case-studies/hex-editor.md`](docs/case-studies/hex-editor.md)                                               |
 | `html-markdown`                             | [`docs/case-studies/html-markdown.md`](docs/case-studies/html-markdown.md)                                         |
 | `image-compressor`, `image-converter`       | [`docs/case-studies/image-codecs.md`](docs/case-studies/image-codecs.md)                                           |

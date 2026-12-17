@@ -2,6 +2,7 @@
 
 import { IconAlertTriangle, IconDownload, IconLoader2, IconX } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -50,9 +51,34 @@ export function BatchRow({
     onRemove,
 }: BatchRowProps) {
     const t = useTranslations("imageResizer.workbench");
+    const rowRef = useRef<HTMLLIElement>(null);
+
+    /**
+     * A new picture is selected as it is added, at the end of a list that
+     * scrolls. Moves the list and never the page, which `scrollIntoView` would
+     * also do.
+     */
+    useEffect(() => {
+        const row = rowRef.current;
+        const list = row?.parentElement;
+
+        if (!selected || !row || !list) {
+            return;
+        }
+
+        const rowBox = row.getBoundingClientRect();
+        const listBox = list.getBoundingClientRect();
+
+        if (rowBox.top < listBox.top) {
+            list.scrollTop -= listBox.top - rowBox.top;
+        } else if (rowBox.bottom > listBox.bottom) {
+            list.scrollTop += rowBox.bottom - listBox.bottom;
+        }
+    }, [selected]);
 
     return (
         <li
+            ref={rowRef}
             className={cn(
                 "bg-card/60 flex min-w-0 items-center gap-2 rounded-xl p-2 ring-1 ring-inset",
                 selected ? "ring-primary/60" : "ring-border/70",

@@ -1,4 +1,5 @@
 import { fitWithinEdge } from "@/modules/tools/domain/pixels";
+import type { PixelSize } from "@/modules/tools/types";
 import { browserCanvasFactory, type CanvasFactory } from "@/modules/tools/domain/image-codec";
 
 /**
@@ -17,8 +18,33 @@ export function downscalePixels(
     maxEdge: number,
     createCanvas: CanvasFactory = browserCanvasFactory,
 ): ImageData {
-    const target = fitWithinEdge(source, maxEdge);
+    return drawAt(source, fitWithinEdge(source, maxEdge), createCanvas);
+}
 
+/**
+ * A copy of a picture whose longest edge is `edge`, enlarged at most
+ * `maxEnlarge` times. For code that measures strokes, which a tiny picture draws
+ * in one or two pixels: enlarged smoothly, their edges can be told apart again.
+ */
+export function rescalePixels(
+    source: ImageData,
+    edge: number,
+    maxEnlarge: number,
+    createCanvas: CanvasFactory = browserCanvasFactory,
+): ImageData {
+    const scale = Math.min(maxEnlarge, edge / Math.max(source.width, source.height));
+
+    return drawAt(
+        source,
+        {
+            width: Math.max(1, Math.round(source.width * scale)),
+            height: Math.max(1, Math.round(source.height * scale)),
+        },
+        createCanvas,
+    );
+}
+
+function drawAt(source: ImageData, target: PixelSize, createCanvas: CanvasFactory): ImageData {
     if (target.width === source.width && target.height === source.height) {
         return source;
     }

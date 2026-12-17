@@ -5,7 +5,7 @@ import {
     readFetchedLanguages,
     rememberFetchedLanguage,
     type LanguageMemoryStorage,
-} from "../domain/language-memory";
+} from "../domain/ocr-language-memory";
 
 function fakeStorage(initial: Record<string, string> = {}) {
     const store = new Map(Object.entries(initial));

@@ -1,4 +1,4 @@
-import type { OcrLanguage } from "../types";
+import type { OcrLanguage } from "../types/ocr";
 
 /**
  * Each language in its own script — data, not copy, so it reads the same in

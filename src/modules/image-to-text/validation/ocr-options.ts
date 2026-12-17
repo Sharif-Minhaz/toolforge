@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { OCR_LANGUAGES } from "../types";
+import { OCR_LANGUAGES } from "@/modules/tools/types/ocr";
 
 export const ocrLanguageSchema = z.enum(OCR_LANGUAGES);
 

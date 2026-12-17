@@ -17,6 +17,11 @@ machine** with no network and no account; each tool says when it needs either.
 | Use the online tools      | IP lookup, speed test, domain and subdomain lookups need the internet, nothing else.                                                     |
 | Host servers, short links | **Sign in with GitHub** when asked. The token only proves who you are; it needs no permissions.                                          |
 
+Right-click a file in the Explorer and open **ToolForge**. The menu lists only what fits that file:
+compress, convert or resize a picture, format JSON or SQL, protect a PDF, and more.
+
+![Right-clicking a picture in the Explorer: the ToolForge menu offers compress, convert, resize and more](docs/screenshots/file-menu.webp)
+
 ![A tool in the editor area, run on the selection](docs/screenshots/tool-panel.webp)
 
 | Search every tool                       | Decode a JWT                             |

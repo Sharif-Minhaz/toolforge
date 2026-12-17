@@ -93,6 +93,7 @@ export const TOOL_IDS = [
     "signature-generator",
     "fisheye-filter",
     "screenshot-editor",
+    "handwriting-generator",
 ] as const;
 
 export type ToolId = (typeof TOOL_IDS)[number];
@@ -126,6 +127,7 @@ export type ToolIconName =
     | "fingerprint"
     | "book"
     | "signature"
+    | "handwriting"
     | "fisheye"
     | "screenshot"
     | "binary"

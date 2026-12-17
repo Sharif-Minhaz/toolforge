@@ -6,10 +6,11 @@ import { MAX_EXECUTION_MS, MAX_MATCH_MS, MAX_PATH_LENGTH } from "../domain/const
 import { parseRequestBody } from "../domain/request-body";
 import { executeGraph, withoutBody } from "../domain/execute";
 import { matchEndpoint } from "../domain/match";
-import { createSeededRandom, resolveSeed } from "../domain/seeded-random";
+import { resolveSeed } from "../domain/seeded-random";
 import { checkAccess, type AccessRefusal } from "@/modules/tools/domain/access-token";
 import { checkServerKey } from "@/modules/tools/domain/server-key";
 import { runBounded } from "@/modules/tools/domain/run-bounded";
+import { createSeededRandom } from "@/modules/tools/domain/seeded-random";
 import { createFakerProvider, loadFaker } from "./faker";
 import { MAX_OUTBOUND_CALLS } from "../domain/outbound";
 import { guardedFetch } from "./outbound";

@@ -2,13 +2,9 @@ import { describe, expect, test } from "bun:test";
 
 import { MAX_ARRAY_ITEMS, MAX_VALUE_DEPTH } from "@/modules/mock-server/domain/constants";
 import { readJsonPath, readStringMap, splitJsonPath } from "@/modules/mock-server/domain/json-path";
-import {
-    createSeededRandom,
-    randomInt,
-    resolveSeed,
-    seededUuid,
-} from "@/modules/mock-server/domain/seeded-random";
+import { resolveSeed, seededUuid } from "@/modules/mock-server/domain/seeded-random";
 import { resolveValue } from "@/modules/mock-server/domain/values";
+import { createSeededRandom, randomInt } from "@/modules/tools/domain/seeded-random";
 import type {
     ExecutionContext,
     JsonValue,

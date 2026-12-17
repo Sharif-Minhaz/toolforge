@@ -11,7 +11,6 @@ import {
 import { ImageTo3dWorkbench } from "@/modules/image-to-3d/components/image-to-3d-workbench";
 import { ImageTo3dWorkbenchSkeleton } from "@/modules/image-to-3d/components/image-to-3d-workbench-skeleton";
 import { DEFAULT_SETTINGS } from "@/modules/image-to-3d/domain/constants";
-import { isObjectDescriberConfigured } from "@/modules/image-to-3d/repository/object-describer";
 import { isGenerationQuotaConfigured } from "@/modules/image-to-3d/repository/quota";
 import { modelSearchParamsSchema } from "@/modules/image-to-3d/validation/model-options";
 import { JsonLd } from "@/modules/seo/components/json-ld";
@@ -20,6 +19,7 @@ import { buildToolJsonLd } from "@/modules/seo/domain/structured-data";
 import { RelatedTools } from "@/modules/tools/components/related-tools";
 import { getToolById } from "@/modules/tools/domain/tool-catalog";
 import { isRemoteImageImportConfigured } from "@/modules/tools/repository/remote-image-quota";
+import { isVisionWorkerConfigured } from "@/modules/tools/repository/vision-worker";
 import { enterLocale, type LocaleParams } from "@/i18n/route-locale";
 import { ToolPageHeader } from "@/modules/tools/components/tool-page-header";
 
@@ -113,7 +113,7 @@ async function ImageTo3dWorkbenchSection({ searchParams }: { searchParams: Searc
     // know, and a button that cannot work is worse than one that says why.
     const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_KEY ?? null;
     const configured =
-        isObjectDescriberConfigured() &&
+        isVisionWorkerConfigured() &&
         isGenerationQuotaConfigured() &&
         Boolean(process.env.TURNSTILE_SECRET);
 

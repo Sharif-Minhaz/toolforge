@@ -11,12 +11,12 @@ import {
 } from "@/modules/image-to-text/components/image-to-text-article";
 import { ImageToTextWorkbench } from "@/modules/image-to-text/components/image-to-text-workbench";
 import { ImageToTextWorkbenchSkeleton } from "@/modules/image-to-text/components/image-to-text-workbench-skeleton";
-import { defaultLanguageForLocale } from "@/modules/image-to-text/domain/languages";
 import { ocrSearchParamsSchema } from "@/modules/image-to-text/validation/ocr-options";
 import { JsonLd } from "@/modules/seo/components/json-ld";
 import { buildPageMetadata } from "@/modules/seo/domain/metadata";
 import { buildToolJsonLd } from "@/modules/seo/domain/structured-data";
 import { RelatedTools } from "@/modules/tools/components/related-tools";
+import { defaultLanguageForLocale } from "@/modules/tools/domain/ocr-languages";
 import { getToolById } from "@/modules/tools/domain/tool-catalog";
 import { isRemoteImageImportConfigured } from "@/modules/tools/repository/remote-image-quota";
 import { ToolPageHeader } from "@/modules/tools/components/tool-page-header";

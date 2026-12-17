@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { downscalePixels } from "@/modules/tools/domain/downscale";
+import { downscalePixels, rescalePixels } from "@/modules/tools/domain/downscale";
 
 /** A canvas that records what it was asked to draw, standing in for the DOM's. */
 function fakeCanvasFactory() {
@@ -59,5 +59,28 @@ describe("downscalePixels", () => {
         const { factory } = fakeCanvasFactory();
 
         expect(downscalePixels(picture(10000, 2), 100, factory).height).toBe(1);
+    });
+});
+
+describe("rescalePixels", () => {
+    test("enlarges a small picture to the edge asked for", () => {
+        const { factory } = fakeCanvasFactory();
+
+        expect(rescalePixels(picture(1000, 500), 2000, 4, factory)).toMatchObject({
+            width: 2000,
+            height: 1000,
+        });
+    });
+
+    test("stops at the limit, where more would only be blur", () => {
+        const { factory } = fakeCanvasFactory();
+
+        expect(rescalePixels(picture(100, 50), 2000, 4, factory).width).toBe(400);
+    });
+
+    test("shrinks a large one like downscalePixels", () => {
+        const { factory } = fakeCanvasFactory();
+
+        expect(rescalePixels(picture(4000, 3000), 2000, 4, factory).height).toBe(1500);
     });
 });

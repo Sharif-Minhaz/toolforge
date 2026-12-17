@@ -25,6 +25,9 @@ import {
 } from "@/modules/tools/components/workbench-step";
 import { copyText } from "@/modules/tools/domain/clipboard";
 import { checkImageFile } from "@/modules/tools/domain/image-file";
+import { readFetchedLanguages } from "@/modules/tools/domain/ocr-language-memory";
+import { LANGUAGE_ENDONYMS } from "@/modules/tools/domain/ocr-languages";
+import { OCR_LANGUAGES, type OcrLanguage, type OcrProgress } from "@/modules/tools/types/ocr";
 import {
     DEFAULT_RESULT_LAYOUT,
     IMAGE_ACCEPT_ATTRIBUTE,
@@ -32,18 +35,13 @@ import {
     MAX_IMAGE_BYTES,
     MAX_IMAGES,
 } from "../domain/constants";
-import { readFetchedLanguages } from "../domain/language-memory";
-import { LANGUAGE_ENDONYMS } from "../domain/languages";
 import { recognizeImages } from "../domain/recognize";
 import { appendTextSection, combineTexts, countText, type TextSection } from "../domain/text";
 import {
-    OCR_LANGUAGES,
     RESULT_LAYOUTS,
     type ImageRejectionReason,
     type OcrFailure,
     type OcrFailureReason,
-    type OcrLanguage,
-    type OcrProgress,
     type ResultLayout,
 } from "../types";
 import { ResultTextBox } from "./result-text-box";

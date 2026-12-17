@@ -12,12 +12,13 @@ The engine and its language data do cross the network, inbound, once.
 
 When the WebAssembly core or a `.traineddata` file fails to load (offline, a
 blocked CDN, a 404), the promise `createWorker` returns **never settles**. The
-error goes to the `errorHandler` option and nowhere else. So `recognize.ts` wraps
+error goes to the `errorHandler` option and nowhere else. So `tools/domain/ocr-engine.ts`, shared with the
+Handwriting Generator, wraps
 worker creation in a promise that `errorHandler` rejects, and wraps the whole run
 in `watchStall`. That fails the run once the engine has sent no logger message
-for `STALL_MS`.
+for `OCR_STALL_MS`.
 
-`STALL_MS` is 120 s, not Clipply's 60 s. Clipply bundles its data; here the
+`OCR_STALL_MS` is 120 s, not Clipply's 60 s. Clipply bundles its data; here the
 3.9 MB core is downloaded with no progress events in between, which takes about
 80 s on a slow mobile connection. A stall is its own refusal (`stalled`),
 separate from `engine_unavailable` (loading failed) and `recognition_failed`

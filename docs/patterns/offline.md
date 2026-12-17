@@ -43,7 +43,7 @@ Weights are 27–176 MB and belong to readers who use those tools. The worker
 caches the CDN responses (`staticimgly.com`, `cdn.jsdelivr.net`) the first time
 they are used, in a bucket that survives deploys.
 
-A feature that stops caching something must also stop *keeping* it: readers
+A feature that stops caching something must also stop _keeping_ it: readers
 still have the old bucket. `RETIRED_CACHES` in `public/sw.js` names buckets the
 worker deletes on activation — the Image to 3D tool's old depth-model bucket is
 the first entry, dropped when the tool moved to a server-side model.
@@ -55,7 +55,7 @@ and fail with a network error.
 
 "On the device" is asked the cheapest honest way each store allows: the cut-out
 tiers from `tools/domain/cutout-memory.ts`, OCR languages from
-`image-to-text/domain/language-memory.ts` (both written after a successful
+`tools/domain/ocr-language-memory.ts` (both written after a successful
 run). Read the two memories only when `useOnline()` is false — it is never false
 during hydration, so the server and first client passes still agree.
 

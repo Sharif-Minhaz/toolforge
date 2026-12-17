@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { splitClusters } from "@/modules/speed-reader/domain/clusters";
+import { splitClusters } from "@/modules/tools/domain/clusters";
 import { MAX_WORD_CLUSTERS } from "@/modules/speed-reader/domain/constants";
 import {
     buildFrames,

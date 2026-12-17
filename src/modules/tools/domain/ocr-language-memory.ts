@@ -1,5 +1,5 @@
-import { OCR_LANGUAGES, type OcrLanguage } from "../types";
-import { tesseractLanguages } from "./languages";
+import { OCR_LANGUAGES, type OcrLanguage } from "../types/ocr";
+import { tesseractLanguages } from "./ocr-languages";
 
 /**
  * Which language files this browser has already fetched for the engine.
@@ -10,7 +10,7 @@ import { tesseractLanguages } from "./languages";
  * worker has started with a language, and the workbench reads it back to tell
  * an offline reader which languages still work.
  *
- * The same shape as `tools/domain/cutout-memory.ts`, and fail-safe the same
+ * The same shape as `cutout-memory.ts`, and fail-safe the same
  * way: storage empty, blocked or edited by hand reads as "nothing fetched", and
  * a remembered language the browser has since evicted costs one failed run.
  */

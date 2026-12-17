@@ -186,6 +186,8 @@ describe("tool catalog", () => {
             // The picture goes to a vision model that describes the object;
             // only the mesh built from that description stays in the tab.
             "image-to-3d",
+            // Everything but "Read with AI", which sends the writing to the same model.
+            "handwriting-generator",
             // The cut-out itself runs in the tab and the photograph never
             // leaves it, but the segmentation weights come from a CDN and the
             // stock-background search goes through this server — so it is

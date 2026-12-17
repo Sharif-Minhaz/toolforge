@@ -3,15 +3,20 @@
 import { headers } from "next/headers";
 import { after } from "next/server";
 
-import { logEvent } from "@/modules/observability/domain/logger";
 import { resolveRemoteIp, verifyTurnstileToken } from "@/modules/tools/repository/turnstile";
+import { askVisionWorker } from "@/modules/tools/repository/vision-worker";
 
-import { IMAGE_FORM_FIELD, TOKEN_FORM_FIELD } from "../domain/constants";
+import {
+    GENERATION_TIMEOUT_MS,
+    IMAGE_FORM_FIELD,
+    MAX_COMPLETION_TOKENS,
+    TOKEN_FORM_FIELD,
+} from "../domain/constants";
+import { OBJECT_JSON_SCHEMA, SYSTEM_PROMPT, USER_PROMPT } from "../domain/describe-request";
 import { checkUploadImage } from "../domain/generation";
-import { requestObjectDescription } from "../repository/object-describer";
 import { spendGenerationQuota, sweepGenerationQuotaRows } from "../repository/quota";
 import type { GenerationResult } from "../types";
-import { describeRequestSchema, workerResponseSchema } from "../validation/model-options";
+import { describeRequestSchema } from "../validation/model-options";
 import { parseObjectSpec } from "../validation/object-spec";
 
 /**
@@ -89,38 +94,20 @@ export async function describeObject(formData: FormData): Promise<GenerationResu
         };
     }
 
-    const response = await requestObjectDescription(
-        new Uint8Array(await image.arrayBuffer()),
-        checked.type,
-    );
+    const answer = await askVisionWorker(new Uint8Array(await image.arrayBuffer()), checked.type, {
+        tool: "image-to-3d",
+        system: SYSTEM_PROMPT,
+        prompt: USER_PROMPT,
+        schema: OBJECT_JSON_SCHEMA,
+        maxTokens: MAX_COMPLETION_TOKENS,
+        timeoutMs: GENERATION_TIMEOUT_MS,
+    });
 
-    if (!response.ok) {
-        return { ok: false, reason: response.reason };
+    if (!answer.ok) {
+        return { ok: false, reason: answer.reason };
     }
 
-    const payload = workerResponseSchema.safeParse(response.payload);
-
-    if (!payload.success) {
-        logEvent("error", "image_to_3d.unreadable_worker_response");
-
-        return { ok: false, reason: "unreadable_response" };
-    }
-
-    const [choice] = payload.data.result.choices;
-
-    // A truncated answer is unreadable JSON; saying so by name keeps it out of
-    // the parser's generic refusal in the logs. The neurons it burned are
-    // logged with it, because a model that rambles to the ceiling is the one
-    // case that costs the allowance ten times over.
-    if (choice.finish_reason === "length") {
-        logEvent("warn", "image_to_3d.answer_truncated", {
-            neurons: payload.data.result.usage?.neurons ?? -1,
-        });
-
-        return { ok: false, reason: "unreadable_response" };
-    }
-
-    const spec = parseObjectSpec(choice.message.content ?? "");
+    const spec = parseObjectSpec(answer.content);
 
     if (!spec.ok) {
         return { ok: false, reason: spec.reason };

@@ -1,5 +1,5 @@
 import type { Word } from "../types";
-import { splitClusters } from "./clusters";
+import { splitClusters } from "@/modules/tools/domain/clusters";
 import { MAX_WORD_CLUSTERS } from "./constants";
 
 /** Closing quotes and brackets may follow the stop that ends a sentence. */

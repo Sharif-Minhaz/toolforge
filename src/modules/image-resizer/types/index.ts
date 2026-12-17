@@ -221,6 +221,16 @@ export type RgbaImage = {
     readonly data: Uint8ClampedArray;
 };
 
+/**
+ * One hand edit to one picture. A rectangle is in the pixels of the picture as
+ * it was when the edit was made, which is why edits only mean anything in order.
+ */
+export type PictureEdit =
+    | { readonly kind: "crop"; readonly rect: CropRect }
+    | { readonly kind: "turn"; readonly turns: number }
+    | { readonly kind: "flip"; readonly axis: FlipAxis }
+    | { readonly kind: "rotate"; readonly degrees: number };
+
 export type ResizeFailureReason =
     | "empty_file"
     | "unsupported_type"

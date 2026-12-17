@@ -37,6 +37,7 @@ export const BROWSER_ONLY_TOOL_IDS = [
     "fisheye-filter",
     "screenshot-editor",
     "signature-generator",
+    "handwriting-generator",
     "blur-placeholder",
     "favicon-generator",
     "protect-pdf",

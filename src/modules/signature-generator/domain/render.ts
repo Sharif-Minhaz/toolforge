@@ -1,7 +1,7 @@
 import { context2d, createCanvas, releaseCanvas } from "@/modules/tools/domain/canvas";
+import { ownFace } from "@/modules/tools/domain/font-face";
 import type { RibbonPoint, SignatureStyle } from "../types";
 import { MARGIN, MAX_CANVAS_EDGE, PAD, TYPE_SIZE } from "./constants";
-import { ownFace } from "./face";
 import { inkBounds } from "./ink";
 import { flourishRibbon } from "./ribbon";
 

@@ -1,7 +1,9 @@
+import { randomInt, randomPick } from "@/modules/tools/domain/seeded-random";
+
 import { MAX_ARRAY_ITEMS, MAX_TEMPLATE_LENGTH, MAX_VALUE_DEPTH } from "./constants";
 import { isFakerFnId } from "./faker-registry";
 import { readJsonPath, readStringMap } from "./json-path";
-import { randomInt, randomPick, seededUuid } from "./seeded-random";
+import { seededUuid } from "./seeded-random";
 import type {
     CountExpr,
     ExecutionContext,

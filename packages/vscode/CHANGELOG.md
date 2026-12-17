@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Four new tools in the list, each opening its page: Speed Reader, Signature Generator, Fisheye Filter
-  and Screenshot Editor.
+- Five new tools in the list, each opening its page: Speed Reader, Signature Generator, Handwriting
+  Generator, Fisheye Filter and Screenshot Editor.
+- The README shows the right-click **ToolForge** menu on a file.
 
 ## 0.1.3
 

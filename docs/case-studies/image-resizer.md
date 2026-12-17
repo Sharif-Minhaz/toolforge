@@ -151,9 +151,10 @@ what will bring the rest back.
 
 **Applying is an in-place edit**: the frame becomes the cropped picture, the box
 resets, and the next crop is taken from that. Which is only safe to offer
-because the step reverses, and `history` holds the whole previous `Loaded`
-rather than the rectangle that produced it — a rectangle means nothing against a
-frame that has since changed shape.
+because the step reverses. A rectangle means nothing against a frame that has
+since changed shape, so undo never reapplies one to the current picture: it drops
+the last edit from the picture's list, and the pixels come from replaying what is
+left over the original file — see [below](#a-batch-shares-settings-hand-edits-stay-with-their-picture).
 
 ## A quarter turn is a permutation; 37° is a resample
 
@@ -195,10 +196,9 @@ transparent hairline down two edges of the picture every time the button was
 pressed. Answering the quarter turns before any trigonometry runs is the fix,
 and the test that found it asserts the boring thing: 180° changes no dimension.
 
-The presses themselves are the crop's own machinery. `replacePixels` is what
+The presses themselves are the crop's own machinery. `commitEdit` is what
 apply-crop, rotate and flip all call — the frame becomes the new picture, the
-box resets to all of it, and the whole previous `Loaded` goes on the undo stack
-— because "applying is an in-place edit" was already the right answer here and a
+box resets to all of it, and the edit joins the picture's undo list — because "applying is an in-place edit" was already the right answer here and a
 second mechanism beside it would have been two undo stacks. They are hidden
 while the crop tool is open for the reason that made the tool opt-in: moving the
 picture out from under a box somebody is still placing leaves the selection
@@ -332,8 +332,8 @@ Two things fall out of it:
   crop and is thrown away by the next one; nothing is downloaded from it and
   nothing is measured from it. Spending a second of OxiPNG on bytes that exist
   to fill an `<img>` would make the edit feel broken to save nobody anything.
-  `pixels` stays the source of truth, so four crops cost four canvas writes and
-  the export still runs once, from the pixels, at the quality asked for.
+  The file and its edits stay the source of truth, so four crops cost four
+  canvas writes and the export still runs once, at the quality asked for.
 - **The report became a prediction.** With no result panel there is nothing to
   say what happened, so the line under the buttons says what the next press will
   do — the output size, the format, and whether anything will be resampled.
@@ -438,30 +438,44 @@ no `IMAGE_IMPORT_IP_SALT` means no URL field at all, on any of the six — not a
 field that errors when pressed. Everything else about every one of those tools
 keeps working, because nothing else about them ever touches the network.
 
-## A batch shares settings, never hand edits
-"I may want to resize multiple images at once" arrived after everything above,
-and the tool is built around one decoded picture with an undo stack. The batch
-is the compressor's shape — `ImageDropzone multiple`, `ImageQueueHeader`, a row
-per file, `buildZipArchive` — laid over that rather than replacing it.
+## A batch shares settings; hand edits stay with their picture
 
-**One picture is still the editor, exactly.** Every pick _adds_, up to
-`MAX_FILES`; the first file is decoded into `Loaded` as before, and a batch cut
-back to one decodes the survivor so the editor comes back. Start over is what
-replaces. That is the one change a single-picture reader can notice: a second
-drop used to swap the picture and now adds to it, and the dropzone says "Add
-more pictures" once something is loaded so the press says what it does.
+"I may want to resize multiple images at once" arrived after everything above.
+The batch is the compressor's shape — `ImageDropzone multiple`,
+`ImageQueueHeader`, a row per file, `buildZipArchive` — laid over the editor
+rather than replacing it. Every pick _adds_, up to `MAX_FILES`, and Start over is
+what replaces.
 
-**Crop, turn, flip and undo are hidden while several are loaded**, with a line
-under the frame saying so. A crop box is placed by hand on one picture's pixels;
-it means nothing on nineteen others of different sizes, and applying it to "the
-selected one only" would make a batch whose members were each treated
-differently with nothing on screen saying which. What a batch _can_ share is
-the shape lock, so `batchCrop` cuts every picture to the largest centred box of
-that shape — the same box the single-picture switch lands on from an untouched
-frame. The picture that was open before the others joined keeps its applied
-edits: `renderItem` reads its `Loaded.pixels` rather than re-decoding the file,
-because discarding work the reader already did is worse than a rule with one
-exception.
+**The first version hid crop, turn, flip and undo once a second picture was
+loaded**, on the reasoning that a box placed on one picture means nothing on
+nineteen others. True, and the wrong conclusion: it was reported as "the crop
+button disappears when I add an image". The buttons now act on the picture in
+the frame and on no other, and the row list is how the reader says which that is.
+A new pick goes straight into the frame (the first of them, if several), because
+leaving the old picture there reads as the upload having done nothing.
+
+**Edits are a list, not pixels.** Twenty decoded 12-megapixel photographs are
+close to a gigabyte before a single undo step. So each `BatchItem` holds its
+`File`, its `steps` (the edit, plus a compressed preview of the result), and
+nothing decoded. `domain/edits.ts` replays the list over the file, and because
+every edit is a pure function of the pixels before it, the replay is the same
+bytes; a test asserts that. One picture's pixels are cached in a ref, valid only
+for the exact `steps` array they were made from. Undo drops the last step and
+shows the preview before it at once; the replay waits until pixels are needed.
+
+**Two shapes meet in a batch, and the hand-placed one wins.** The shape lock cuts
+every picture to the largest centred box (`batchCrop`), and the same picker
+shapes the box inside the crop tool. Left alone, that has two failures: a 1:1
+chosen for one picture's crop would cut all the others square, and a 16:9 chosen
+for the set would cut a careful hand crop a second time. So closing the tool puts
+the picker back to what it said when the tool opened (`shapeBeforeTool`), and
+`hasHandCrop` leaves a hand-cropped picture out of the shared cut. Turning a
+picture does not exempt it. To crop a set by hand to one shape, choose the shape
+first: the tool then opens on it every time.
+
+Row downloads and removals wait while the crop tool is open, because a download
+would leave out the box still being placed. Choosing another row closes the tool
+the way Cancel does.
 
 **A linked side is left blank in a batch, not filled in.** Out of a batch the
 chain derives the other side from the crop's shape. In one it would derive it
@@ -472,12 +486,12 @@ box — padding every portrait in a set of landscapes. Leaving it blank is what
 **A control stays live while it applies to any member.** Under `original` a
 JPEG stays a JPEG and a PNG stays a PNG, so the quality slider is live if any
 picture will be lossy, not only the one in the frame. Background and fit stay
-live throughout, because nothing is decoded until the press and transparency
-and shape are therefore unknown — and an unknown fails open toward a working
+live throughout, because a picture nobody has edited is not decoded until the
+press and its transparency is therefore unknown — and an unknown fails open toward a working
 control.
 
-**Nothing is decoded until a download is pressed, and then one at a time.**
-Rows hold the `File` and a measured size; the frame previews the selected row
+**Nothing is decoded until an edit or a download is pressed, and then one at a
+time.** Rows hold the `File` and a measured size; the frame previews the selected row
 by layout alone (`previewLayout` never needed pixels). A row's download renders
 it under whatever the panel says at that moment, so there is no cached result
 to go stale. Download all reads each finished blob into bytes as soon as it

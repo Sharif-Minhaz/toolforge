@@ -1,5 +1,5 @@
 import type { Frame, Word } from "../types";
-import { splitClusters } from "./clusters";
+import { splitClusters } from "@/modules/tools/domain/clusters";
 import { MAX_WPM, MIN_WPM, WARM_UP_START, WPM_STEP } from "./constants";
 import { endsSentence } from "./words";
 

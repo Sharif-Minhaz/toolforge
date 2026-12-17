@@ -227,6 +227,10 @@ Every lesson above was found that way, not by reading JSON.
 
 ## The worker
 
+The Handwriting Generator asks it questions too, through the same
+`tools/repository/vision-worker.ts`, so a change to the contract or the model is a
+change to both tools. Both spend the same daily allowance.
+
 Its source lives in the Cloudflare dashboard. It is reproduced here because the
 repository depends on its contract: `{ system, prompt, image, schema,
 max_tokens }` in, `{ model, result }` or `{ error: { code, detail } }` out.

@@ -18,6 +18,10 @@ export const SCREENSHOTS = [
         name: "tool-panel",
         shows: "A tool in the editor area: input from the selection, result, actions",
     },
+    {
+        name: "file-menu",
+        shows: "A picture right-clicked in the Explorer, with the ToolForge submenu open",
+    },
     { name: "jwt", shows: "JWT decode with header and payload" },
     { name: "image-studio", shows: "An image tool with a picture loaded and its result" },
 ] as const;

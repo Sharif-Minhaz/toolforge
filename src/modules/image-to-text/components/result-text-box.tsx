@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { CopyIconSwap } from "@/modules/tools/components/copy-button";
-import { isRightToLeft, LANGUAGE_TAGS } from "../domain/languages";
+import { isRightToLeft, LANGUAGE_TAGS } from "@/modules/tools/domain/ocr-languages";
+import type { OcrLanguage } from "@/modules/tools/types/ocr";
 import { countText } from "../domain/text";
-import type { OcrLanguage } from "../types";
 
 type ResultTextBoxProps = {
     readonly label: string;

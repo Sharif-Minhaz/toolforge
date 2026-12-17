@@ -93,6 +93,7 @@ docs/
 │   ├── diff.md
 │   ├── domain-inspector.md
 │   ├── graphql-server.md
+│   ├── handwriting-generator.md
 │   ├── hex-editor.md
 │   ├── html-markdown.md
 │   ├── image-codecs.md
@@ -165,6 +166,7 @@ records a defect that was expensive to find and is easy to reintroduce.
 | `domain-inspector`                       | [`case-studies/domain-inspector.md`](case-studies/domain-inspector.md), [`patterns/maps.md`](patterns/maps.md)                     |
 | `fisheye-filter`                         | [`case-studies/fisheye-filter.md`](case-studies/fisheye-filter.md)                                                                 |
 | `graphql-server`                         | [`case-studies/graphql-server.md`](case-studies/graphql-server.md)                                                                 |
+| `handwriting-generator`                  | [`case-studies/handwriting-generator.md`](case-studies/handwriting-generator.md)                                                   |
 | `hex-editor`                             | [`case-studies/hex-editor.md`](case-studies/hex-editor.md)                                                                         |
 | `html-markdown`                          | [`case-studies/html-markdown.md`](case-studies/html-markdown.md), [`patterns/format-conversion.md`](patterns/format-conversion.md) |
 | `image-compressor`, `image-converter`    | [`case-studies/image-codecs.md`](case-studies/image-codecs.md)                                                                     |

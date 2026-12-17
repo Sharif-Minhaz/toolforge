@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { engineFrom } from "../domain/engine";
+import { engineFrom } from "../domain/pdf-engine";
 
 describe("finding the engine inside a module wrapper", () => {
     class Instance {

@@ -19,7 +19,7 @@ with pauses on or off. A test holds it.
 The focus letter is coloured apart from the word, so a word has to be cut
 between letters. Engines disagree about a Bengali conjunct — newer ones keep
 ক্ষ whole, older ones cut it — so the server and the browser could colour
-different letters. `clusters.ts` is the whole rule. A script whose letters join,
+different letters. `tools/domain/clusters.ts` is the whole rule. A script whose letters join,
 such as Arabic, gets no coloured letter: colouring one breaks the join.
 
 ## A late timer catches up a little, and only a little

@@ -1,4 +1,4 @@
-import type { OcrProgress } from "../types";
+import type { OcrProgress } from "../types/ocr";
 
 /** The one status `tesseract.js` reports while reading; every other one is setup. */
 const RECOGNIZING_STATUS = "recognizing text";

@@ -293,7 +293,7 @@ SchemaStore web-manifest schema as well as by its own tests.
 
 `/tools/image-resizer`
 
-Drag a crop box at any locked ratio and export it at a size named in pixels, as a percentage, or in inches, centimetres or millimetres at a print resolution — with passport presets including Bangladesh's 45 × 55 mm, print and social sizes, a crop that copies pixels rather than resampling them, quarter turns and mirrors that do the same alongside free rotation to any angle, and the resolution written into the PNG or JPEG so a print comes out the size it was asked for — and a batch mode that applies the same settings to up to 20 pictures at once and downloads them as one ZIP
+Drag a crop box at any locked ratio and export it at a size named in pixels, as a percentage, or in inches, centimetres or millimetres at a print resolution — with passport presets including Bangladesh's 45 × 55 mm, print and social sizes, a crop that copies pixels rather than resampling them, quarter turns and mirrors that do the same alongside free rotation to any angle, and the resolution written into the PNG or JPEG so a print comes out the size it was asked for — and a batch mode that applies the same settings to up to 20 pictures at once, lets each be cropped, turned and mirrored on its own, and downloads them as one ZIP
 
 ### Image Filters
 

@@ -62,7 +62,9 @@ import { zakatCalculatorCalculateTool, zakatCalculatorPricesTool } from "./zakat
  *   browser. The Favicon Generator is absent for the same reason from the other
  *   end: it draws text on a canvas with the reader's fonts, and its emoji with
  *   the reader's system emoji font. So is the Signature Generator, which draws
- *   a name in a web font or takes it from the reader's own hand. There is no canvas in a
+ *   a name in a web font or takes it from the reader's own hand, and the
+ *   Handwriting Generator, which cuts letters out of the reader's photo and
+ *   draws pages with them. (Its "Read with AI" spends a model budget as well.) There is no canvas in a
  *   request handler, and a server-side reimplementation would be a second
  *   encoder to keep in step with the one on the page. The Background Remover
  *   adds a second reason on top of the first: its segmentation weights are

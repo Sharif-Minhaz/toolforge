@@ -26,6 +26,8 @@ type PictureIntake = {
     readonly problem: PictureFailureReason | null;
     /** Takes the first file. Resolves to whether a new picture is now open. */
     readonly open: (files: readonly File[]) => Promise<boolean>;
+    /** Lets go of the picture, and of what was wrong with the last file. */
+    readonly close: () => void;
 };
 
 /**
@@ -86,5 +88,10 @@ export function usePictureIntake(): PictureIntake {
         }
     }
 
-    return { picture, loading, problem, open };
+    function close() {
+        setPicture(null);
+        setProblem(null);
+    }
+
+    return { picture, loading, problem, open, close };
 }

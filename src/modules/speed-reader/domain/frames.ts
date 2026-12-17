@@ -1,5 +1,5 @@
 import type { FocusSplit, Frame, Word } from "../types";
-import { splitClusters } from "./clusters";
+import { splitClusters } from "@/modules/tools/domain/clusters";
 import { FOCUS_POSITION } from "./constants";
 
 /** Groups of up to `size` words. A frame never runs past the end of a sentence. */

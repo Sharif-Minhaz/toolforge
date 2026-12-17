@@ -80,6 +80,7 @@ import {
 } from "../domain/constants";
 import { applyRatio, batchCrop, centeredCrop, fullCrop, isFullCrop } from "../domain/crop";
 import { densityApplies } from "../domain/density";
+import { applyEdit, hasHandCrop, replayEdits } from "../domain/edits";
 import { buildArchiveFilename, buildOutputFilename } from "../domain/filenames";
 import {
     backgroundApplies,
@@ -91,15 +92,7 @@ import {
     resolveFormat,
     supportsAlpha,
 } from "../domain/options";
-import {
-    MAX_ANGLE,
-    MIN_ANGLE,
-    flipPixels,
-    normalizeAngle,
-    rotatePixels,
-    rotateQuarterTurns,
-    rotatedSize,
-} from "../domain/orient";
+import { MAX_ANGLE, MIN_ANGLE, normalizeAngle, rotatedSize } from "../domain/orient";
 import { copiesPixels, planRender } from "../domain/plan";
 import { findPreset, presetDpi } from "../domain/presets";
 import { pixelsToPreviewBlob, renderImage } from "../domain/render";
@@ -118,6 +111,7 @@ import {
     type FlipAxis,
     type LengthUnit,
     type OutputFormat,
+    type PictureEdit,
     type ResizedImage,
     type ResizeFailureReason,
     type ResizeMode,
@@ -125,45 +119,62 @@ import {
     type ResizeResult,
     type RgbaImage,
 } from "../types";
-import { cropPixels } from "../domain/compose";
 import { BatchRow } from "./batch-row";
 import { CropCanvas } from "./crop-canvas";
 import { OutputPreview } from "./output-preview";
 import { PresetPicker } from "./preset-picker";
 
+/** What the frame and the row draw a picture from. No pixels: an `<img>` is enough. */
+type Look = {
+    readonly previewUrl: string;
+    readonly size: PixelSize;
+    /**
+     * Scanned once per decode rather than per render: it decides whether the
+     * background colour is doing anything, and one translucent pixel in forty
+     * megapixels is the difference between a right answer and a wrong one.
+     * `null` until the picture has been decoded.
+     */
+    readonly hasAlpha: boolean | null;
+};
+
+/** One applied crop, turn or mirror, and what the picture looked like after it. */
+type EditStep = Look & { readonly edit: PictureEdit };
+
 /**
- * One picked file. Only the file is kept: a batch is decoded one picture at a
- * time when it is exported, never all at once when it is picked.
+ * One picked file and the hand edits made to it.
+ *
+ * Only the file, the edits and a compressed preview of each are kept. The
+ * pixels are decoded when something needs them, because twenty decoded phone
+ * photographs do not fit in a tab.
  */
 type BatchItem = {
     readonly id: string;
     readonly file: File;
+    /** The file as picked; an edited picture is drawn from its last step. */
     readonly previewUrl: string;
     /** Measured once after the pick; `null` until then, or if it would not decode. */
     readonly dimensions: ImagePixelSize | null;
+    readonly hasAlpha: boolean | null;
+    /** Applied edits, oldest first. Undo drops the last. */
+    readonly steps: readonly EditStep[];
     readonly working: boolean;
     /** Why the last render of this picture failed, cleared when it is tried again. */
     readonly reason: ResizeFailureReason | null;
 };
 
-/** One picture, decoded once and kept, because every export re-reads it. */
-type Loaded = {
-    /** The `BatchItem` this was decoded from. */
+/**
+ * The one picture whose pixels are in hand, so a second edit or an export does
+ * not decode it again. Good only for the exact `steps` it was made from.
+ */
+type OpenPixels = {
     readonly id: string;
-    readonly file: File;
-    readonly previewUrl: string;
+    readonly steps: readonly EditStep[];
     readonly pixels: RgbaImage;
-    readonly size: PixelSize;
-    /**
-     * Scanned once, on load, rather than per render: it decides whether the
-     * background colour is doing anything, and one translucent pixel in forty
-     * megapixels is the difference between a right answer and a wrong one.
-     */
-    readonly hasAlpha: boolean;
 };
 
-/** What the frame needs to preview a picture, which a batch row has without decoding. */
-type Framed = Pick<Loaded, "file" | "previewUrl" | "size">;
+type PixelsResult =
+    | { readonly ok: true; readonly pixels: RgbaImage }
+    | { readonly ok: false; readonly reason: ResizeFailureReason };
 
 const MODE_LABEL_KEY = {
     dimensions: "modeDimensions",
@@ -266,8 +277,8 @@ export function ImageResizerWorkbench({
     const angleHintId = useId();
     const queueHeadingId = useId();
 
-    const [loaded, setLoaded] = useState<Loaded | null>(null);
-    const [crop, setCrop] = useState<CropRect>({ x: 0, y: 0, width: 1, height: 1 });
+    /** The box on the picture in the frame; `null` is the whole of it. */
+    const [crop, setCrop] = useState<CropRect | null>(null);
     /**
      * The box the reader last chose *by hand*, and the reference every ratio is
      * derived from.
@@ -281,8 +292,9 @@ export function ImageResizerWorkbench({
      * It follows a drag, a Select all, a Centre, an applied crop and an undo,
      * because every one of those is the reader saying where the box goes. It
      * deliberately does not follow a ratio switch, which is the whole point.
+     * `null` is the whole picture, as it is for `crop`.
      */
-    const [cropAnchor, setCropAnchor] = useState<CropRect>({ x: 0, y: 0, width: 1, height: 1 });
+    const [cropAnchor, setCropAnchor] = useState<CropRect | null>(null);
     const [aspect, setAspect] = useState<AspectPreset>("free");
     const [customRatio, setCustomRatio] = useState("");
     /**
@@ -303,19 +315,8 @@ export function ImageResizerWorkbench({
      */
     const [cropping, setCropping] = useState(false);
     /**
-     * Every earlier version of the picture, newest last.
-     *
-     * A crop is applied **in place** rather than previewed beside the original:
-     * the frame shows the picture as it now is, and the next crop is taken from
-     * that. Which is only a safe thing to offer because the step is reversible,
-     * and this is what reverses it — the whole `Loaded`, so undoing restores the
-     * pixels rather than re-deriving them from a rectangle that no longer means
-     * anything against the current frame.
-     */
-    const [history, setHistory] = useState<readonly Loaded[]>([]);
-    /**
-     * Every picked file. One of them is the editor's picture; two or more make
-     * a batch, which shares every setting and none of the hand edits.
+     * Every picked file. Two or more make a batch, which shares every setting;
+     * crops, turns and mirrors stay with the picture they were made on.
      */
     const [items, setItems] = useState<readonly BatchItem[]>([]);
     const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -324,6 +325,16 @@ export function ImageResizerWorkbench({
     // Ids come from a counter rather than `crypto.randomUUID`, so nothing in
     // this component is a per-render source of entropy.
     const nextId = useRef(0);
+
+    /** A cache, never read while rendering. See `OpenPixels`. */
+    const openPixels = useRef<OpenPixels | null>(null);
+
+    /**
+     * The shape picker as it stood when the crop tool opened. Inside the tool it
+     * shapes this one box; outside, in a batch, it cuts every picture — so what
+     * was picked for one crop is put back before it can reach the others.
+     */
+    const shapeBeforeTool = useRef<{ aspect: AspectPreset; customRatio: string } | null>(null);
 
     // Held outside state because the cleanup must see every URL ever handed
     // out, including ones created after the last render this effect closed over.
@@ -342,27 +353,18 @@ export function ImageResizerWorkbench({
     }, []);
 
     const batch = items.length > 1;
-    const selected = batch ? (items.find((item) => item.id === selectedId) ?? items[0]) : undefined;
-    /**
-     * What the frame shows. One picture is the decoded, editable one, as it
-     * always was. In a batch it is the selected row — its edited pixels if it
-     * is the picture that was open before the others joined, otherwise the
-     * file as picked, previewed by layout alone with nothing decoded.
-     */
-    const frame: Framed | null = !batch
-        ? loaded
-        : selected === undefined
-          ? null
-          : loaded?.id === selected.id
-            ? loaded
-            : selected.dimensions === null
-              ? null
-              : { file: selected.file, previewUrl: selected.previewUrl, size: selected.dimensions };
-    const sourceType = frame?.file.type ?? "";
+    /** The picture in the frame, which every hand edit is made to. */
+    const selected = items.find((item) => item.id === selectedId) ?? items[0];
+    const frame = selected === undefined ? null : lookOf(selected);
+    const sourceType = selected?.file.type ?? "";
     const outputFormat = resolveFormat(sourceType, options.format);
     const customShape = parseAspectText(customRatio);
-    // A batch has no hand-placed box, so the shape lock is its whole crop.
-    const frameCrop = batch && frame !== null ? batchCrop(frame.size, aspect, customShape) : crop;
+    const handCrop = crop ?? fullCrop(frame?.size ?? { width: 1, height: 1 });
+    // Out of the crop tool a batch has no box on screen, only the shared shape.
+    const frameCrop =
+        batch && !cropping && selected !== undefined && frame !== null
+            ? sharedCrop(selected, frame.size)
+            : handCrop;
     // Derived during render from pure functions, so the numbers under the
     // controls are never a frame behind the controls themselves.
     const plan = frame === null ? null : planRender(frameCrop, options);
@@ -379,11 +381,11 @@ export function ImageResizerWorkbench({
         : [outputFormat];
     const densityAvailable = formats.some(densityApplies);
     const qualityLive = formats.some(qualityApplies);
-    // Nothing in a batch is decoded before the press, so neither its
+    // A batch is not decoded before a press needs it, so neither its
     // transparency nor every picture's shape is known — and an unknown leaves
     // the control live rather than dead.
     const backgroundLive =
-        batch || backgroundApplies(options.fit, outputFormat, loaded?.hasAlpha ?? false);
+        batch || backgroundApplies(options.fit, outputFormat, frame?.hasAlpha ?? true);
     const fitMatters =
         batch ||
         (plan !== null &&
@@ -394,7 +396,7 @@ export function ImageResizerWorkbench({
 
     // Cropping to the whole frame would replace the picture with itself, so
     // the button says so by going dead rather than by doing nothing.
-    const cropChangesSomething = loaded !== null && !isFullCrop(crop, loaded.size);
+    const cropChangesSomething = frame !== null && !isFullCrop(handCrop, frame.size);
 
     /**
      * What the free-angle field currently means, in four separate states rather
@@ -419,7 +421,7 @@ export function ImageResizerWorkbench({
      * Checked before the press rather than after, because "after" is the tab
      * the reader was working in.
      */
-    const angleOutput = angleTurns && loaded !== null ? rotatedSize(loaded.size, typedAngle) : null;
+    const angleOutput = angleTurns && frame !== null ? rotatedSize(frame.size, typedAngle) : null;
     const angleTooLarge =
         angleOutput !== null && angleOutput.width * angleOutput.height > MAX_PIXELS;
     /**
@@ -438,9 +440,38 @@ export function ImageResizerWorkbench({
     const settingsLocked = working || cropping;
 
     /** A box the reader placed: it becomes the crop *and* the new reference. */
-    function placeCrop(next: CropRect) {
+    function placeCrop(next: CropRect | null) {
         setCrop(next);
         setCropAnchor(next);
+    }
+
+    /**
+     * Closes the tool, applied or not. The box goes back to the whole frame, so
+     * the preview goes on meaning "the picture as it is", and the shape picker
+     * goes back to what it said before — see `shapeBeforeTool`.
+     */
+    function closeCropTool() {
+        setCropping(false);
+        placeCrop(null);
+
+        const shape = shapeBeforeTool.current;
+
+        if (shape !== null) {
+            setAspect(shape.aspect);
+            setCustomRatio(shape.customRatio);
+            shapeBeforeTool.current = null;
+        }
+    }
+
+    /**
+     * The cut a picture takes from a batch's shape lock: none at all once
+     * somebody has cropped it by hand, because that box is the more specific
+     * answer and a second cut would quietly undo it.
+     */
+    function sharedCrop(item: BatchItem, size: PixelSize): CropRect {
+        return hasHandCrop(item.steps.map((step) => step.edit))
+            ? fullCrop(size)
+            : batchCrop(size, aspect, customShape);
     }
 
     function patch(next: Partial<ResizeOptions>) {
@@ -518,16 +549,16 @@ export function ImageResizerWorkbench({
                 : { tone: "idle", message: t("statusBatchReady", { count: items.length }) };
         }
 
-        if (loaded === null) {
+        if (selected === undefined || frame === null) {
             return { tone: "idle", message: t("statusIdle") };
         }
 
-        if (history.length > 0 && !cropChangesSomething) {
+        if (selected.steps.length > 0 && !cropChangesSomething) {
             return {
                 tone: "success",
                 message: t("statusCropped", {
-                    width: format.number(loaded.size.width),
-                    height: format.number(loaded.size.height),
+                    width: format.number(frame.size.width),
+                    height: format.number(frame.size.height),
                 }),
             };
         }
@@ -535,26 +566,28 @@ export function ImageResizerWorkbench({
         return {
             tone: "idle",
             message: t("statusReady", {
-                width: format.number(crop.width),
-                height: format.number(crop.height),
+                width: format.number(handCrop.width),
+                height: format.number(handCrop.height),
             }),
         };
     }
 
-    function releaseUrl(url: string | null) {
-        if (url !== null) {
-            URL.revokeObjectURL(url);
-            objectUrls.current.delete(url);
-        }
+    function releaseUrl(url: string) {
+        URL.revokeObjectURL(url);
+        objectUrls.current.delete(url);
     }
 
-    /** Drops the undo stack and the preview URLs only it was still holding. */
-    function clearHistory() {
-        for (const step of history) {
+    /** Lets go of everything held for a picture that is leaving the list. */
+    function releaseItem(item: BatchItem) {
+        releaseUrl(item.previewUrl);
+
+        for (const step of item.steps) {
             releaseUrl(step.previewUrl);
         }
 
-        setHistory([]);
+        if (openPixels.current?.id === item.id) {
+            openPixels.current = null;
+        }
     }
 
     /** A row for a picked file, with its own thumbnail URL. */
@@ -568,6 +601,8 @@ export function ImageResizerWorkbench({
             file,
             previewUrl,
             dimensions: null,
+            hasAlpha: null,
+            steps: [],
             working: false,
             reason: null,
         };
@@ -576,9 +611,9 @@ export function ImageResizerWorkbench({
     /**
      * Every pick adds to what is loaded, up to `MAX_FILES`.
      *
-     * The first picture opens in the editor exactly as it always has. A second
-     * turns the page into a batch — one set of settings for all of them — and
-     * Start over is what replaces rather than adds.
+     * A second picture turns the page into a batch — one set of settings for
+     * all of them, and the crop and turn buttons still there for whichever one
+     * is in the frame. Start over is what replaces rather than adds.
      */
     function handlePick(picked: readonly File[]) {
         if (working) {
@@ -622,18 +657,22 @@ export function ImageResizerWorkbench({
         }
 
         setItems([...items, ...added]);
+        // What was just picked is what the reader wants to see. Several at once
+        // open on the first of them.
+        setSelectedId(first.id);
         measure(added);
 
         if (items.length === 0 && added.length === 1) {
+            placeCrop(null);
             void decodeItem(first);
 
             return;
         }
 
-        // The crop tool works on one picture, so joining a batch closes it the
-        // way Cancel does.
+        // The list moves under the frame as rows join it, so a crop in
+        // progress closes the way Cancel does.
         if (cropping) {
-            stopCropping();
+            closeCropTool();
         }
 
         setReason(null);
@@ -647,62 +686,82 @@ export function ImageResizerWorkbench({
     function measure(added: readonly BatchItem[]) {
         for (const item of added) {
             void readImagePixelSize(item.previewUrl).then((size) => {
-                setItems((current) =>
-                    replaceItem(current, item.id, { dimensions: knownPixelSize(size) }),
-                );
+                const dimensions = knownPixelSize(size);
+
+                // A decode may have answered first, and it knows better than a
+                // measurement that failed.
+                if (dimensions !== null) {
+                    setItems((current) => replaceItem(current, item.id, { dimensions }));
+                }
             });
         }
     }
 
     /** A picture that will not open is refused outright, as a single pick always was. */
     function refuseItem(item: BatchItem, why: ResizeFailureReason) {
-        releaseUrl(item.previewUrl);
+        releaseItem(item);
         setItems((current) => current.filter((candidate) => candidate.id !== item.id));
         setReason(why);
         toast.error(describeFailure(why));
     }
 
     /**
-     * Decodes a picture into the editor: the first one picked, or the one left
-     * when a batch is cut back down to one. The caller has already let go of
-     * whatever was loaded before.
+     * A picture's pixels with its edits applied: the copy in hand if it is still
+     * the right one, otherwise the file decoded again and the edits replayed.
+     */
+    async function pixelsOf(item: BatchItem): Promise<PixelsResult> {
+        const open = openPixels.current;
+
+        if (open?.id === item.id && open.steps === item.steps) {
+            return { ok: true, pixels: open.pixels };
+        }
+
+        const decoded = await decodeToPixels(item.file);
+
+        if (decoded === null) {
+            return { ok: false, reason: "undecodable" };
+        }
+
+        if (decoded.width * decoded.height > MAX_PIXELS) {
+            return { ok: false, reason: "too_many_pixels" };
+        }
+
+        return {
+            ok: true,
+            pixels: replayEdits(
+                decoded,
+                item.steps.map((step) => step.edit),
+            ),
+        };
+    }
+
+    /**
+     * Decodes a picture that is alone on the page — the first one picked, or the
+     * one left when a batch is cut back — so a file that will not open is
+     * refused now rather than at the export.
      */
     async function decodeItem(item: BatchItem) {
         setWorking(true);
         setReason(null);
 
         try {
-            const pixels = await decodeToPixels(item.file);
+            const opened = await pixelsOf(item);
 
-            if (pixels === null) {
-                refuseItem(item, "undecodable");
-
-                return;
-            }
-
-            if (pixels.width * pixels.height > MAX_PIXELS) {
-                refuseItem(item, "too_many_pixels");
+            if (!opened.ok) {
+                refuseItem(item, opened.reason);
 
                 return;
             }
 
-            const previewUrl = URL.createObjectURL(item.file);
+            const { pixels } = opened;
 
-            objectUrls.current.add(previewUrl);
-
-            const size = { width: pixels.width, height: pixels.height };
-
-            setLoaded({
-                id: item.id,
-                file: item.file,
-                previewUrl,
-                pixels,
-                size,
-                hasAlpha: !isOpaque(pixels),
-            });
-            // A fresh picture opens as a picture, not as a crop in progress.
-            setCropping(false);
-            placeCrop(fullCrop(size));
+            openPixels.current = { id: item.id, steps: item.steps, pixels };
+            setItems((current) =>
+                replaceItem(current, item.id, {
+                    dimensions: { width: pixels.width, height: pixels.height },
+                    hasAlpha: !isOpaque(pixels),
+                }),
+            );
         } catch (caught) {
             logEvent("error", "image_resizer.decode_threw", { error: describeError(caught) });
             refuseItem(item, "undecodable");
@@ -720,34 +779,50 @@ export function ImageResizerWorkbench({
 
         const rest = items.filter((item) => item.id !== id);
 
-        releaseUrl(target.previewUrl);
+        releaseItem(target);
         setItems(rest);
-
-        if (loaded?.id === id) {
-            releaseUrl(loaded.previewUrl);
-            clearHistory();
-            setLoaded(null);
-        }
 
         const [only] = rest;
 
-        // Back to one picture: it opens in the editor, the way a single pick does.
-        if (rest.length === 1 && only !== undefined && loaded?.id !== only.id) {
+        if (rest.length !== 1 || only === undefined) {
+            return;
+        }
+
+        // Back to one picture: the box it had from the shared shape becomes its
+        // own, so the frame does not change because a neighbour left.
+        const look = lookOf(only);
+
+        placeCrop(look === null ? null : sharedCrop(only, look.size));
+
+        if (look === null || look.hasAlpha === null) {
             void decodeItem(only);
         }
+    }
+
+    /** Puts a row in the frame. A crop in progress belongs to the picture leaving it. */
+    function handleSelect(id: string) {
+        if (id === selected?.id) {
+            return;
+        }
+
+        if (cropping) {
+            closeCropTool();
+        }
+
+        setSelectedId(id);
     }
 
     function selectAspect(next: AspectPreset) {
         setAspect(next);
 
-        if (loaded === null) {
+        if (frame === null) {
             return;
         }
 
-        const nextRatio = ratioForPreset(next, loaded.size, parseAspectText(customRatio));
+        const nextRatio = ratioForPreset(next, frame.size, parseAspectText(customRatio));
 
         // From the anchor, never from `crop` — see `cropAnchor`.
-        setCrop(applyRatio(cropAnchor, nextRatio, loaded.size));
+        setCrop(applyRatio(cropAnchor ?? fullCrop(frame.size), nextRatio, frame.size));
     }
 
     function selectCustomRatio(text: string) {
@@ -755,8 +830,14 @@ export function ImageResizerWorkbench({
 
         const parsed = parseAspectText(text);
 
-        if (loaded !== null && parsed !== null && aspect === "custom") {
-            setCrop(applyRatio(cropAnchor, parsed.width / parsed.height, loaded.size));
+        if (frame !== null && parsed !== null && aspect === "custom") {
+            setCrop(
+                applyRatio(
+                    cropAnchor ?? fullCrop(frame.size),
+                    parsed.width / parsed.height,
+                    frame.size,
+                ),
+            );
         }
     }
 
@@ -836,36 +917,49 @@ export function ImageResizerWorkbench({
     }
 
     /**
-     * Replaces the picture in the frame with a new set of pixels, reversibly.
+     * Applies one hand edit to the picture in the frame, reversibly.
      *
-     * Cropping, turning and mirroring are one edit from here. Each changes the
-     * picture **in place** rather than producing a copy beside it: the frame
+     * Cropping, turning and mirroring are one operation from here. Each changes
+     * the picture **in place** rather than producing a copy beside it: the frame
      * shows what the reader now has, the box resets to all of it, and the next
      * edit is taken from this one. Which is only safe to offer because the step
-     * reverses — the whole previous `Loaded` goes on the undo stack, pixels and
-     * all, because a rectangle means nothing against a frame that has since
-     * changed shape.
+     * reverses — the edit joins the picture's own list, and undo drops it.
      *
      * Nothing is encoded for the file here. The preview is a throwaway PNG from
-     * the browser's own writer, and `pixels` stays the source of truth, so four
-     * edits cost four canvas writes rather than four trips through OxiPNG — and
-     * the export still runs once, from the pixels, at the quality asked for.
+     * the browser's own writer, and the file plus its edits stay the source of
+     * truth, so four edits cost four canvas writes rather than four trips
+     * through OxiPNG — and the export still runs once, at the quality asked for.
      */
-    async function replacePixels(
-        produce: () => RgbaImage,
+    async function commitEdit(
+        edit: PictureEdit,
         event: string,
         describe: (size: PixelSize) => string,
     ) {
-        if (loaded === null || working) {
+        if (selected === undefined || working) {
             return;
         }
+
+        const item = selected;
 
         setWorking(true);
         setReason(null);
 
+        // Let go of the last picture's pixels before decoding this one's.
+        if (openPixels.current?.id !== item.id) {
+            openPixels.current = null;
+        }
+
         try {
-            const next = produce();
-            const blob = await pixelsToPreviewBlob(next);
+            const opened = await pixelsOf(item);
+
+            if (!opened.ok) {
+                setReason(opened.reason);
+
+                return;
+            }
+
+            const pixels = applyEdit(opened.pixels, edit);
+            const blob = await pixelsToPreviewBlob(pixels);
 
             if (blob === null) {
                 setReason("encode_failed");
@@ -877,15 +971,15 @@ export function ImageResizerWorkbench({
 
             objectUrls.current.add(previewUrl);
 
-            const size = { width: next.width, height: next.height };
+            const size = { width: pixels.width, height: pixels.height };
+            const steps = [...item.steps, { edit, previewUrl, size, hasAlpha: !isOpaque(pixels) }];
 
-            setHistory([...history, loaded]);
-            setLoaded({ ...loaded, previewUrl, pixels: next, size, hasAlpha: !isOpaque(next) });
-            placeCrop(fullCrop(size));
+            openPixels.current = { id: item.id, steps, pixels };
+            setItems((current) => replaceItem(current, item.id, { steps, reason: null }));
             // The crop tool closes on apply: the frame is now the cropped
             // picture, and leaving a box over it would invite a second cut
             // nobody asked for while hiding the result of the first.
-            setCropping(false);
+            closeCropTool();
             toast.success(describe(size));
         } catch (caught) {
             logEvent("error", event, { error: describeError(caught) });
@@ -896,60 +990,38 @@ export function ImageResizerWorkbench({
     }
 
     async function handleApplyCrop() {
-        if (loaded === null || !cropChangesSomething) {
+        if (!cropChangesSomething) {
             return;
         }
 
-        const pixels = loaded.pixels;
-
-        await replacePixels(
-            () => cropPixels(pixels, crop),
-            "image_resizer.crop_threw",
-            (size) =>
-                tToast("cropped", {
-                    width: format.number(size.width),
-                    height: format.number(size.height),
-                }),
+        await commitEdit({ kind: "crop", rect: handCrop }, "image_resizer.crop_threw", (size) =>
+            tToast("cropped", {
+                width: format.number(size.width),
+                height: format.number(size.height),
+            }),
         );
     }
 
     /**
-     * A quarter turn or a mirror — the transforms that move bytes without
-     * touching them.
-     *
-     * The toast names the new size because a quarter turn swaps the sides, and
-     * a portrait that has just become a landscape is worth reading rather than
-     * inferring from the frame.
+     * Names the new size because a quarter turn swaps the sides, and a portrait
+     * that has just become a landscape is worth reading rather than inferring
+     * from the frame.
      */
+    function describeRotated(size: PixelSize): string {
+        return tToast("rotated", {
+            width: format.number(size.width),
+            height: format.number(size.height),
+        });
+    }
+
+    /** A quarter turn, which like a mirror moves bytes without touching them. */
     async function handleQuarterTurn(turns: number) {
-        if (loaded === null) {
-            return;
-        }
-
-        const pixels = loaded.pixels;
-
-        await replacePixels(
-            () => rotateQuarterTurns(pixels, turns),
-            "image_resizer.rotate_threw",
-            (size) =>
-                tToast("rotated", {
-                    width: format.number(size.width),
-                    height: format.number(size.height),
-                }),
-        );
+        await commitEdit({ kind: "turn", turns }, "image_resizer.rotate_threw", describeRotated);
     }
 
     async function handleFlip(axis: FlipAxis) {
-        if (loaded === null) {
-            return;
-        }
-
-        const pixels = loaded.pixels;
-
-        await replacePixels(
-            () => flipPixels(pixels, axis),
-            "image_resizer.flip_threw",
-            () => tToast(axis === "horizontal" ? "flippedHorizontal" : "flippedVertical"),
+        await commitEdit({ kind: "flip", axis }, "image_resizer.flip_threw", () =>
+            tToast(axis === "horizontal" ? "flippedHorizontal" : "flippedVertical"),
         );
     }
 
@@ -961,7 +1033,7 @@ export function ImageResizerWorkbench({
      * near 45° asks for around 1.4 times the pixels it started with.
      */
     async function handleFreeRotate() {
-        if (loaded === null || typedAngle === null || !angleTurns) {
+        if (typedAngle === null || !angleTurns) {
             return;
         }
 
@@ -972,17 +1044,10 @@ export function ImageResizerWorkbench({
             return;
         }
 
-        const pixels = loaded.pixels;
-        const angle = typedAngle;
-
-        await replacePixels(
-            () => rotatePixels(pixels, angle),
+        await commitEdit(
+            { kind: "rotate", degrees: typedAngle },
             "image_resizer.rotate_threw",
-            (size) =>
-                tToast("rotated", {
-                    width: format.number(size.width),
-                    height: format.number(size.height),
-                }),
+            describeRotated,
         );
     }
 
@@ -1034,43 +1099,35 @@ export function ImageResizerWorkbench({
     }, [cropping]);
 
     function startCropping() {
-        if (loaded === null || working) {
+        if (frame === null || working) {
             return;
         }
 
+        shapeBeforeTool.current = { aspect, customRatio };
         setCropping(true);
         // Opens on the whole frame under a free crop, or on the largest box of
         // the locked shape — so the first drag adjusts something real rather
         // than starting from a rectangle nobody chose.
-        placeCrop(aspect === "free" ? fullCrop(loaded.size) : centeredCrop(loaded.size, ratio));
+        placeCrop(centeredCrop(frame.size, ratio));
     }
 
-    function stopCropping() {
-        setCropping(false);
-
-        if (loaded !== null) {
-            // Leaving without applying puts the box back to the whole frame, so
-            // the preview goes on meaning "the picture as it is".
-            placeCrop(fullCrop(loaded.size));
-        }
-    }
-
-    /** One step back up the stack, pixels and all. */
+    /**
+     * One step back for the picture in the frame. Its earlier preview is still
+     * held, so this is instant; the pixels are replayed when next needed.
+     */
     function handleUndo() {
-        const previous = history.at(-1);
+        const undone = selected?.steps.at(-1);
 
-        if (previous === undefined || working) {
+        if (selected === undefined || undone === undefined || working) {
             return;
         }
 
-        if (loaded !== null) {
-            releaseUrl(loaded.previewUrl);
-        }
-
-        setHistory(history.slice(0, -1));
-        setLoaded(previous);
-        placeCrop(fullCrop(previous.size));
-        setCropping(false);
+        releaseUrl(undone.previewUrl);
+        openPixels.current = null;
+        setItems(
+            replaceItem(items, selected.id, { steps: selected.steps.slice(0, -1), reason: null }),
+        );
+        placeCrop(null);
         setReason(null);
     }
 
@@ -1084,15 +1141,25 @@ export function ImageResizerWorkbench({
      * at is a step, not information.
      */
     async function handleExport() {
-        if (loaded === null || working) {
+        if (selected === undefined || working) {
             return;
         }
+
+        const { file } = selected;
 
         setWorking(true);
         setReason(null);
 
         try {
-            const rendered = await renderImage(loaded.pixels, loaded.file.type, crop, options);
+            const opened = await pixelsOf(selected);
+
+            if (!opened.ok) {
+                setReason(opened.reason);
+
+                return;
+            }
+
+            const rendered = await renderImage(opened.pixels, file.type, handCrop, options);
 
             if (!rendered.ok) {
                 setReason(rendered.reason);
@@ -1101,7 +1168,7 @@ export function ImageResizerWorkbench({
             }
 
             const filename = buildOutputFilename(
-                loaded.file.name,
+                file.name,
                 rendered.image.format,
                 rendered.image.size,
             );
@@ -1117,27 +1184,20 @@ export function ImageResizerWorkbench({
     }
 
     /**
-     * One picture of a batch, decoded, rendered and let go again — so a batch
-     * never holds more than one source picture at a time.
-     *
-     * The picture that was open in the editor before the others joined keeps
-     * its applied crops and turns: those pixels are already in hand, and
-     * dropping them would quietly undo work. Nothing else here is hand-edited.
+     * One picture of a batch, decoded, edited, rendered and let go again — so a
+     * batch never holds more than the open picture and the one being written.
      */
     async function renderItem(item: BatchItem): Promise<ResizeResult> {
-        const pixels = loaded?.id === item.id ? loaded.pixels : await decodeToPixels(item.file);
+        const opened = await pixelsOf(item);
 
-        if (pixels === null) {
-            return { ok: false, reason: "undecodable" };
+        if (!opened.ok) {
+            return opened;
         }
 
-        if (pixels.width * pixels.height > MAX_PIXELS) {
-            return { ok: false, reason: "too_many_pixels" };
-        }
-
+        const { pixels } = opened;
         const size = { width: pixels.width, height: pixels.height };
 
-        return renderImage(pixels, item.file.type, batchCrop(size, aspect, customShape), options);
+        return renderImage(pixels, item.file.type, sharedCrop(item, size), options);
     }
 
     /**
@@ -1254,19 +1314,13 @@ export function ImageResizerWorkbench({
     }
 
     function handleReset() {
-        if (loaded !== null) {
-            releaseUrl(loaded.previewUrl);
-        }
-
         for (const item of items) {
-            releaseUrl(item.previewUrl);
+            releaseItem(item);
         }
 
-        clearHistory();
         setItems([]);
         setSelectedId(null);
-        setLoaded(null);
-        setCropping(false);
+        closeCropTool();
         setReason(null);
     }
 
@@ -1326,7 +1380,7 @@ export function ImageResizerWorkbench({
                          */}
                         <ul className="flex max-h-80 min-w-0 flex-col gap-2 overflow-y-auto">
                             {items.map((item) => {
-                                const own = loaded?.id === item.id ? loaded : null;
+                                const look = lookOf(item);
 
                                 return (
                                     <BatchRow
@@ -1334,8 +1388,8 @@ export function ImageResizerWorkbench({
                                         name={item.file.name}
                                         bytes={item.file.size}
                                         type={item.file.type}
-                                        dimensions={own?.size ?? item.dimensions}
-                                        previewUrl={own?.previewUrl ?? item.previewUrl}
+                                        dimensions={look?.size ?? null}
+                                        previewUrl={look?.previewUrl ?? item.previewUrl}
                                         selected={item.id === selected?.id}
                                         working={item.working}
                                         failure={
@@ -1343,8 +1397,10 @@ export function ImageResizerWorkbench({
                                                 ? null
                                                 : describeFailure(item.reason)
                                         }
-                                        busy={working}
-                                        onSelect={() => setSelectedId(item.id)}
+                                        // A row's download would leave out a
+                                        // box still being placed.
+                                        busy={working || cropping}
+                                        onSelect={() => handleSelect(item.id)}
                                         onDownload={() => void handleDownloadOne(item)}
                                         onRemove={() => handleRemove(item.id)}
                                     />
@@ -1354,7 +1410,7 @@ export function ImageResizerWorkbench({
                     </section>
                 )}
 
-                {(loaded !== null || batch) && (
+                {(frame !== null || batch) && (
                     <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
                         {/*
                          * Sticky, and `self-start` is what makes that work: a
@@ -1372,10 +1428,10 @@ export function ImageResizerWorkbench({
                                 <span className="text-muted-foreground font-mono text-[0.75rem] tabular-nums">
                                     {cropping
                                         ? t("cropReadout", {
-                                              width: format.number(crop.width),
-                                              height: format.number(crop.height),
-                                              x: format.number(crop.x),
-                                              y: format.number(crop.y),
+                                              width: format.number(handCrop.width),
+                                              height: format.number(handCrop.height),
+                                              x: format.number(handCrop.x),
+                                              y: format.number(handCrop.y),
                                           })
                                         : t("outputReadout", {
                                               width: format.number(output.width),
@@ -1383,12 +1439,12 @@ export function ImageResizerWorkbench({
                                           })}
                                 </span>
                             </div>
-                            {cropping && loaded !== null ? (
+                            {cropping && frame !== null ? (
                                 <CropCanvas
-                                    previewUrl={loaded.previewUrl}
+                                    previewUrl={frame.previewUrl}
                                     alt={t("previewAlt")}
-                                    source={loaded.size}
-                                    crop={crop}
+                                    source={frame.size}
+                                    crop={handCrop}
                                     ratio={ratio}
                                     disabled={working}
                                     onChange={placeCrop}
@@ -1406,13 +1462,13 @@ export function ImageResizerWorkbench({
                                 )
                             )}
 
-                            {cropping && loaded !== null && (
+                            {cropping && frame !== null && (
                                 <>
                                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                                         <Button
                                             variant="outline"
                                             disabled={working}
-                                            onClick={() => placeCrop(fullCrop(loaded.size))}
+                                            onClick={() => placeCrop(fullCrop(frame.size))}
                                             className="h-8 px-3 text-[0.8125rem]"
                                         >
                                             <IconMaximize
@@ -1427,7 +1483,7 @@ export function ImageResizerWorkbench({
                                             variant="outline"
                                             disabled={working}
                                             onClick={() =>
-                                                placeCrop(centeredCrop(loaded.size, ratio))
+                                                placeCrop(centeredCrop(frame.size, ratio))
                                             }
                                             className="h-8 px-3 text-[0.8125rem]"
                                         >
@@ -1442,7 +1498,7 @@ export function ImageResizerWorkbench({
                                         <span className="text-muted-foreground ml-auto text-[0.75rem] tabular-nums">
                                             {t("cropRatioReadout", {
                                                 ratio: formatRatio(
-                                                    reduceRatio(crop.width, crop.height),
+                                                    reduceRatio(handCrop.width, handCrop.height),
                                                 ),
                                             })}
                                         </span>
@@ -1456,11 +1512,10 @@ export function ImageResizerWorkbench({
                              * edit to the picture in the frame, like a crop and
                              * unlike a setting — and doing it under an open crop
                              * box would move the box out from under the reader's
-                             * pointer mid-drag. Hidden in a batch too, with the
-                             * crop: a hand edit is to one picture, and the
-                             * settings are the only thing a batch shares.
+                             * pointer mid-drag. In a batch it edits the picture
+                             * in the frame and no other.
                              */}
-                            {!cropping && !batch && (
+                            {!cropping && frame !== null && (
                                 <div className="flex min-w-0 flex-col gap-1.5">
                                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                                         <span
@@ -1634,48 +1689,7 @@ export function ImageResizerWorkbench({
                              * were furthest from what they were looking at.
                              */}
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                {batch ? (
-                                    <>
-                                        <Button
-                                            onClick={() => void handleDownloadAll()}
-                                            disabled={working}
-                                            className="h-9 px-3.5"
-                                        >
-                                            {working ? (
-                                                <IconLoader2
-                                                    className="size-4 animate-spin"
-                                                    aria-hidden="true"
-                                                />
-                                            ) : (
-                                                <IconFileZip
-                                                    className="size-4"
-                                                    stroke={1.8}
-                                                    aria-hidden="true"
-                                                />
-                                            )}
-                                            {working && progress.total > 0
-                                                ? t("downloadingAll", {
-                                                      done: format.number(progress.done + 1),
-                                                      total: format.number(progress.total),
-                                                  })
-                                                : t("downloadAll")}
-                                        </Button>
-
-                                        <Button
-                                            variant="ghost"
-                                            onClick={handleReset}
-                                            disabled={working}
-                                            className="h-9 px-3"
-                                        >
-                                            <IconTrash
-                                                className="size-4"
-                                                stroke={1.8}
-                                                aria-hidden="true"
-                                            />
-                                            {t("reset")}
-                                        </Button>
-                                    </>
-                                ) : cropping ? (
+                                {cropping ? (
                                     <>
                                         <Button
                                             onClick={() => void handleApplyCrop()}
@@ -1699,7 +1713,7 @@ export function ImageResizerWorkbench({
 
                                         <Button
                                             variant="outline"
-                                            onClick={stopCropping}
+                                            onClick={closeCropTool}
                                             disabled={working}
                                             className="h-9 px-3.5"
                                         >
@@ -1716,7 +1730,7 @@ export function ImageResizerWorkbench({
                                         <Button
                                             variant="outline"
                                             onClick={startCropping}
-                                            disabled={working}
+                                            disabled={working || frame === null}
                                             className="h-9 px-3.5"
                                         >
                                             <IconCrop
@@ -1730,7 +1744,9 @@ export function ImageResizerWorkbench({
                                         <Button
                                             variant="outline"
                                             onClick={handleUndo}
-                                            disabled={working || history.length === 0}
+                                            disabled={
+                                                working || (selected?.steps.length ?? 0) === 0
+                                            }
                                             className="h-9 px-3.5"
                                         >
                                             <IconArrowBackUp
@@ -1741,27 +1757,54 @@ export function ImageResizerWorkbench({
                                             {t("undo")}
                                         </Button>
 
-                                        {/* The one filled press: Export is
-                                            what writes the result. */}
-                                        <Button
-                                            onClick={() => void handleExport()}
-                                            disabled={working}
-                                            className="h-9 px-3.5"
-                                        >
-                                            {working ? (
-                                                <IconLoader2
-                                                    className="size-4 animate-spin"
-                                                    aria-hidden="true"
-                                                />
-                                            ) : (
-                                                <IconDownload
-                                                    className="size-4"
-                                                    stroke={1.8}
-                                                    aria-hidden="true"
-                                                />
-                                            )}
-                                            {working ? t("exporting") : t("export")}
-                                        </Button>
+                                        {/* The one filled press: it is what
+                                            writes the result. */}
+                                        {batch ? (
+                                            <Button
+                                                onClick={() => void handleDownloadAll()}
+                                                disabled={working}
+                                                className="h-9 px-3.5"
+                                            >
+                                                {working ? (
+                                                    <IconLoader2
+                                                        className="size-4 animate-spin"
+                                                        aria-hidden="true"
+                                                    />
+                                                ) : (
+                                                    <IconFileZip
+                                                        className="size-4"
+                                                        stroke={1.8}
+                                                        aria-hidden="true"
+                                                    />
+                                                )}
+                                                {working && progress.total > 0
+                                                    ? t("downloadingAll", {
+                                                          done: format.number(progress.done + 1),
+                                                          total: format.number(progress.total),
+                                                      })
+                                                    : t("downloadAll")}
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                onClick={() => void handleExport()}
+                                                disabled={working}
+                                                className="h-9 px-3.5"
+                                            >
+                                                {working ? (
+                                                    <IconLoader2
+                                                        className="size-4 animate-spin"
+                                                        aria-hidden="true"
+                                                    />
+                                                ) : (
+                                                    <IconDownload
+                                                        className="size-4"
+                                                        stroke={1.8}
+                                                        aria-hidden="true"
+                                                    />
+                                                )}
+                                                {working ? t("exporting") : t("export")}
+                                            </Button>
+                                        )}
 
                                         <Button
                                             variant="ghost"
@@ -1798,15 +1841,14 @@ export function ImageResizerWorkbench({
                             )}
 
                             {/*
-                             * The batch's one rule, said where the crop and turn
-                             * buttons would have been: hand edits are to one
-                             * picture, so with several loaded they are gone.
+                             * In a batch, which presses reach every picture and
+                             * which reach only the one in the frame.
                              */}
                             <p className="text-muted-foreground max-w-[68ch] text-[0.6875rem] leading-normal">
-                                {batch
-                                    ? t("batchHint")
-                                    : cropping
-                                      ? t("cropHint")
+                                {cropping
+                                    ? t("cropHint")
+                                    : batch
+                                      ? t("batchHint")
                                       : t("previewHint")}
                             </p>
                         </div>
@@ -1835,7 +1877,7 @@ export function ImageResizerWorkbench({
                              */}
                             <OptionSelect<AspectPreset>
                                 label={t("ratioLabel")}
-                                hint={batch ? t("ratioHintBatch") : t("ratioHint")}
+                                hint={batch && !cropping ? t("ratioHintBatch") : t("ratioHint")}
                                 value={aspect}
                                 values={ASPECT_PRESETS}
                                 disabled={working}
@@ -2391,6 +2433,19 @@ export function ImageResizerWorkbench({
             </CardContent>
         </Card>
     );
+}
+
+/** A picture as it now is, or `null` while nobody knows its size yet. */
+function lookOf(item: BatchItem): Look | null {
+    const last = item.steps.at(-1);
+
+    if (last !== undefined) {
+        return last;
+    }
+
+    return item.dimensions === null
+        ? null
+        : { previewUrl: item.previewUrl, size: item.dimensions, hasAlpha: item.hasAlpha };
 }
 
 function replaceItem(

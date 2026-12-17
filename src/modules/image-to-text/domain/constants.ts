@@ -1,5 +1,6 @@
 import { DECODABLE_IMAGE_TYPES, type DecodableImageType } from "@/modules/tools/types";
-import type { OcrLanguage, ResultLayout } from "../types";
+import type { OcrLanguage } from "@/modules/tools/types/ocr";
+import type { ResultLayout } from "../types";
 
 export const DEFAULT_LANGUAGE: OcrLanguage = "eng";
 
@@ -15,15 +16,6 @@ export const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
  * slower, because text that small is not on a camera photograph anyway.
  */
 export const MAX_RECOGNITION_PIXELS = 8_300_000;
-
-/**
- * Longest silence from the engine before a run fails. Tesseract reports
- * progress while it reads, but not while it downloads: the engine is one
- * 3.9 MB file with no progress events in between, which is 80 seconds on a
- * slow mobile connection. A worker that crashed, or a language file that never
- * arrived, settles nothing at all — this is what turns that into an answer.
- */
-export const STALL_MS = 120_000;
 
 /**
  * Pictures held at once. They are read one after another by a single worker,

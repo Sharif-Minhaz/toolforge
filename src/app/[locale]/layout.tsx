@@ -428,6 +428,14 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             reader: messages.speedReader.reader,
             errors: messages.speedReader.errors,
         },
+        handwritingGenerator: {
+            photo: messages.handwritingGenerator.photo,
+            letters: messages.handwritingGenerator.letters,
+            workbench: messages.handwritingGenerator.workbench,
+            problems: messages.handwritingGenerator.problems,
+            errors: messages.handwritingGenerator.errors,
+            toast: messages.handwritingGenerator.toast,
+        },
         signatureGenerator: {
             workbench: messages.signatureGenerator.workbench,
             flourishes: messages.signatureGenerator.flourishes,

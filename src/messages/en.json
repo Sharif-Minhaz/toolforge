@@ -460,6 +460,10 @@
         "screenshot-editor": {
             "name": "Screenshot Editor",
             "description": "Add arrows, labels, steps and blur to a screenshot, then frame it."
+        },
+        "handwriting-generator": {
+            "name": "Handwriting Generator",
+            "description": "Turn English or Bangla text into a scanned page in your own handwriting, with tables and charts."
         }
     },
     "overview": {
@@ -5930,8 +5934,8 @@
             "statusBatchReady": "{count, plural, =1 {# picture} other {# pictures}} loaded — every setting applies to all of them.",
             "statusBatchFailed": "{count, plural, =1 {# picture} other {# pictures}} could not be resized — the list says why.",
             "batchSummary": "The picture shown comes out at {width} × {height} px as {format}.",
-            "batchHint": "Download all applies these settings to every picture and saves one ZIP; each row also downloads on its own. Crop, rotate and flip work on one picture at a time — remove the others to reach them. A picture you had already cropped or turned keeps that.",
-            "ratioHintBatch": "Every picture is cut to the largest centred box of this shape. Free keeps each one whole.",
+            "batchHint": "Crop, rotate, flip and undo change only the picture shown; pick another row to edit that one. Download all applies the settings to every picture and saves one ZIP; each row also downloads on its own.",
+            "ratioHintBatch": "Every picture is cut to the largest centred box of this shape, except one you cropped yourself. Free keeps each one whole.",
             "lockAspectHintBatch": "Linked: type one side and every picture keeps its own shape.",
             "rowSelect": "Preview {name}",
             "rowWorking": "Resizing…",
@@ -5995,7 +5999,7 @@
                 "q7": "Is anything uploaded?",
                 "a7": "Only if you paste a picture's address, and only that address. Everything else — the file you choose, the crop, the resize, the encode — happens in this tab.",
                 "q8": "Can I resize several pictures at once?",
-                "a8": "Yes. Pick or drop up to {count, number} at once; a paste or a fetched address adds one more each time. Every setting applies to all of them, the shape lock cuts each to the largest centred box of that shape, and Download all saves one ZIP. Cropping by hand, turning and mirroring are for one picture at a time, so remove the others to reach them."
+                "a8": "Yes. Pick or drop up to {count, number} at once; a paste or a fetched address adds one more each time. Every setting applies to all of them, the shape lock cuts each to the largest centred box of that shape, and Download all saves one ZIP. Cropping by hand, turning and mirroring change only the picture you have selected, so each one can be cut differently; one you cropped yourself is left out of the shape lock."
             }
         }
     },
@@ -12638,6 +12642,198 @@
                 "a5": "2× suits most documents. Choose 4× for print, and 1× for an email footer.",
                 "q6": "Why is my drawn line thick in some places?",
                 "a6": "The pen follows your speed: slow strokes leave more ink and quick ones less. A stylus that senses pressure uses the pressure instead."
+            }
+        }
+    },
+    "handwritingGenerator": {
+        "meta": {
+            "title": "Handwriting Generator — turn text into your own handwriting",
+            "description": "Upload a photo of your handwriting and type any English or Bangla text. Every letter comes out a little different, with hand-drawn tables and charts, as a scanned page in PDF or PNG."
+        },
+        "hero": {
+            "title": "Handwriting Generator",
+            "subtitle": "Upload a photo of handwriting, type English or Bangla, and get a scanned page written in that hand, tables and charts included.",
+            "badgeHand": "Your own letters",
+            "badgeBangla": "English and Bangla",
+            "badgeCharts": "Tables and charts"
+        },
+        "photo": {
+            "label": "Photo of handwriting",
+            "dropTitle": "Drop a photo here, or click to choose",
+            "dropAnother": "Choose another photo",
+            "dropHint": "Up to {limit}. Dark ink on light paper, taken straight from above, works best.",
+            "photoAlt": "The chosen photo, {name}",
+            "transcriptLabel": "What does the photo say?",
+            "transcriptPlaceholder": "Type the words exactly as they are written, line by line.",
+            "transcriptHint": "Typing it finds the most letters. Left empty, the tool reads the photo first and puts the words here for you to check.",
+            "sheetLabel": "Nothing written yet? Copy a practice sheet onto paper:",
+            "sheets": {
+                "english": "English sheet",
+                "bangla": "Bangla sheet"
+            },
+            "languageLabel": "Language in the photo",
+            "languages": {
+                "eng": "English",
+                "ben": "Bangla"
+            },
+            "find": "Find letters",
+            "photosLabel": "Photos",
+            "photoTab": "Photo {position}",
+            "remove": "Remove photo",
+            "statusPick": "You can skip the photo: the text is then written in a ready-made handwriting.",
+            "statusReady": "Press Find letters to read the photo.",
+            "statusOpening": "Opening the photo…",
+            "statusFinding": "Finding the letters…",
+            "statusLoading": "Fetching the reading engine, {percent}",
+            "statusReading": "Reading the handwriting, {percent}",
+            "statusMany": "{limit, plural, =1 {# photo is} other {# photos are}} the most this tool keeps. Remove one to add another.",
+            "statusDraft": "The words above were read from your photo. Fix any that are wrong, then press Find letters again.",
+            "aiRead": "Read with AI",
+            "aiHint": "For joined writing, Bangla, or when Find letters gets the words wrong. Sends the writing, without the rest of the photo, to an AI model on Cloudflare.",
+            "aiCheckFailed": "The check under this button could not load. Reload the page, or type the words yourself.",
+            "statusAi": "The AI model is reading the handwriting. This can take half a minute…"
+        },
+        "letters": {
+            "filterLabel": "Which letters to show",
+            "all": "All ({count, number})",
+            "check": "Not used ({count, number})",
+            "use": "Use",
+            "leaveOut": "Leave out",
+            "join": "Join with next",
+            "split": "Split in two",
+            "name": "Letter {position, number}",
+            "nameUnused": "Letter {position, number}, not used",
+            "hint": "Wrong letter? Type the right one over it. Click a letter to leave it out, join it with the next or split it. Letters with an amber edge are not used."
+        },
+        "workbench": {
+            "textLabel": "Text to write",
+            "textPlaceholder": "Type or paste the text to write by hand.",
+            "example": "Try an example",
+            "textHint": "Start a line with # for a heading or - for a list. The buttons add a table or chart you can edit as text.",
+            "insertLabel": "Add",
+            "inserts": {
+                "table": "Table",
+                "pie": "Pie",
+                "doughnut": "Doughnut",
+                "bar": "Bar",
+                "line": "Line",
+                "area": "Area",
+                "scatter": "Scatter"
+            },
+            "problemAt": "Line {line, number}: {problem}",
+            "resultLabel": "Written page",
+            "rewrite": "Write again",
+            "resultEmpty": "Your handwritten page appears here.",
+            "resultWriting": "Writing…",
+            "resultFailed": "The page could not be written. Change the text and try again.",
+            "pageAlt": "Page {page, number}, written by hand",
+            "pageOf": "Page {page, number} of {total, number}",
+            "previousPage": "Previous page",
+            "nextPage": "Next page",
+            "paperLabel": "Paper",
+            "papers": {
+                "ruled": "Ruled",
+                "plain": "Plain",
+                "grid": "Grid"
+            },
+            "inkLabel": "Ink",
+            "inks": {
+                "photo": "From the photo",
+                "blue": "Blue",
+                "black": "Black",
+                "red": "Red"
+            },
+            "downloadPdf": "Download PDF",
+            "downloadPng": "PNG",
+            "downloadPage": "This page as PNG",
+            "statusExporting": "Drawing page {page, number} of {total, number}…",
+            "statusFontFailed": "The handwriting font could not be loaded, so some letters are left out. Pick another font under Options, or check your connection and reload the page.",
+            "statusMissing": "Left out, because neither the photo nor the font has them: {letters}",
+            "statusCut": "Only the first {limit, number} pages are written. Split the text to write the rest.",
+            "statusNoPhoto": "Written in a ready-made handwriting. Add a photo in step 1 to use your own.",
+            "statusBorrowed": "Not in your photo, so taken from the font: {letters}",
+            "scanLabel": "Scanned look",
+            "scanHint": "Wavy paper, a fold, a slight tilt and shadow at the edges.",
+            "strengthLabel": "Strength",
+            "percent": "{value, number}%",
+            "sizeLabel": "Letter size",
+            "variationLabel": "Variation",
+            "variationHint": "How much one letter differs from the next of its kind.",
+            "latinHandLabel": "English font",
+            "banglaHandLabel": "Bangla font",
+            "handHint": "Fills in letters your photo does not have.",
+            "formatLabel": "Page size",
+            "formats": {
+                "a4": "A4",
+                "letter": "Letter"
+            }
+        },
+        "problems": {
+            "chart_unclosed": "this chart has no end. Add a line of three backticks after its last value.",
+            "chart_empty": "this chart has no values. Add lines such as Tea: 4",
+            "chart_bad_row": "write a chart row as a name, a colon and a number, such as Tea: 4",
+            "chart_bad_number": "this is not a number the chart can use.",
+            "chart_negative": "a pie or doughnut cannot show a negative number.",
+            "chart_nothing_to_share": "every value is zero, so there is nothing to share out.",
+            "chart_too_many": "this is one value more than this chart has room for.",
+            "table_too_wide": "this table has too many columns for a page. Use 8 or fewer."
+        },
+        "errors": {
+            "empty_file": "That file is empty.",
+            "unsupported_type": "That is not a picture this browser can read. Use PNG, JPEG, WebP, AVIF, GIF or BMP.",
+            "too_large": "That picture is over {limit}. Try a smaller one.",
+            "undecodable": "This browser could not open that picture. The file may be damaged.",
+            "too_many_pixels": "That picture is over {megapixels, number} megapixels. Try a smaller one.",
+            "no_ink": "No writing was found. Use dark ink on light paper, and crop the photo to the paper.",
+            "too_dark": "The photo is too dark or unclear to read. Take it again in even light.",
+            "no_letters": "No letters were found. Check that the photo is sharp and the right way up.",
+            "engine_unavailable": "The reading engine could not be downloaded. Type what the photo says instead, or check your connection.",
+            "stalled": "The reading engine stopped responding. Try again, or type what the photo says.",
+            "recognition_failed": "The photo could not be read. Try again, or type what it says.",
+            "unreadable": "This handwriting could not be read. Type what the photo says in the box above, then press Find letters.",
+            "challenge_missing": "The check has not finished yet. Wait for it, then press Read with AI again.",
+            "challenge_failed": "The check was not accepted. It has been reset, so try again.",
+            "challenge_unavailable": "The check could not be confirmed just now. Try again in a moment.",
+            "quota_unavailable": "The daily counter could not be reached, so nothing was sent. Try again shortly.",
+            "rate_limited": "You have used all {limit, number} AI readings for today. Type the words yourself, or press Find letters.",
+            "site_limited": "This site has used today’s AI readings for everyone. Type the words yourself, or press Find letters.",
+            "not_configured": "Reading with AI is switched off on this site. Type the words yourself, or press Find letters.",
+            "unauthorized": "The AI model refused this site’s key. Only the site’s owner can fix that; type the words yourself for now.",
+            "invalid_request": "The AI model would not accept this picture. Type the words yourself, or try another photo.",
+            "allowance_spent": "The AI model’s free allowance for today is spent. It starts again at midnight UTC.",
+            "model_retired": "The AI model this tool used has been withdrawn. Type the words yourself, or press Find letters.",
+            "upstream_unavailable": "The AI model did not answer. Try again shortly, or type the words yourself.",
+            "unreadable_response": "The AI model’s answer could not be used. Try again, or type the words yourself.",
+            "unreadableTryAi": "Find letters reads the photo on your device, and this handwriting is too hard for it. Press Read with AI, or type what the photo says in the box above.",
+            "no_words": "The AI model answered without any words. Press Read with AI once more, or type what the photo says in the box above."
+        },
+        "toast": {
+            "saved": "Saved {filename}",
+            "failed": "The page could not be saved. Try again, or use shorter text."
+        },
+        "article": {
+            "howItWorks": {
+                "title": "What you get",
+                "p1": "A page that looks written by hand and then scanned. The tool cuts the letters out of your photo and writes your text with them. When the photo has several copies of a letter it takes turns, and it bends, tilts and presses each one a little differently, so no two look the same.",
+                "example": "A photo of <code>The quick brown fox…</code> + the text <code>Dear Nadia, thank you for the book.</code> → <code>handwriting.pdf</code>, in the hand from the photo",
+                "p2": "Tables and charts are drawn with the same pen: uneven lines, shaded slices and handwritten labels. If your photo lacks a letter, a handwriting font supplies it in the same ink, and the tool lists which letters it borrowed."
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "q1": "What kind of photo works best?",
+                "a1": "Dark ink on plain or ruled paper, in even light, taken straight from above. Separate letters give the cleanest copies, but joined ones work too. Copy one of the practice sheets if you want every letter covered, and write the common letters several times so the page has more to choose from.",
+                "q2": "Why does it ask what the photo says?",
+                "a2": "Handwriting is hard for a computer to read, and Bangla handwriting hardest of all. When you type the words, the tool only has to match them to the shapes, which is the most reliable way. If you leave the box empty, Find letters reads the photo on your device and Read with AI asks a larger model. Either way the words go into the box for you to correct.",
+                "q3": "Does it work with joined-up writing?",
+                "a3": "Yes, if the letters are clear. The tool learns the shape of each letter from the whole photo and uses that to find where one ends and the next begins. A few may still be cut in the wrong place, most often in words where every letter is joined. Use Split, Join and Leave out to fix them.",
+                "q4": "How does Bangla work?",
+                "a4": "A letter and its vowel sign are kept apart: ল and ি are two pieces, so one photo can write many words it does not contain. Signs that hang under a letter, such as ু, and joined letters, such as ক্ষ, stay in one piece. The line along the top is drawn again across the whole word, and the numbers on a Bangla chart are written in Bangla.",
+                "q5": "How do I write a chart?",
+                "a5": "Press one of the Add buttons. It puts in a few lines you can edit: the kind of chart and its title, then one name and number per line. A table is the same idea, with | between the columns.",
+                "q6": "Is my photo uploaded?",
+                "a6": "Only if you press Read with AI. Then the writing is cut out, without the paper or anything else in the photo, and sent to an AI model on Cloudflare that returns the words. Everything else happens in this tab: finding letters, writing the page and saving it.",
+                "q7": "Can I write in somebody else’s handwriting?",
+                "a7": "Only with their permission. Passing a page off as written or signed by another person can be forgery."
             }
         }
     },
