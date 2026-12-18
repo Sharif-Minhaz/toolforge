@@ -1,5 +1,6 @@
 import type { CleanPage } from "../types";
 import { INK_LEVEL } from "./constants";
+import { highest } from "./extent";
 
 /*
  * Bangla hangs from a line across the top of each word. That line is the one
@@ -125,6 +126,182 @@ function rowsWithout(
     return rows;
 }
 
+/** A row of ink this much weaker than the page's typical row is a stain or a stray tail. */
+const FAINT_ROW = 0.2;
+
+/**
+ * The ink of a page, row by row along the writing's slope; `shift` rows of
+ * margin each side. Only pieces the size of writing count: the dark edge of a
+ * scan or a shadow is ink from top to bottom and would drown the rows.
+ */
+function inkProfile(page: CleanPage, slope: number, body: number) {
+    const { width, height, data, labels } = page;
+    const shift = Math.ceil(Math.abs(slope) * width) + 1;
+    const profile = new Float32Array(height + shift * 2);
+    const writing = new Set(
+        page.patches
+            .filter(({ rect }) => rect.height <= body * 3.5 && rect.width <= width * 0.5)
+            .map(({ id }) => id),
+    );
+
+    for (let index = 0; index < data.length; index += 1) {
+        if (data[index] >= INK_LEVEL && writing.has(labels[index])) {
+            const x = index % width;
+            const row = Math.round((index - x) / width - x * slope) + shift;
+
+            if (row >= 0 && row < profile.length) {
+                profile[row] += 1;
+            }
+        }
+    }
+
+    return { profile, shift };
+}
+
+function smoothed(values: Float32Array, half: number): Float32Array {
+    const out = new Float32Array(values.length);
+    let window = 0;
+
+    for (let at = -half; at < values.length + half; at += 1) {
+        window += at + half < values.length ? (values[at + half] ?? 0) : 0;
+        window -= at - half - 1 >= 0 ? values[at - half - 1] : 0;
+
+        if (at >= 0 && at < values.length) {
+            out[at] = window;
+        }
+    }
+
+    return out;
+}
+
+/**
+ * The distance from one line of writing to the next: the lag at which the
+ * page's ink profile best matches itself. `null` for a page of one line.
+ */
+function linePitch(profile: Float32Array, body: number): number | null {
+    const mean = profile.reduce((sum, value) => sum + value, 0) / profile.length;
+    const centred = profile.map((value) => value - mean);
+    const energy = centred.reduce((sum, value) => sum + value * value, 0);
+    let best: number | null = null;
+    let bestScore = 0.15;
+
+    for (
+        let lag = Math.round(body * 1.3);
+        lag <= Math.min(profile.length / 2, body * 8);
+        lag += 1
+    ) {
+        let sum = 0;
+
+        for (let at = 0; at + lag < centred.length; at += 1) {
+            sum += centred[at] * centred[at + lag];
+        }
+
+        const score = energy <= 0 ? 0 : sum / energy;
+
+        // The first strong repeat, not the strongest: two lines further on
+        // repeats nearly as well.
+        if (score > bestScore) {
+            bestScore = score;
+            best = lag;
+        } else if (best !== null && score < bestScore * 0.7) {
+            break;
+        }
+    }
+
+    return best;
+}
+
+/** The middles of the bands of ink down the page, one per line of writing. */
+function inkBands(page: CleanPage, slope: number, body: number) {
+    const { profile, shift } = inkProfile(page, slope, body);
+    const smooth = smoothed(profile, Math.max(1, Math.round(body * 0.25)));
+    const pitch = linePitch(smooth, body) ?? body * 2.5;
+    const peaks = [...smooth.keys()]
+        .filter((row) => smooth[row] > 0)
+        .toSorted((a, b) => smooth[b] - smooth[a]);
+    const chosen: number[] = [];
+
+    for (const row of peaks) {
+        if (chosen.every((other) => Math.abs(other - row) > pitch * 0.6)) {
+            chosen.push(row);
+        }
+    }
+
+    const typical = quantile(
+        chosen.map((row) => smooth[row]),
+        0.5,
+    );
+    const middles = chosen.filter((row) => smooth[row] >= typical * FAINT_ROW);
+
+    return { pitch, profile, shift, middles: middles.toSorted((a, b) => a - b) };
+}
+
+/**
+ * One headline for each band of ink.
+ *
+ * A row is found wherever level strokes stack up, and in a hand whose letters
+ * end in level strokes (ে, ব, the foot of a digit) the bottoms of a line stack
+ * up too, half a line below its headline. Each band of ink holds one line of
+ * writing, so of the rows found in a band only the one with the most headline
+ * is its headline, and a band with none gets one where its ink is densest in
+ * its upper part, which is where the drawn pieces of headline lie.
+ */
+function oneRowPerBand(
+    page: CleanPage,
+    found: readonly HeadRow[],
+    strength: (row: HeadRow) => number,
+    slope: number,
+    body: number,
+): HeadRow[] {
+    const { pitch, profile, shift, middles } = inkBands(page, slope, body);
+
+    return middles.map((band) => {
+        const middle = band - shift;
+        const inside = found.filter(
+            ({ y }) => y >= middle - pitch * 0.55 && y <= middle + pitch * 0.05,
+        );
+
+        if (inside.length > 0) {
+            return inside.reduce((best, row) =>
+                strength(row) > strength(best) ||
+                (strength(row) === strength(best) &&
+                    Math.abs(row.y - (middle - body / 2)) < Math.abs(best.y - (middle - body / 2)))
+                    ? row
+                    : best,
+            );
+        }
+
+        let y = middle - body / 2;
+        let densest = -1;
+
+        for (
+            let row = Math.max(0, Math.round(band - body * 0.85));
+            row <= Math.round(band - body * 0.15);
+            row += 1
+        ) {
+            if (profile[row] > densest) {
+                densest = profile[row];
+                y = row - shift;
+            }
+        }
+
+        return { y, slope };
+    });
+}
+
+/** Rows of `extra` that are not within most of a body of a row already known. */
+function besides(known: readonly HeadRow[], extra: readonly HeadRow[], body: number): HeadRow[] {
+    const rows = [...known];
+
+    for (const row of extra) {
+        if (rows.every(({ y }) => Math.abs(y - row.y) > body * 0.9)) {
+            rows.push(row);
+        }
+    }
+
+    return rows;
+}
+
 /**
  * Finds the rows of writing. The lines of a page share a slope, so each slope is
  * tried and the one that stacks the headlines into the sharpest rows wins.
@@ -163,7 +340,7 @@ export function findHeads(page: CleanPage): Heads {
     }
 
     const bins = stack(slope);
-    const top = Math.max(...bins);
+    const top = highest(bins);
     const peaks = [...bins.keys()]
         .filter((bin) => bins[bin] > top * 0.12)
         .toSorted((a, b) => bins[b] - bins[a]);
@@ -193,9 +370,12 @@ export function findHeads(page: CleanPage): Heads {
 
     const rows = rowsApart(body * 1.25);
 
+    const found = besides(rows, rowsWithout(page, rows, slope, body), body);
+    const strength = ({ y }: HeadRow) => bins[Math.round(y + page.height / 2)] ?? 0;
+
     return {
         body,
         runs,
-        rows: [...rows, ...rowsWithout(page, rows, slope, body)].toSorted((a, b) => a.y - b.y),
+        rows: oneRowPerBand(page, found, strength, slope, body).toSorted((a, b) => a.y - b.y),
     };
 }

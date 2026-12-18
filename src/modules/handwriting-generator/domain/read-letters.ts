@@ -1,14 +1,22 @@
 import { describeError } from "@/modules/observability/domain/logger";
 import { withOcrWorker } from "@/modules/tools/domain/ocr-engine";
 import type { OcrProgress } from "@/modules/tools/types/ocr";
-import type { AiReadResult, CleanPage, Letter, ReadFailureReason, WritingLanguage } from "../types";
-import { isMostlyBangla } from "./align";
-import { readBangla } from "./bangla-read";
+import type {
+    AiReadResult,
+    CleanPage,
+    CleanResult,
+    Letter,
+    ReadFailureReason,
+    WritingLanguage,
+} from "../types";
 import { cleanPhoto } from "./clean";
 import { MIN_CONFIDENCE } from "./constants";
-import { readLatin } from "./latin-read";
+import { matchLetters } from "./match-letters";
 import { pictureForAi, pictureForRecogniser } from "./page-picture";
-import { splitUnits } from "./units";
+import { withoutSpecks } from "./speck";
+import { NOT_ONLY_WRITING, strayInkShare, trustedInPoorRead } from "./photo-yield";
+import { SIDEWAYS_RATIO, sidewaysRatio } from "./tilt";
+import type { LettersFound } from "./relabel-page";
 
 export type LettersRead =
     | {
@@ -17,11 +25,38 @@ export type LettersRead =
           readonly letters: readonly Letter[];
           /** What was read off the photo, for the reader to correct. `null` when the words were given. */
           readonly draft: string | null;
+          /** Whether the rows run up and down the photo rather than across it. */
+          readonly sideways: boolean;
+          /** Whether much of the ink is something other than writing: the desk, a binder, a drawing. */
+          readonly notOnlyWriting: boolean;
       }
     | { readonly ok: false; readonly reason: ReadFailureReason; readonly detail?: string };
 
 /** Sends the writing to the AI reader and brings back its words. */
 export type AskAi = (picture: Blob) => Promise<AiReadResult>;
+
+/** A photo's pixels, as `ImageData` holds them. */
+export type PhotoPixels = {
+    readonly width: number;
+    readonly height: number;
+    readonly data: Uint8ClampedArray;
+};
+
+/**
+ * The two steps of reading that cost seconds on a dense page and need nothing
+ * but arrays: cleaning the photo, and matching its ink to the words. Injected so
+ * the page can run them in a worker, where they cannot freeze the tab.
+ */
+export type ReadEngine = {
+    readonly clean: (pixels: PhotoPixels) => Promise<CleanResult>;
+    readonly match: (page: CleanPage, transcript: string) => Promise<LettersFound>;
+};
+
+/** Both steps on the calling thread: for tests, and where no worker can be had. */
+export const LOCAL_ENGINE: ReadEngine = {
+    clean: async (pixels) => cleanPhoto(pixels),
+    match: async (page, transcript) => matchLetters(page, transcript),
+};
 
 type ReadOptions = {
     /** What the photo says. Empty asks a recogniser instead. */
@@ -31,6 +66,7 @@ type ReadOptions = {
     readonly askAi?: AskAi;
     readonly onProgress?: (progress: OcrProgress) => void;
     readonly signal?: AbortSignal;
+    readonly engine?: ReadEngine;
 };
 
 type DraftRead =
@@ -52,15 +88,6 @@ export function tidyBangla(text: string): string {
         )
         .filter((line) => line !== "")
         .join("\n");
-}
-
-/** Names the letters of a photo whose words are known. */
-function matchLetters(page: CleanPage, transcript: string) {
-    if (isMostlyBangla(splitUnits(transcript))) {
-        return readBangla(page, transcript);
-    }
-
-    return readLatin(page, transcript);
 }
 
 async function draftFromAi(page: CleanPage, askAi: AskAi): Promise<DraftRead> {
@@ -122,14 +149,20 @@ async function draftFromRecogniser(
  * ink the same way: the match survives a wrong letter here and there, and cuts
  * joined writing far better than a recogniser's own letter boxes do.
  */
-export async function readLetters(pixels: ImageData, options: ReadOptions): Promise<LettersRead> {
-    const cleaned = cleanPhoto(pixels);
+export async function readLetters(pixels: PhotoPixels, options: ReadOptions): Promise<LettersRead> {
+    const engine = options.engine ?? LOCAL_ENGINE;
+    const cleaned = await engine.clean(pixels);
 
     if (!cleaned.ok) {
         return cleaned;
     }
 
     const { page } = cleaned;
+    // One pass over the ink. Said, not acted on: a page of a few short lines
+    // can look either way, and the reader can see which it is.
+    const sideways =
+        sidewaysRatio(page.data, page.width, page.height, page.stroke) > SIDEWAYS_RATIO;
+    const notOnlyWriting = strayInkShare(page) > NOT_ONLY_WRITING;
     const given = options.transcript.trim() !== "";
     const words: DraftRead = given
         ? { ok: true, text: options.transcript }
@@ -141,7 +174,7 @@ export async function readLetters(pixels: ImageData, options: ReadOptions): Prom
         return words;
     }
 
-    const matched = matchLetters(page, words.text);
+    const matched = await engine.match(page, words.text);
 
     if (matched.letters.length === 0) {
         return given
@@ -149,5 +182,12 @@ export async function readLetters(pixels: ImageData, options: ReadOptions): Prom
             : { ok: false, reason: "unreadable", detail: "no words matched" };
     }
 
-    return { ok: true, ...matched, draft: given ? null : words.text };
+    return {
+        ok: true,
+        page: matched.page,
+        letters: trustedInPoorRead(withoutSpecks(matched.page, matched.letters)),
+        draft: given ? null : words.text,
+        sideways,
+        notOnlyWriting,
+    };
 }

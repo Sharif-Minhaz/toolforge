@@ -124,7 +124,9 @@ export type ReadFailureReason =
     | OcrEngineFailureReason
     | "no_letters"
     /** The recogniser read something, but too unsure of it to be worth showing. */
-    | "unreadable";
+    | "unreadable"
+    /** The tool itself failed while reading: a defect, never the photo's fault. */
+    | "reader_failed";
 
 /**
  * A letter ready to be written, at one fixed size so every source mixes.

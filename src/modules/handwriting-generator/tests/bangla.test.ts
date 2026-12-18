@@ -4,7 +4,7 @@ import { partsOf, readWords, spellTogether, spellWith } from "../domain/bangla-p
 import { readBangla } from "../domain/bangla-read";
 import { cleanPhoto } from "../domain/clean";
 import { findHeads } from "../domain/headline";
-import { lettersToBorrow, relabel, spellerFor } from "../domain/letters";
+import { lettersNeeded, lettersToBorrow, relabel, spellerFor } from "../domain/letters";
 import { tidyBangla } from "../domain/read-letters";
 import { samplesOf } from "../domain/samples";
 import type { CleanPage } from "../types";
@@ -59,6 +59,7 @@ describe("spelling with what the photo has", () => {
         expect(spellWith("লি", has("ল", "ি"))).toEqual(["ি", "ল"]);
         expect(spellWith("লি", has("ি"))).toEqual(["ি", "ল"]);
         expect(lettersToBorrow(["লি"], new Set(["ি"]))).toEqual(["ল"]);
+        expect(lettersNeeded(["লি", "ল"], new Set(["ি"]))).toEqual(["ি", "ল"]);
     });
 
     test("whole when it is not, because a font has no sign without a letter", () => {

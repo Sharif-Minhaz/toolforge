@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { fitWithinEdge, flattenOntoMatte, isOpaque } from "@/modules/tools/domain/pixels";
+import {
+    fitWithinEdge,
+    flattenOntoMatte,
+    isOpaque,
+    turnClockwise,
+} from "@/modules/tools/domain/pixels";
 import type { PixelSize } from "@/modules/tools/types";
 
 function pixels(...bytes: number[]) {
@@ -118,5 +123,31 @@ describe("fitWithinEdge", () => {
     test("treats a nonsensical cap as no cap", () => {
         expect(fitWithinEdge(landscape, 0)).toEqual(landscape);
         expect(fitWithinEdge(landscape, -100)).toEqual(landscape);
+    });
+});
+
+describe("turnClockwise", () => {
+    // Two pixels wide, three tall: each pixel's red is its number, 1 to 6.
+    const tall = {
+        width: 2,
+        height: 3,
+        data: Uint8ClampedArray.from([1, 2, 3, 4, 5, 6].flatMap((n) => [n, 0, 0, 255])),
+    };
+    const reds = (data: Uint8ClampedArray) => [...data].filter((_, index) => index % 4 === 0);
+
+    test("turns the top row into the right-hand column", () => {
+        const turned = turnClockwise(tall);
+
+        expect([turned.width, turned.height]).toEqual([3, 2]);
+        // 1 2      5 3 1
+        // 3 4  →   6 4 2
+        // 5 6
+        expect(reds(turned.data)).toEqual([5, 3, 1, 6, 4, 2]);
+    });
+
+    test("four turns are none", () => {
+        const back = turnClockwise(turnClockwise(turnClockwise(turnClockwise(tall))));
+
+        expect(back).toEqual(tall);
     });
 });

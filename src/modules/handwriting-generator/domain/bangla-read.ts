@@ -1,6 +1,7 @@
 import type { CleanPage } from "../types";
 import { partShape, readWords, type PartShape, type TargetWord } from "./bangla-parts";
 import { BANGLA_BODY } from "./constants";
+import { highest, lowest } from "./extent";
 import { findHeads, type Heads } from "./headline";
 import {
     averagePrint,
@@ -709,9 +710,9 @@ function shareInk(
 
         for (const curl of connected(low, width)) {
             const letters = curl.map((index) => inSpan(index % width));
-            const first = Math.min(...letters);
+            const first = lowest(letters);
 
-            if (shapes[first].hook && Math.max(...letters) === first + 1) {
+            if (shapes[first].hook && highest(letters) === first + 1) {
                 const edge = left + spans[first].to + heads.body * 0.5;
 
                 for (const index of curl) {
@@ -754,7 +755,7 @@ function shareInk(
             counts[inSpan(index % width)] += 1;
         }
 
-        const most = counts.indexOf(Math.max(...counts));
+        const most = counts.indexOf(highest(counts));
         // Never at the price of a letter that would be left with next to nothing.
         const whole =
             counts[most] >= piece.length * MOSTLY &&
@@ -784,8 +785,9 @@ function shareInk(
                 return head(x) - (index - x) / width < stroke * 2.2;
             })
             .map((index) => index % width);
-        const from = Math.min(...(feet.length > 0 ? feet : piece.map((index) => index % width)));
-        const to = Math.max(...(feet.length > 0 ? feet : piece.map((index) => index % width)));
+        const columns = feet.length > 0 ? feet : piece.map((index) => index % width);
+        const from = lowest(columns);
+        const to = highest(columns);
         const scored = spans.map((_, letter) => {
             const own = extent[letter];
             const away = Math.max(0, own.from - to, from - own.to) / heads.body;
@@ -793,7 +795,7 @@ function shareInk(
             return away + (shapes[letter].above ? 0 : 0.45);
         });
 
-        const owner = scored.indexOf(Math.min(...scored));
+        const owner = scored.indexOf(lowest(scored));
         const own = extent[owner];
         // Only an arch reaches far from its letter. Anything else out there is the
         // tail of a letter in the row above.
@@ -922,8 +924,8 @@ function withoutStrays(
     }
 
     const kept = connected(pixels, page.width).filter((piece) => {
-        const top = Math.min(
-            ...piece.map((index) => {
+        const top = lowest(
+            piece.map((index) => {
                 const x = index % page.width;
 
                 return (index - x) / page.width - head(x);
@@ -994,7 +996,6 @@ export function readBangla(page: CleanPage, transcript: string): LettersFound {
         const sound = trusted(
             spans.map((span, index) => {
                 const shape = shapes[index];
-
                 return (
                     fitsWidth(span, shape, read, hand) &&
                     (shape.upright
@@ -1023,9 +1024,7 @@ export function readBangla(page: CleanPage, transcript: string): LettersFound {
                 label: parts[index],
                 use: sound[index],
                 guide: {
-                    baseline:
-                        profile.head((Math.min(...columns) + Math.max(...columns)) / 2) +
-                        heads.body,
+                    baseline: profile.head((lowest(columns) + highest(columns)) / 2) + heads.body,
                     xHeight: heads.body / BANGLA_BODY,
                 },
             });

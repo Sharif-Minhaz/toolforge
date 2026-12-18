@@ -48,6 +48,7 @@ import {
 import { insertBlock, parseDocument } from "../domain/document";
 import { buildScanPdf } from "../domain/export-pdf";
 import { drawPage } from "../domain/pages";
+import { photoYield } from "../domain/photo-yield";
 import { mergeSamples, samplesOf } from "../domain/samples";
 import { languageOf, TEMPLATES, templateText, type Template } from "../domain/templates";
 import {
@@ -67,9 +68,6 @@ import {
 import { PagePreview } from "./page-preview";
 import { PhotoStep, type ReadPhoto } from "./photo-step";
 import { useWrittenPages } from "./use-written-pages";
-
-/** Past this many, the list of borrowed letters is longer than it is useful. */
-const MAX_LISTED = 24;
 
 /** Problems shown at once; fixing the first often fixes the rest. */
 const MAX_PROBLEMS = 3;
@@ -113,6 +111,8 @@ export function HandwritingWorkbench({
     const [pageIndex, setPageIndex] = useState(0);
     const [working, setWorking] = useState<"pdf" | "png" | null>(null);
     const [exported, setExported] = useState(0);
+    /** Off writes in the ready-made hand though photos are read, for a photo that reads badly. */
+    const [ownLetters, setOwnLetters] = useState(true);
 
     const limit = useInputLimit(text.length, MAX_TEXT_LENGTH);
     const overLimit = useInputLimitStatus(limit);
@@ -131,7 +131,17 @@ export function HandwritingWorkbench({
         [settledText],
     );
     const samples = useMemo(
-        () => mergeSamples(settledPhotos.map(({ page, letters }) => samplesOf(page, letters))),
+        () =>
+            mergeSamples(
+                ownLetters
+                    ? settledPhotos.map(({ page, letters }) => samplesOf(page, letters))
+                    : [],
+            ),
+        [settledPhotos, ownLetters],
+    );
+    /** Photos so poorly read that the ready-made hand writes a better page. */
+    const poorPhotos = useMemo(
+        () => settledPhotos.filter(({ letters }) => photoYield(letters).poor).length,
         [settledPhotos],
     );
     const settledOptions = useMemo<WritingOptions>(
@@ -269,8 +279,10 @@ export function HandwritingWorkbench({
         }
     }
 
-    const listed = (units: readonly string[]) =>
-        units.slice(0, MAX_LISTED).join(" ") + (units.length > MAX_LISTED ? " …" : "");
+    // Every letter the text uses came from the font: the photos gave the page nothing.
+    const nothingFromPhotos =
+        written !== null && written.needed > 0 && written.borrowed.length >= written.needed;
+    const listed = (units: readonly string[]) => units.join(" ");
 
     return (
         // `overflow-visible` overrides the vendor Card's `overflow-hidden`, which
@@ -411,6 +423,56 @@ export function HandwritingWorkbench({
                         />
                     </div>
 
+                    {photos.length > 0 && ownLetters && poorPhotos > 0 && (
+                        <StatusStrip
+                            tone="warning"
+                            // When none of the photos' letters made it onto the page, the page
+                            // is the ready-made hand, and saying it looks worse would be untrue.
+                            message={t(
+                                nothingFromPhotos ? "statusPoorPhotoUnused" : "statusPoorPhoto",
+                                {
+                                    count: poorPhotos,
+                                    total: settledPhotos.length,
+                                },
+                            )}
+                        />
+                    )}
+                    {photos.length > 0 && (
+                        <OptionSwitch
+                            label={t("ownLettersLabel")}
+                            hint={t(ownLetters ? "ownLettersHint" : "ownLettersOffHint")}
+                            checked={ownLetters}
+                            onCheckedChange={setOwnLetters}
+                        />
+                    )}
+
+                    {!empty && written !== null && (
+                        <>
+                            {written.missing.length > 0 && !written.fontFailed && (
+                                <StatusStrip
+                                    tone="warning"
+                                    message={t("statusMissing", {
+                                        letters: listed(written.missing),
+                                    })}
+                                />
+                            )}
+                            {photos.length > 0 && ownLetters && written.borrowed.length > 0 && (
+                                <StatusStrip
+                                    tone="warning"
+                                    message={
+                                        nothingFromPhotos
+                                            ? t("statusBorrowedAll")
+                                            : t("statusBorrowed", {
+                                                  count: written.borrowed.length,
+                                                  total: written.needed,
+                                                  letters: listed(written.borrowed),
+                                              })
+                                    }
+                                />
+                            )}
+                        </>
+                    )}
+
                     {empty || written === null ? (
                         <div className="ring-border text-muted-foreground bg-card grid min-h-64 place-items-center rounded-lg p-6 text-center text-sm leading-normal ring-1 ring-inset">
                             {t(empty ? "resultEmpty" : failed ? "resultFailed" : "resultWriting")}
@@ -496,31 +558,16 @@ export function HandwritingWorkbench({
                             {written.fontFailed && (
                                 <StatusStrip tone="error" message={t("statusFontFailed")} />
                             )}
-                            {written.missing.length > 0 && !written.fontFailed && (
-                                <StatusStrip
-                                    tone="warning"
-                                    message={t("statusMissing", {
-                                        letters: listed(written.missing),
-                                    })}
-                                />
-                            )}
+                            {photos.length === 0 ? (
+                                <StatusStrip tone="idle" message={t("statusNoPhoto")} />
+                            ) : !ownLetters ? (
+                                <StatusStrip tone="idle" message={t("statusOwnLettersOff")} />
+                            ) : null}
                             {written.cut && (
                                 <StatusStrip
                                     tone="warning"
                                     message={t("statusCut", { limit: MAX_PAGES })}
                                 />
-                            )}
-                            {photos.length === 0 ? (
-                                <StatusStrip tone="idle" message={t("statusNoPhoto")} />
-                            ) : (
-                                written.borrowed.length > 0 && (
-                                    <StatusStrip
-                                        tone="idle"
-                                        message={t("statusBorrowed", {
-                                            letters: listed(written.borrowed),
-                                        })}
-                                    />
-                                )
                             )}
                         </>
                     )}

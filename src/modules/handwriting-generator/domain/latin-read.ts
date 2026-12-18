@@ -1,9 +1,11 @@
 import type { CleanPage, Letter } from "../types";
 import { traceTranscript, type TracedWord } from "./align";
 import { INK_LEVEL } from "./constants";
+import { highest, lowest } from "./extent";
 import { measureLines, type LineMetrics } from "./metrics";
 import {
     averagePrint,
+    consensusOf,
     bandsOf,
     connected,
     likeness,
@@ -53,6 +55,12 @@ const UNKNOWN_LIKENESS = 0.8;
 
 /** Above this a letter does not look like its name, and is left for the reader to judge. */
 const DOUBTFUL = 1.05;
+
+/**
+ * How much further than the fixed bars a cut may stray when the photo's other
+ * copies of the letter vouch for it.
+ */
+const LOOSE = 1.6;
 
 /** A word that lost more of its letters than this was matched with the wrong ink. */
 const MIN_FOUND = 0.6;
@@ -140,17 +148,17 @@ function measureWord(
 
     for (const piece of connected(pixelsOf(page, letters), pageWidth)) {
         const levels = piece.map(level);
-        const lowest = Math.min(...levels);
+        const low = lowest(levels);
         const columns = piece.map((index) => index % pageWidth);
-        const wide = Math.max(...columns) - Math.min(...columns);
+        const wide = highest(columns) - lowest(columns);
 
-        if (dotted && lowest > 0.95 && wide < xHeight * 0.75) {
+        if (dotted && low > 0.95 && wide < xHeight * 0.75) {
             dots.push(piece);
             continue;
         }
 
         // A quote has no body, so all of it stands in for one.
-        const floats = quoted && lowest > BODY_TOP * 0.8;
+        const floats = quoted && low > BODY_TOP * 0.8;
 
         for (const [at, index] of piece.entries()) {
             (floats || (levels[at] <= BODY_TOP && levels[at] >= BODY_BOTTOM)
@@ -167,8 +175,8 @@ function measureWord(
     }
 
     const xs = body.map((index) => index % pageWidth);
-    const left = Math.min(...xs);
-    const width = Math.max(...xs) - left + 1;
+    const left = lowest(xs);
+    const width = highest(xs) - left + 1;
     const ink = new Float32Array(width);
     const tops = new Float32Array(width).fill(-Infinity);
     const bottoms = new Float32Array(width).fill(Infinity);
@@ -189,7 +197,7 @@ function measureWord(
     ] as const) {
         for (const piece of pieces) {
             const levels = piece.map(level);
-            const far = edge === BODY_TOP ? Math.max(...levels) : Math.min(...levels);
+            const far = edge === BODY_TOP ? highest(levels) : lowest(levels);
 
             for (const [at, index] of piece.entries()) {
                 const column = (index % pageWidth) - left;
@@ -443,8 +451,8 @@ function shareInk(page: CleanPage, word: Word, spans: readonly Span[]): number[]
         return at === -1 ? spans.length - 1 : at;
     };
     const awayFrom = (span: Span, pixels: readonly number[]): number =>
-        Math.min(
-            ...pixels.map((index) => {
+        lowest(
+            pixels.map((index) => {
                 const column = (index % width) - left;
 
                 return Math.max(0, span.from - column, column - span.to);
@@ -464,7 +472,7 @@ function shareInk(page: CleanPage, word: Word, spans: readonly Span[]): number[]
             counts[inSpan(index)] += 1;
         }
 
-        const most = counts.indexOf(Math.max(...counts));
+        const most = counts.indexOf(highest(counts));
         // Never at the price of a letter that would be left with next to nothing.
         const whole =
             counts[most] >= piece.length * MOSTLY &&
@@ -510,7 +518,11 @@ function shareInk(page: CleanPage, word: Word, spans: readonly Span[]): number[]
                     .toSorted((a, b) => a.away - b.away)
                     .at(0);
 
-                shares[own?.at ?? inSpan(piece[0])].push(...piece);
+                const target = shares[own?.at ?? inSpan(piece[0])];
+
+                for (const index of piece) {
+                    target.push(index);
+                }
                 continue;
             }
 
@@ -546,17 +558,25 @@ function shareInk(page: CleanPage, word: Word, spans: readonly Span[]): number[]
         }
 
         if (distance < line.xHeight * 1.5 || distance === Infinity) {
-            shares[nearest].push(...dot);
+            for (const index of dot) {
+                shares[nearest].push(index);
+            }
         }
     }
 
     return shares;
 }
 
-function fitsWidth(span: Span, usual: UnitShape, line: LineMetrics, stroke: number): boolean {
+function fitsWidth(
+    span: Span,
+    usual: UnitShape,
+    line: LineMetrics,
+    stroke: number,
+    slack = 1,
+): boolean {
     const off = Math.abs(span.shape.width - usual.width);
 
-    return off < Math.max((stroke * 1.3) / line.xHeight, usual.width * 0.35);
+    return off < Math.max((stroke * 1.3) / line.xHeight, usual.width * 0.35) * slack;
 }
 
 /** Copies of a letter that stood alone, which no cut can have spoiled. */
@@ -644,10 +664,21 @@ export function readLatin(page: CleanPage, transcript: string): LettersFound {
     }
 
     const copies = new Map<string, number>();
+    const looks = new Map<string, Float32Array[]>();
 
-    for (const unit of words.flatMap(({ units }) => units)) {
-        copies.set(unit, (copies.get(unit) ?? 0) + 1);
+    for (const [at, word] of words.entries()) {
+        for (const [index, unit] of word.units.entries()) {
+            copies.set(unit, (copies.get(unit) ?? 0) + 1);
+
+            const span = cuts[at][index];
+
+            if (span !== undefined && span.cost < DOUBTFUL * LOOSE) {
+                looks.set(unit, [...(looks.get(unit) ?? []), span.print]);
+            }
+        }
     }
+
+    const judge = consensusOf(looks);
 
     const found: InkLetter[] = [];
     const dots = words.flatMap((word) => word.dots).length;
@@ -667,12 +698,30 @@ export function readLatin(page: CleanPage, transcript: string): LettersFound {
                 // Next to a letter cut badly, the same cut is this one's too.
                 const beside = Math.max(spans[index - 1]?.cost ?? 0, spans[index + 1]?.cost ?? 0);
 
+                const dotted = !(
+                    needsDot &&
+                    hasDot(unit) &&
+                    !shares[index].some((at) => inDots.has(at))
+                );
+                const verdict = judge(unit, span.print);
+
+                // Where the photo has enough copies of a letter, they judge it, and
+                // the fixed bars only keep out a cut that went badly wrong.
+                if (verdict !== "too_few") {
+                    return (
+                        verdict === "agrees" &&
+                        span.cost < DOUBTFUL * LOOSE &&
+                        fitsWidth(span, shape, word.line, page.stroke, LOOSE) &&
+                        dotted
+                    );
+                }
+
                 return (
                     span.cost < DOUBTFUL &&
                     beside < DOUBTFUL * 1.4 &&
                     fitsWidth(span, shape, word.line, page.stroke) &&
                     looksAlike(span.print, copies.get(unit) ?? 0, hand.prints.get(unit)) &&
-                    !(needsDot && hasDot(unit) && !shares[index].some((at) => inDots.has(at)))
+                    dotted
                 );
             }),
         );

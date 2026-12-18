@@ -74,8 +74,11 @@ export function spellerFor(owned: { has: (unit: string) => boolean }) {
 }
 
 /** Pieces the text needs that the photos do not have, in the order they are met. */
+/** Every different letter a text is written with, once each, spelt with what the photos have. */
+export function lettersNeeded(units: Iterable<string>, owned: ReadonlySet<string>): string[] {
+    return [...new Set([...units].map(plainUnit).flatMap(spellerFor(owned)))];
+}
+
 export function lettersToBorrow(units: Iterable<string>, owned: ReadonlySet<string>): string[] {
-    return [...new Set([...units].map(plainUnit).flatMap(spellerFor(owned)))].filter(
-        (unit) => !owned.has(unit),
-    );
+    return lettersNeeded(units, owned).filter((unit) => !owned.has(unit));
 }

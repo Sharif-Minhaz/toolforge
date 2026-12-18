@@ -1,6 +1,6 @@
 "use client";
 
-import { IconLoader2, IconTextScan2, IconTrash } from "@tabler/icons-react";
+import { IconLoader2, IconRotateClockwise2, IconTextScan2, IconTrash } from "@tabler/icons-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -46,6 +46,7 @@ import {
     PRACTICE_SHEETS,
     WORK_EDGE,
 } from "../domain/constants";
+import { lineCount, photoYield } from "../domain/photo-yield";
 import { readLetters, type AskAi, type LettersRead } from "../domain/read-letters";
 import {
     WRITING_LANGUAGES,
@@ -56,6 +57,7 @@ import {
 } from "../types";
 import { AiReadButton } from "./ai-read-button";
 import { LetterGrid } from "./letter-grid";
+import { useReadEngine } from "./use-read-engine";
 
 const SHEETS = ["english", "bangla"] as const;
 
@@ -68,6 +70,12 @@ export type ReadPhoto = {
     readonly name: string;
     readonly page: CleanPage;
     readonly letters: readonly Letter[];
+    /** Whether its rows looked to run up and down rather than across. */
+    readonly sideways: boolean;
+    /** Whether much of its ink looked like something other than writing. */
+    readonly notOnlyWriting: boolean;
+    /** The words it was read with, typed or drafted. */
+    readonly text: string;
 };
 
 type PhotoStepProps = {
@@ -79,7 +87,7 @@ type PhotoStepProps = {
     readonly aiSiteKey: string | null;
 };
 
-/** Long enough for "Finding letters" to be painted before the work blocks the tab. */
+/** Long enough for "Finding letters" to be painted, should there be no worker and the work block the tab. */
 const PAINT_MS = 50;
 
 /** Who is reading the photo now: the matcher and recogniser in this tab, or the model. */
@@ -97,9 +105,10 @@ export function PhotoStep({ photos, onPhotos, initialLanguage, aiSiteKey }: Phot
     const languageLabelId = useId();
     const statusId = useId();
 
-    const { picture, loading, problem, open, close } = usePictureIntake();
+    const { picture, loading, problem, open, close, turn } = usePictureIntake();
     const online = useOnline();
     const { ref: lettersRef, scrollToResult } = useResultScroll<HTMLDivElement>();
+    const engine = useReadEngine();
 
     const [openedId, setOpenedId] = useState(0);
     const [shownId, setShownId] = useState<number | null>(null);
@@ -125,6 +134,8 @@ export function PhotoStep({ photos, onPhotos, initialLanguage, aiSiteKey }: Phot
     const modelMissing = needsModel && !online && !readFetchedLanguages().includes(language);
     const full = photos.length >= MAX_PHOTOS && !photos.some((photo) => photo.id === openedId);
     const shown = photos.find((photo) => photo.id === shownId) ?? photos.at(-1);
+    /** The photo open above, once it has been read. */
+    const opened = photos.find((photo) => photo.id === openedId);
 
     async function handleFiles(files: readonly File[]) {
         if (reading) {
@@ -166,6 +177,16 @@ export function PhotoStep({ photos, onPhotos, initialLanguage, aiSiteKey }: Phot
         document.getElementById(inputId)?.focus();
     }
 
+    /** Turns the open photo a quarter. What was read from it the old way round is let go. */
+    function handleTurn() {
+        runRef.current?.abort();
+        turn();
+        setReader(null);
+        setProgress(null);
+        setFailure(null);
+        onPhotos((current) => current.filter((photo) => photo.id !== openedId));
+    }
+
     async function handleRead(askAi?: AskAi) {
         if (picture === null) {
             return;
@@ -185,17 +206,20 @@ export function PhotoStep({ photos, onPhotos, initialLanguage, aiSiteKey }: Phot
             transcript,
             language,
             askAi,
+            engine,
             signal: run.signal,
             onProgress: (next) => {
                 if (!run.signal.aborted) {
                     setProgress(next);
                 }
             },
-        }).catch((caught: unknown): LettersRead => ({
-            ok: false,
-            reason: "recognition_failed",
-            detail: describeError(caught),
-        }));
+        }).catch((caught: unknown): LettersRead => {
+            // Everything that can go wrong with a photo comes back as a reason.
+            // Reaching here is a defect in the reader, and says so.
+            logEvent("error", "handwriting.reader_crashed", { error: describeError(caught) });
+
+            return { ok: false, reason: "reader_failed" };
+        });
 
         if (run.signal.aborted) {
             return;
@@ -223,6 +247,9 @@ export function PhotoStep({ photos, onPhotos, initialLanguage, aiSiteKey }: Phot
             name: picture.name,
             page: result.page,
             letters: result.letters,
+            sideways: result.sideways,
+            notOnlyWriting: result.notOnlyWriting,
+            text: result.draft ?? transcript,
         };
 
         onPhotos((current) =>
@@ -302,6 +329,31 @@ export function PhotoStep({ photos, onPhotos, initialLanguage, aiSiteKey }: Phot
             return { tone: "warning", message: t("statusMany", { limit: MAX_PHOTOS }) };
         }
 
+        if (picture !== null && opened?.sideways === true) {
+            return { tone: "warning", message: t("statusSideways") };
+        }
+
+        if (picture !== null && opened?.notOnlyWriting === true) {
+            return { tone: "warning", message: t("statusNotOnlyWriting") };
+        }
+
+        const counted = opened === undefined ? null : lineCount(opened.letters, opened.text);
+
+        if (picture !== null && counted?.differ === true) {
+            return {
+                tone: "warning",
+                message: t("statusLineCount", { rows: counted.rows, lines: counted.lines }),
+            };
+        }
+
+        if (picture !== null && opened !== undefined) {
+            const { found, kept, poor } = photoYield(opened.letters);
+
+            return poor
+                ? { tone: "warning", message: t("statusPoor", { found, kept }) }
+                : { tone: "success", message: t("statusFound", { found, kept }) };
+        }
+
         return { tone: "idle", message: t(picture === null ? "statusPick" : "statusReady") };
     })();
 
@@ -324,16 +376,33 @@ export function PhotoStep({ photos, onPhotos, initialLanguage, aiSiteKey }: Phot
                             label={t("photoAlt", { name: picture.name })}
                             className="ring-border max-h-44 rounded-lg object-contain ring-1"
                         />
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={loading}
-                            onClick={() => handleRemove(openedId)}
-                        >
-                            <IconTrash className="size-3.5" stroke={1.8} aria-hidden="true" />
-                            {t("remove")}
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={loading || reading}
+                                aria-describedby={statusId}
+                                onClick={handleTurn}
+                            >
+                                <IconRotateClockwise2
+                                    className="size-3.5"
+                                    stroke={1.8}
+                                    aria-hidden="true"
+                                />
+                                {t("rotate")}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={loading}
+                                onClick={() => handleRemove(openedId)}
+                            >
+                                <IconTrash className="size-3.5" stroke={1.8} aria-hidden="true" />
+                                {t("remove")}
+                            </Button>
+                        </div>
                     </div>
                 )}
                 <div className="flex min-w-0 flex-col gap-2">

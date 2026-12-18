@@ -2,7 +2,7 @@ import type { CleanResult, Rgb } from "../types";
 import { INK_LEVEL } from "./constants";
 import { findPatches } from "./patches";
 import { removeRules } from "./rules";
-import { findTilt, straighten } from "./tilt";
+import { levelPage } from "./tilt";
 
 type Pixels = {
     readonly width: number;
@@ -254,7 +254,7 @@ export function cleanPhoto(pixels: Pixels): CleanResult {
     }
 
     const colour = inkColour(pixels, darkness, paper, full);
-    const level = straighten(ink, width, height, findTilt(ink, width, height));
+    const level = levelPage(ink, width, height);
 
     removeRules(level, width, height);
 

@@ -6,7 +6,7 @@ import { describeError, logEvent } from "@/modules/observability/domain/logger";
 import { SAMPLE_X_HEIGHT } from "../domain/constants";
 import { loadFontHand, type FontHand } from "../domain/font-hand";
 import { layoutDocument, pageGeometry } from "../domain/layout";
-import { lettersToBorrow, spellerFor } from "../domain/letters";
+import { lettersNeeded, lettersToBorrow, spellerFor } from "../domain/letters";
 import { strokeWidthOf } from "../domain/samples";
 import { unitsOf } from "../domain/text-units";
 import type { DocumentBlock, GlyphSample, PageGeometry, PageInk, WritingOptions } from "../types";
@@ -20,6 +20,8 @@ export type WrittenPages = {
     readonly geometry: PageGeometry;
     /** Letters taken from the font because no photo has them. */
     readonly borrowed: readonly string[];
+    /** How many different letters the text is written with, borrowed or not. */
+    readonly needed: number;
     readonly missing: readonly string[];
     readonly cut: boolean;
     /** Whether a typeface could not be fetched, so some letters are left out. */
@@ -38,7 +40,9 @@ type WriteInput = {
 
 async function write({ blocks, options, samples, seed }: WriteInput): Promise<WrittenPages> {
     const pen = strokeWidthOf([...samples.values()].flat());
-    const borrowed = lettersToBorrow(unitsOf(blocks), new Set(samples.keys()));
+    const owned = new Set(samples.keys());
+    const needed = lettersNeeded(unitsOf(blocks), owned).length;
+    const borrowed = lettersToBorrow(unitsOf(blocks), owned);
     let fonts: FontHand = { glyphs: new Map(), stroke: null };
     let fontFailed = false;
 
@@ -79,6 +83,7 @@ async function write({ blocks, options, samples, seed }: WriteInput): Promise<Wr
         pages,
         geometry: pageGeometry(options),
         borrowed: borrowed.filter((unit) => fonts.glyphs.has(unit)),
+        needed,
         missing,
         cut,
         fontFailed,

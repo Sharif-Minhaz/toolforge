@@ -6,6 +6,7 @@ import { describeError, logEvent } from "@/modules/observability/domain/logger";
 import { downscalePixels } from "../domain/downscale";
 import { decodeToPixels } from "../domain/image-codec";
 import { checkImageFile } from "../domain/image-file";
+import { turnClockwise } from "../domain/pixels";
 import {
     MAX_PICTURE_PIXELS,
     PICTURE_LIMITS,
@@ -28,7 +29,12 @@ type PictureIntake = {
     readonly open: (files: readonly File[]) => Promise<boolean>;
     /** Lets go of the picture, and of what was wrong with the last file. */
     readonly close: () => void;
+    /** Turns the open picture a quarter clockwise, for a photo stored on its side. */
+    readonly turn: () => void;
 };
+
+const toImageData = ({ width, height, data }: ReturnType<typeof turnClockwise>) =>
+    new ImageData(new Uint8ClampedArray(data), width, height);
 
 /**
  * One picture, from a drop, a paste or an address, checked and decoded. A file
@@ -93,5 +99,17 @@ export function usePictureIntake(): PictureIntake {
         setProblem(null);
     }
 
-    return { picture, loading, problem, open, close };
+    function turn() {
+        setPicture((current) =>
+            current === null
+                ? null
+                : {
+                      ...current,
+                      pixels: toImageData(turnClockwise(current.pixels)),
+                      preview: toImageData(turnClockwise(current.preview)),
+                  },
+        );
+    }
+
+    return { picture, loading, problem, open, close, turn };
 }

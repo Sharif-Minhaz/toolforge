@@ -13,9 +13,10 @@ import {
 import { readLatin } from "../domain/latin-read";
 import { mergeSamples, samplesOf, strokeWidthOf } from "../domain/samples";
 import { segmentPage } from "../domain/segment";
-import { findTilt } from "../domain/tilt";
+import { findTilt, SIDEWAYS_RATIO, sidewaysRatio } from "../domain/tilt";
 import type { CleanPage } from "../types";
-import { takePhoto, type PhotoOptions } from "./fixtures";
+import { highest, lowest } from "../domain/extent";
+import { scribbleOver, takePhoto, tiltPhoto, turnPhoto, type PhotoOptions } from "./fixtures";
 
 function clean(text: string, options?: PhotoOptions): CleanPage {
     const result = cleanPhoto(takePhoto(text, options));
@@ -54,6 +55,45 @@ describe("cleanPhoto", () => {
         expect(new Set(segmentPage(page).map((segment) => segment.line)).size).toBe(3);
     });
 
+    test("levels a photo held at an angle, turning it rather than leaning its letters", () => {
+        const text = "noon noon noon\nnoon noon noon\nnoon noon noon";
+
+        for (const degrees of [-25, 18]) {
+            const result = cleanPhoto(tiltPhoto(takePhoto(text), degrees));
+
+            if (!result.ok) {
+                throw new Error(result.reason);
+            }
+
+            expect(new Set(segmentPage(result.page).map((segment) => segment.line)).size).toBe(3);
+
+            const kept = readLatin(result.page, text).letters.filter(({ use }) => use).length;
+
+            expect(kept).toBeGreaterThan(36 * 0.8);
+        }
+    });
+
+    test("tells a photo on its side from one the right way up", () => {
+        const text = "noon lion bob pin\nbon pool nip lip\noil boon pill";
+        const ratioOf = (photo: ReturnType<typeof takePhoto>) => {
+            const result = cleanPhoto(photo);
+
+            if (!result.ok) {
+                throw new Error(result.reason);
+            }
+
+            return sidewaysRatio(
+                result.page.data,
+                result.page.width,
+                result.page.height,
+                result.page.stroke,
+            );
+        };
+
+        expect(ratioOf(takePhoto(text))).toBeLessThan(1);
+        expect(ratioOf(turnPhoto(takePhoto(text)))).toBeGreaterThan(SIDEWAYS_RATIO);
+    });
+
     test("erases printed lines and keeps the letters that cross them", () => {
         const page = clean("pop pop\npop pop", { ruled: true });
         const letters = segmentPage(page);
@@ -68,6 +108,82 @@ describe("cleanPhoto", () => {
         expect(left).toBe(0);
         expect(letters).toHaveLength(12);
         expect(Math.max(...letters.map((letter) => letter.rect.height))).toBeGreaterThan(50);
+    });
+});
+
+describe("removing printed lines", () => {
+    const text = "noon lion bob pin\nbon pool nip lip\noil boon pill\nTop lib bin";
+    const ruleAt = (row: number, offset: number) => Math.round(34 * 4 * (row + 0.75) + offset);
+
+    /** Writing of the unruled photo that is gone from the ruled one, off the rules themselves. */
+    function writingLost(ruled: CleanPage, plain: CleanPage, offset: number): number {
+        let lost = 0;
+        let all = 0;
+
+        for (let index = 0; index < plain.data.length; index += 1) {
+            const y = Math.floor(index / plain.width);
+            const onRule = [0, 1, 2, 3].some((row) => Math.abs(y - ruleAt(row, offset)) <= 2);
+
+            if (plain.data[index] < INK_LEVEL || onRule) {
+                continue;
+            }
+
+            all += 1;
+            lost += ruled.data[index] < INK_LEVEL ? 1 : 0;
+        }
+
+        return lost / all;
+    }
+
+    // A pen this thin is as thin as the rule. Followed along the rule, its
+    // strokes used to go with it: a quarter of the writing on such a page.
+    for (const offset of [0, 5]) {
+        test(`a pen as thin as the rule keeps its letters, ${offset} px off the line`, () => {
+            const pen = 0.1;
+            const ruled = clean(text, { ruled: true, ruleOffset: offset, pen });
+            const plain = clean(text, { pen });
+            const kept = readLatin(ruled, text).letters.filter(({ use }) => use).length;
+
+            expect(writingLost(ruled, plain, offset)).toBeLessThan(0.02);
+            expect(kept).toBeGreaterThanOrEqual(45);
+
+            // And the rule is gone where there is no writing.
+            for (const row of [0, 1, 2, 3]) {
+                const y = ruleAt(row, offset);
+                let left = 0;
+
+                for (let x = 700; x < ruled.width; x += 1) {
+                    left += ruled.data[y * ruled.width + x] >= INK_LEVEL ? 1 : 0;
+                }
+
+                expect(left).toBe(0);
+            }
+        });
+    }
+
+    test("an underline between the rules is writing, and stays", () => {
+        const photo = takePhoto(text, { ruled: true, pen: 0.1 });
+        const y = ruleAt(1, 0) + 40;
+
+        for (let x = 60; x < 640; x += 1) {
+            for (const row of [y, y + 1, y + 2]) {
+                photo.data.set([30, 50, 130], (row * photo.width + x) * 4);
+            }
+        }
+
+        const result = cleanPhoto(photo);
+
+        if (!result.ok) {
+            throw new Error(result.reason);
+        }
+
+        let kept = 0;
+
+        for (let x = 60; x < 640; x += 1) {
+            kept += result.page.data[(y + 1) * result.page.width + x] >= INK_LEVEL ? 1 : 0;
+        }
+
+        expect(kept).toBeGreaterThan(560);
     });
 });
 
@@ -146,6 +262,41 @@ describe("readLatin", () => {
 
     test("an empty text names nothing", () => {
         expect(spell(clean("on"), "  ")).toEqual([]);
+    });
+
+    test("survives one piece of ink bigger than an engine takes as arguments", () => {
+        const text = "noon lion bob pin\nbon pool nip";
+        const photo = takePhoto(`${text}\n\n\n\n\n`);
+
+        scribbleOver(photo, { top: 300, height: 320 });
+
+        const result = cleanPhoto(photo);
+
+        if (!result.ok) {
+            throw new Error(result.reason);
+        }
+
+        // The size Bun and Safari give up at with a spread.
+        expect(highest(result.page.patches.map(({ area }) => area))).toBeGreaterThan(150_000);
+
+        // "oil" over the scribble is what made the word's measure spread it.
+        for (const extra of ["oil", "noon lion"]) {
+            expect(() => readLatin(result.page, `${text}\n${extra}`)).not.toThrow();
+        }
+    });
+});
+
+describe("lowest and highest", () => {
+    test("take as many values as a photo has pixels", () => {
+        const values = new Float32Array(400_000).map((_, index) => (index * 7919) % 1000);
+
+        expect(lowest(values)).toBe(0);
+        expect(highest(values)).toBe(999);
+    });
+
+    test("an empty list behaves as the spread did", () => {
+        expect(lowest([])).toBe(Infinity);
+        expect(highest([])).toBe(-Infinity);
     });
 });
 

@@ -334,6 +334,54 @@ function lettersAlong(
 }
 
 /**
+ * The path, found one line of text against one row of ink when the page has as
+ * many rows as the text has lines, so a misread word cannot slide the letters of
+ * every line after it. Otherwise one path over the whole page.
+ *
+ * The rows' paths join into one path over the page, because the segments come
+ * row by row and the targets line by line.
+ */
+function pathByLines(
+    segments: readonly Segment[],
+    targets: readonly Target[],
+    perLine: readonly number[],
+    lines: readonly LineMetrics[],
+): { readonly path: readonly Step[]; readonly cost: number } {
+    const rows: Segment[][] = [];
+
+    for (const segment of segments) {
+        if (rows.length === 0 || rows[rows.length - 1][0].line !== segment.line) {
+            rows.push([]);
+        }
+
+        rows[rows.length - 1].push(segment);
+    }
+
+    if (rows.length !== perLine.length || rows.length < 2) {
+        return bestPath(segments, targets, lines);
+    }
+
+    const path: Step[] = [];
+    let cost = 0;
+    let from = 0;
+
+    for (const [index, row] of rows.entries()) {
+        const found = bestPath(row, targets.slice(from, from + perLine[index]), lines);
+
+        // A row its line cannot be spelt along was not that line after all.
+        if (!Number.isFinite(found.cost)) {
+            return bestPath(segments, targets, lines);
+        }
+
+        path.push(...found.path);
+        cost += found.cost;
+        from += perLine[index];
+    }
+
+    return { path, cost };
+}
+
+/**
  * An "x" as a share of the height most pieces of ink have. Where the pen lifts
  * after every letter that is 1. Where it runs on, a piece is a word, and as tall
  * as the tallest letter in it.
@@ -363,17 +411,27 @@ export function traceTranscript(
         return { letters: [], words: [], rest: [] };
     }
 
+    const perLine = transcript
+        .split("\n")
+        .map((line) => readTranscript(line).length)
+        .filter((count) => count > 0);
     const guesses = guessMetrics(segments, false);
     const [{ path }] = X_SHARES.map((share) =>
-        bestPath(
+        pathByLines(
             segments,
             targets,
+            perLine,
             guesses.map(({ baseline, xHeight }) => ({ baseline, xHeight: xHeight * share })),
         ),
     ).toSorted((a, b) => a.cost - b.cost);
     const first = lettersAlong(page, segments, targets, path).map(({ letter }) => letter);
     const lines = measureLines(first, false);
-    const traced = lettersAlong(page, segments, targets, bestPath(segments, targets, lines).path);
+    const traced = lettersAlong(
+        page,
+        segments,
+        targets,
+        pathByLines(segments, targets, perLine, lines).path,
+    );
     const letters = vetLetters(traced.map(({ letter }) => letter));
     const words: { units: string[]; letters: TracedLetter[] }[] = [];
     const wordOf: number[] = [];

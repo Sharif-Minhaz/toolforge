@@ -82,3 +82,32 @@ export function fitWithinEdge(size: PixelSize, maxEdge: number | null): PixelSiz
         height: Math.max(1, Math.round(size.height * scale)),
     };
 }
+
+/** RGBA pixels with their size: what a quarter turn has to know. */
+export type SizedPixels = PixelSize & RgbaPixels;
+
+/**
+ * The picture a quarter turn clockwise, for a photo stored on its side.
+ *
+ * Phones record which way up a photo is in a tag, and decoding honours it, so
+ * this is for the photo whose tag was lost on the way: forwarded, screenshotted
+ * or edited. Four turns give the picture back unchanged.
+ */
+export function turnClockwise({ width, height, data }: SizedPixels): SizedPixels {
+    const turned = new Uint8ClampedArray(data.length);
+
+    for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+            const from = (y * width + x) * 4;
+            // Column x of the source becomes row x; its top row becomes the right column.
+            const to = (x * height + (height - 1 - y)) * 4;
+
+            turned[to] = data[from];
+            turned[to + 1] = data[from + 1];
+            turned[to + 2] = data[from + 2];
+            turned[to + 3] = data[from + 3];
+        }
+    }
+
+    return { width: height, height: width, data: turned };
+}
