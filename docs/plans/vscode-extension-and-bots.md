@@ -1480,7 +1480,7 @@ and the MCP endpoint don't use it.
 Still to do by hand (two minutes, in a browser):
 
 1. Open
-   `https://vgxseqltxadjodrnbkpo.supabase.co/auth/v1/authorize?provider=google&redirect_to=https://toolforge.minhaz.bond/en/oauth/consent`.
+   `https://dlxjsckrbaqamhxvcjwx.supabase.co/auth/v1/authorize?provider=google&redirect_to=https://toolforge.minhaz.bond/en/oauth/consent`.
    Google's account chooser should appear, not an _Error 400_. After choosing
    an account you land on `/en/oauth/consent` (a 404 page until Phase M ships;
    that's fine, the address bar is what matters). The URL should then carry
