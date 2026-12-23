@@ -45,6 +45,8 @@ export function NisabCard({ snapshot, form }: NisabCardProps) {
         });
     const vori = (text: string) =>
         formatter.number(Number(text) / Number(GRAMS_PER_VORI), { maximumFractionDigits: 2 });
+    const day = (iso: string) =>
+        formatter.dateTime(new Date(iso), { dateStyle: "medium", timeZone: "UTC" });
     const dated =
         form.priceBasis === "spot" && snapshot.silver !== null
             ? snapshot.silver.asOf
@@ -104,15 +106,16 @@ export function NisabCard({ snapshot, form }: NisabCardProps) {
                     silver: formatter.number(Number(grams.silver)),
                 })}
             </p>
-            {dated !== null && (
+            {table.silverIsLocal && snapshot.localSilver !== null ? (
                 <p className="text-muted-foreground text-[0.6875rem]">
-                    {t("updated", {
-                        date: formatter.dateTime(new Date(dated), {
-                            dateStyle: "medium",
-                            timeZone: "UTC",
-                        }),
-                    })}
+                    {t("localSilver", { date: day(`${snapshot.localSilver.date}T12:00:00Z`) })}
                 </p>
+            ) : (
+                dated !== null && (
+                    <p className="text-muted-foreground text-[0.6875rem]">
+                        {t("updated", { date: day(dated) })}
+                    </p>
+                )
             )}
         </section>
     );

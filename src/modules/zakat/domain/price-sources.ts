@@ -35,6 +35,16 @@ export const FRANKFURTER_RATES_URL = "https://api.frankfurter.dev/v2/rates?base=
 /** The Bangladesh Jewellers Association's price page; no API is published. */
 export const BAJUS_PRICE_URL = "https://www.bajus.org/gold-price";
 
+/**
+ * Silver Kinen, a Bangladeshi seller of 99.9% silver; no API is published. The
+ * unprefixed path is the Bangla page. `/en/price-history` redirects a caller
+ * without a language cookie, and redirects are refused.
+ */
+export const LOCAL_SILVER_URL = "https://silverkinen.com/price-history";
+
+/** BDT per gram. As wide, and for the same reason, as `SPOT_BOUNDS_USD_PER_OUNCE`. */
+export const LOCAL_SILVER_BOUNDS_BDT_PER_GRAM = { low: "20", high: "20000" } as const;
+
 export const PRICE_FETCH_TIMEOUT_MS = 6000;
 
 /** The BAJUS page is about 30 KB and the largest JSON feed about 20 KB. */

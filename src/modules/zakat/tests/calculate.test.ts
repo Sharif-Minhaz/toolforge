@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { calculateZakat } from "@/modules/zakat/domain/calculate";
 import { compareViews } from "@/modules/zakat/domain/compare";
 import { VIEW_RULES } from "@/modules/zakat/domain/rules";
+import type { PriceSnapshot } from "@/modules/zakat/types";
 
 import { SNAPSHOT, expectResult, gold, input, money } from "./fixtures";
 
@@ -368,6 +369,29 @@ describe("price bases", () => {
 
         // 15,000 × 24/22 × 14/24 = 9,545.4545…
         expect(result.totalAssets).toBe("9545.454545");
+    });
+
+    test("the local silver price moves the silver nisab and nothing else", () => {
+        const local = { ...SNAPSHOT, localSilver: { bdtPerGram: "224.63", date: "2026-12-23" } };
+        const run = (overrides: Parameters<typeof input>[0], snapshot: PriceSnapshot = local) =>
+            expectResult(
+                calculateZakat(
+                    input({ metals: [gold("1"), gold("100", { metal: "silver" })], ...overrides }),
+                    snapshot,
+                ),
+            );
+
+        for (const priceBasis of ["spot", "bajusResale", "bajusRetail"] as const) {
+            const before = run({ priceBasis }, SNAPSHOT);
+            const after = run({ priceBasis });
+
+            expect(Number(after.pricePerGram.silver)).toBe(224.63);
+            expect(after.pricePerGram.gold).toBe(before.pricePerGram.gold);
+            expect(after.totalAssets).toBe(before.totalAssets);
+        }
+
+        // Spot in another currency is an international question, and stays one.
+        expect(Number(run({ priceBasis: "spot", currency: "USD" }).pricePerGram.silver)).toBe(1);
     });
 
     test("a custom price is required to be positive", () => {

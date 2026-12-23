@@ -29,6 +29,7 @@ export const SNAPSHOT: PriceSnapshot = {
         silver: { k22: "220", k21: "210", k18: "180", traditional: "150" },
         effectiveDate: "2026-11-27",
     },
+    localSilver: null,
 };
 
 let counter = 0;

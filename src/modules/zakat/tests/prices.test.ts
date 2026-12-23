@@ -8,10 +8,12 @@ import {
     readFawazRates,
     readFrankfurter,
     readGoldApi,
+    readLocalSilver,
 } from "@/modules/zakat/domain/prices";
 import { VIEW_RULES, viewOf } from "@/modules/zakat/domain/rules";
 
 import { BAJUS_PAGE } from "./bajus-page";
+import { LOCAL_SILVER_PAGE } from "./local-silver-page";
 
 // Bodies as each feed sent them on 27 Nov 2026.
 const GOLD_API_XAU = {
@@ -100,6 +102,42 @@ describe("BAJUS", () => {
 
         expect(readBajus(withoutSilver)).toBeNull();
         expect(readBajus("<html><body>Maintenance</body></html>")).toBeNull();
+    });
+});
+
+describe("local silver", () => {
+    test("reads the gram price and the date off the page", () => {
+        expect(readLocalSilver(LOCAL_SILVER_PAGE)).toEqual({
+            bdtPerGram: "224.63",
+            date: "2026-12-23",
+        });
+    });
+
+    test("reads every month as ICU spells it in Bangla", () => {
+        for (let month = 0; month < 12; month += 1) {
+            const day = new Date(Date.UTC(2026, month, 5, 12));
+            const spelled = new Intl.DateTimeFormat("bn-BD", {
+                dateStyle: "long",
+                timeZone: "UTC",
+            }).format(day);
+            const page = LOCAL_SILVER_PAGE.replace("২৩ ডিসেম্বর, ২০২৬", spelled);
+
+            const expected = day.toISOString().slice(0, 10);
+
+            expect(readLocalSilver(page)?.date).toBe(expected);
+            expect(readLocalSilver(page.replace("ারী,", "ারি,"))?.date).toBe(expected);
+        }
+    });
+
+    test("refuses a gram and a vori that disagree, a price out of band, and a changed page", () => {
+        const gramAt = (page: string, price: string) =>
+            page.replace("<td>৳২২৪.৬৩", `<td>৳${price}`);
+        const tooCheap = gramAt(LOCAL_SILVER_PAGE, "১").replace("<td>৳২,৬২০.০৮", "<td>৳১১.৬৬");
+
+        expect(readLocalSilver(gramAt(LOCAL_SILVER_PAGE, "২,৬২০.০৮"))).toBeNull();
+        expect(readLocalSilver(tooCheap)).toBeNull();
+        expect(readLocalSilver(LOCAL_SILVER_PAGE.replace("২৩ ডিসেম্বর, ২০২৬", ""))).toBeNull();
+        expect(readLocalSilver("<html><body>Maintenance</body></html>")).toBeNull();
     });
 });
 

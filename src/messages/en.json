@@ -8881,7 +8881,8 @@
             "info": "The nisab is the least wealth on which zakat becomes due: the value of {gold} g of gold or {silver} g of silver. The figure above is the silver nisab, the one that applies whenever your wealth is not gold alone.",
             "silverLine": "Silver nisab: {grams} g ({vori} vori) of pure silver, at today’s market price",
             "goldLine": "Gold nisab: {value} — {grams} g ({vori} vori) of pure gold",
-            "updated": "Prices of {date}"
+            "updated": "Prices of {date}",
+            "localSilver": "Silver at the Bangladesh price for 99.9% pure silver, from silverkinen.com, {date}"
         },
         "views": {
             "hanafi": "Hanafi",

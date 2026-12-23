@@ -121,7 +121,13 @@ export const zakatCalculatorCalculateTool = defineMcpTool({
             ...rules,
         };
         // Everything arrives in one currency, so no rate is ever looked up.
-        const snapshot: PriceSnapshot = { gold: null, silver: null, rates: null, bajus: null };
+        const snapshot: PriceSnapshot = {
+            gold: null,
+            silver: null,
+            rates: null,
+            bajus: null,
+            localSilver: null,
+        };
         const lines: MoneyLine[] = Object.entries(money).flatMap(([kind, amount]) => {
             const known = MONEY_KINDS.find((candidate) => candidate === kind);
 
@@ -194,7 +200,7 @@ export const zakatCalculatorPricesTool = defineMcpTool({
     verb: "prices",
     title: "Today's gold and silver prices for zakat",
     description:
-        "Today's gold and silver prices for zakat in any supported currency, for each price basis: spot (international, live from gold-api.com, falling back to yesterday's fix), bajusResale (the Bangladesh Jewellers Association price less a jeweller's buyback deduction, `deduction` percent, 17 by default as As-Sunnah Foundation's calculator uses) and bajusRetail. For each basis: `goldPure` and `silverPure` are the market price of one gram of pure metal — what the nisab is valued at, and what toolforge_zakat_calculator_calculate takes — plus the nisab itself, and what one gram and one vori (11.664 g) of 22, 21, 18 karat and traditional pieces are worth under that basis. Also returns each feed's source and date. Makes an outbound request from the ToolForge server (cached for a quarter of an hour), so it needs a signed-in caller (the /api/mcp/account endpoint) or the MCP access token.",
+        "Today's gold and silver prices for zakat in any supported currency, for each price basis: spot (international, live from gold-api.com, falling back to yesterday's fix), bajusResale (the Bangladesh Jewellers Association price less a jeweller's buyback deduction, `deduction` percent, 17 by default as As-Sunnah Foundation's calculator uses) and bajusRetail. For each basis: `goldPure` and `silverPure` are the market price of one gram of pure metal — what the nisab is valued at, and what toolforge_zakat_calculator_calculate takes — plus the nisab itself, and what one gram and one vori (11.664 g) of 22, 21, 18 karat and traditional pieces are worth under that basis. For BDT, and under either BAJUS basis, `silverPure` is the price of 99.9% silver in Bangladesh (silverkinen.com) when it can be read, marked by `silverIsLocal`; pieces keep the basis's own price. Also returns each feed's source and date. Makes an outbound request from the ToolForge server (cached for a quarter of an hour), so it needs a signed-in caller (the /api/mcp/account endpoint) or the MCP access token.",
     kind: "network",
     inputSchema: z.object({
         currency: currencySchema.default(DEFAULT_CURRENCY).describe("ISO code to price in"),
@@ -247,6 +253,7 @@ export const zakatCalculatorPricesTool = defineMcpTool({
                 available: true,
                 goldPure: toDecimal(table.goldPure, 6),
                 silverPure: toDecimal(table.silverPure, 6),
+                silverIsLocal: table.silverIsLocal,
                 nisab: {
                     silver: toDecimal(mul(parseExact(nisab.silver) ?? ZERO, table.silverPure), 2),
                     gold: toDecimal(mul(parseExact(nisab.gold) ?? ZERO, table.goldPure), 2),
@@ -289,6 +296,10 @@ export const zakatCalculatorPricesTool = defineMcpTool({
                     snapshot.bajus === null
                         ? null
                         : { effectiveDate: snapshot.bajus.effectiveDate },
+                localSilver:
+                    snapshot.localSilver === null
+                        ? null
+                        : { source: "silverkinen.com", date: snapshot.localSilver.date },
             },
         });
     },

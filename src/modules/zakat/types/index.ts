@@ -311,12 +311,21 @@ export type BajusPrices = {
     readonly effectiveDate: string | null;
 };
 
+/** What 99.9% silver sells for in Bangladesh; see `readLocalSilver`. */
+export type LocalSilver = {
+    /** Decimal string, BDT per gram of pure silver. */
+    readonly bdtPerGram: string;
+    /** `YYYY-MM-DD` the page dates the price to. */
+    readonly date: string;
+};
+
 /** What the server could read, part by part; `null` is a part it could not. */
 export type PriceSnapshot = {
     readonly gold: MetalQuote | null;
     readonly silver: MetalQuote | null;
     readonly rates: RateTable | null;
     readonly bajus: BajusPrices | null;
+    readonly localSilver: LocalSilver | null;
 };
 
 // --- result -------------------------------------------------------------

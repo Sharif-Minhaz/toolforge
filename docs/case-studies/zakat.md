@@ -78,16 +78,30 @@ value of a weight of pure metal, so `goldPure` / `silverPure` never carry the
 deduction; a piece is worth what it would fetch, so `itemPerGram` does. Mixing
 them up moves the threshold by the deduction — 17% — and that is the error.
 
+**The silver nisab is priced in Bangladesh.** As-Sunnah values it at the
+Tantibazar wholesale rate for pure silver, and for a while this tool only
+claimed to agree: the weight matched and the price did not. In December 2026
+the same 612.36 g came to ৳101,860 at spot, ৳183,708 at 24 / 22 of BAJUS
+retail, and ৳137,550 there. Their figure comes from a private API behind their
+own key, which is not ours to call. Silver Kinen, a Bangladeshi seller of 99.9%
+silver, publishes a dated price on an open page, and it was the same price:
+৳2,620.08 a vori against ৳2,620. `readLocalSilver` reads that page, and
+`resolvePrices` uses it as `silverPure` for taka and under either BAJUS basis.
+Pieces and the gold nisab keep the basis's own price. **The match is one
+observation, not a contract.** If the two part, compare them before changing
+the arithmetic. When the page cannot be read the nisab falls back to the
+basis's own price, and the card stops naming silverkinen.com.
+
 **Traditional has no karat.** Its purity is read off BAJUS — 22 × traditional ÷
 22-karat price — the only published number that describes it. Without BAJUS
 the line is refused by name.
 
-## Prices: three feeds, cached per deployment, never invented
+## Prices: independent feeds, cached per deployment, never invented
 
 `repository/prices.ts` reads gold-api.com (live spot, no key, commercial use
 allowed), falls back to currency-api's daily fix (CC0, two CDNs), reads
 exchange rates from Frankfurter v2 with currency-api as fallback, and scrapes
-BAJUS's notice page. Each source is its own `"use cache"` scope with its own
+BAJUS's notice page and Silver Kinen's price page. Each source is its own `"use cache"` scope with its own
 `cacheLife`, and **throws on failure inside the scope**, so a failure is not
 cached for a quarter of an hour. Destinations are constants: this is not the
 SSRF problem, but every call has a timeout, a byte ceiling and refuses

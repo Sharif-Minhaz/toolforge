@@ -1,8 +1,11 @@
 import { parse } from "node-html-parser";
 
+import { westernDigit } from "@/modules/tools/domain/bangla-digits";
+
 import type {
     BajusGrade,
     BajusPrices,
+    LocalSilver,
     RateCode,
     MetalQuote,
     MetalSource,
@@ -15,8 +18,21 @@ import {
     fawazUsdResponseSchema,
     frankfurterResponseSchema,
 } from "../validation/upstream";
-import { SPOT_BOUNDS_USD_PER_OUNCE } from "./price-sources";
-import { fromNumber, parseExact, toDecimal, toPlainDecimal } from "./exact";
+import { parseAmount } from "./amount";
+import { GRAMS_PER_VORI } from "./constants";
+import {
+    compare,
+    fromNumber,
+    int,
+    mul,
+    parseExact,
+    sub,
+    toDecimal,
+    toPlainDecimal,
+    ZERO,
+    type Exact,
+} from "./exact";
+import { LOCAL_SILVER_BOUNDS_BDT_PER_GRAM, SPOT_BOUNDS_USD_PER_OUNCE } from "./price-sources";
 
 /**
  * Reading the price feeds, as pure functions over what they sent.
@@ -233,4 +249,74 @@ export function readBajus(html: string): BajusPrices | null {
     return gold === null || silver === null
         ? null
         : { gold, silver, effectiveDate: noticeDate(html) };
+}
+
+/** January and February are also spelled with a final `ী`, as ICU does; both are read. */
+const BANGLA_MONTHS = [
+    "জানুয়ারি",
+    "ফেব্রুয়ারি",
+    "মার্চ",
+    "এপ্রিল",
+    "মে",
+    "জুন",
+    "জুলাই",
+    "আগস্ট",
+    "সেপ্টেম্বর",
+    "অক্টোবর",
+    "নভেম্বর",
+    "ডিসেম্বর",
+].map((month) => month.normalize("NFC"));
+
+/** `২৩ ডিসেম্বর, ২০২৬` at the end of a caption, as `2026-12-23`. */
+function banglaDate(text: string): string | null {
+    const western = Array.from(text.normalize("NFC"), (char) => westernDigit(char) ?? char).join(
+        "",
+    );
+    const match = /(\d{1,2})\s+([^\s\d,]+),?\s+(\d{4})\s*$/.exec(western);
+    const month = match === null ? -1 : BANGLA_MONTHS.indexOf(match[2].replace("ী", "ি"));
+
+    return match === null || month === -1
+        ? null
+        : `${match[3]}-${String(month + 1).padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+}
+
+function takaCell(text: string): Exact | null {
+    const parsed = parseAmount(text.replace("৳", ""));
+
+    return parsed.ok && parsed.value.n > 0n ? parsed.value : null;
+}
+
+/**
+ * What a gram of 99.9% silver sells for in Bangladesh, read off Silver Kinen's
+ * price table. The nisab is valued at this: see "The silver nisab is priced in
+ * Bangladesh" in `docs/case-studies/zakat.md`.
+ *
+ * As strict as `readBajus`. The gram and the vori must both be there and agree
+ * to within a taka, so a table that changes its unit is refused rather than
+ * read eleven times too large, and a price with no date is refused too.
+ */
+export function readLocalSilver(html: string): LocalSilver | null {
+    const root = parse(html);
+    const rows = root.querySelectorAll("table tr").map((row) => ({
+        weight: row.querySelector("th")?.text.trim() ?? "",
+        price: takaCell(row.querySelector("td")?.text ?? ""),
+    }));
+    const gram = rows.find((row) => row.weight === "১ গ্রাম")?.price ?? null;
+    const vori = rows.find((row) => row.weight.startsWith("১ ভরি"))?.price ?? null;
+    const date = banglaDate(root.querySelector("table caption")?.text ?? "");
+
+    if (gram === null || vori === null || date === null) {
+        return null;
+    }
+
+    const drift = sub(mul(gram, parseExact(GRAMS_PER_VORI) ?? ZERO), vori);
+    const low = parseExact(LOCAL_SILVER_BOUNDS_BDT_PER_GRAM.low) ?? ZERO;
+    const high = parseExact(LOCAL_SILVER_BOUNDS_BDT_PER_GRAM.high) ?? ZERO;
+
+    return compare(drift, int(1)) > 0 ||
+        compare(drift, int(-1)) < 0 ||
+        compare(gram, low) < 0 ||
+        compare(gram, high) > 0
+        ? null
+        : { bdtPerGram: toDecimal(gram, 2), date };
 }

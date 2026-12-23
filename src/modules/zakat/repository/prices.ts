@@ -10,6 +10,7 @@ import {
     FAWAZ_USD_URLS,
     FRANKFURTER_RATES_URL,
     GOLD_API_URLS,
+    LOCAL_SILVER_URL,
     MAX_PRICE_RESPONSE_BYTES,
     PRICE_FETCH_TIMEOUT_MS,
 } from "../domain/price-sources";
@@ -19,8 +20,9 @@ import {
     readFawazRates,
     readFrankfurter,
     readGoldApi,
+    readLocalSilver,
 } from "../domain/prices";
-import type { BajusPrices, MetalQuote, PriceSnapshot, RateTable } from "../types";
+import type { BajusPrices, LocalSilver, MetalQuote, PriceSnapshot, RateTable } from "../types";
 
 /**
  * Where the live prices come from, and how long one reading is trusted.
@@ -191,6 +193,19 @@ async function bajusPrices(): Promise<BajusPrices> {
     return prices;
 }
 
+async function localSilverPrice(): Promise<LocalSilver> {
+    "use cache";
+    cacheLife({ stale: 300, revalidate: 3600, expire: 86_400 });
+
+    const price = readLocalSilver(await fetchText(LOCAL_SILVER_URL, "text/html"));
+
+    if (price === null) {
+        throw new UpstreamError(LOCAL_SILVER_URL, "unreadable");
+    }
+
+    return price;
+}
+
 async function spot(metal: "gold" | "silver"): Promise<MetalQuote | null> {
     try {
         return await liveSpot(metal);
@@ -222,12 +237,13 @@ async function settle<T>(event: string, task: () => Promise<T>): Promise<T | nul
  * missing part is `null`, and the page says which.
  */
 export async function getPriceSnapshot(): Promise<PriceSnapshot> {
-    const [gold, silver, rates, bajus] = await Promise.all([
+    const [gold, silver, rates, bajus, localSilver] = await Promise.all([
         spot("gold"),
         spot("silver"),
         settle("zakat.rates_unavailable", exchangeRates),
         settle("zakat.bajus_unavailable", bajusPrices),
+        settle("zakat.local_silver_unavailable", localSilverPrice),
     ]);
 
-    return { gold, silver, rates, bajus };
+    return { gold, silver, rates, bajus, localSilver };
 }

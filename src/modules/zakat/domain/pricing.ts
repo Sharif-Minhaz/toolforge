@@ -24,6 +24,11 @@ import { compare, div, int, mul, parseExact, ratio, sub, type Exact } from "./ex
  * calculator, advised by IFA Consultancy, does it: holdings at 83% of the BAJUS
  * price, the nisab at the market price of pure silver.
  *
+ * **The silver nisab is priced in Bangladesh.** For taka, and under either BAJUS
+ * basis, `silverPure` is what pure silver sells for there (`localSilver`) when it
+ * could be read. Neither other price is that: spot is well below it, and 24 / 22
+ * of the BAJUS retail price is well above.
+ *
  * Spot is an international price for pure metal, so a piece is its karat's
  * share of it. BAJUS publishes 22, 21 and 18 karat and "traditional"
  * directly; those are used as published. 24 and 14 karat are scaled from 22 by
@@ -42,6 +47,8 @@ export type PriceTable = {
     /** Market price of one gram of pure metal: what the nisab is valued at. */
     readonly goldPure: Exact;
     readonly silverPure: Exact;
+    /** Whether `silverPure` is the Bangladeshi price rather than the basis's own. */
+    readonly silverIsLocal: boolean;
     /** What one gram of a piece at this karat is worth to its owner, or `null` when it cannot be priced. */
     readonly itemPerGram: (metal: "gold" | "silver", karat: Karat) => Exact | null;
     /** Fraction of a piece that is pure metal, or `null` when it cannot be known. */
@@ -127,7 +134,7 @@ type PricingOptions = {
     readonly deduction: Exact | null;
 };
 
-export function resolvePrices(
+function basisPrices(
     snapshot: PriceSnapshot,
     basis: PriceBasis,
     currency: CurrencyCode,
@@ -146,6 +153,7 @@ export function resolvePrices(
         currency,
         goldPure: gold,
         silverPure: silver,
+        silverIsLocal: false,
         itemPerGram: (metal, karat) => {
             const share = purity(metal, karat);
 
@@ -226,6 +234,7 @@ export function resolvePrices(
         currency,
         goldPure: mul(gold22, toPure),
         silverPure: mul(silver22, toPure),
+        silverIsLocal: false,
         itemPerGram: (metal, karat) => {
             const named = BAJUS_KARAT[karat];
             const base = metal === "gold" ? gold22 : silver22;
@@ -243,6 +252,25 @@ export function resolvePrices(
         purity,
         convert,
     };
+}
+
+export function resolvePrices(
+    snapshot: PriceSnapshot,
+    basis: PriceBasis,
+    currency: CurrencyCode,
+    options: PricingOptions,
+): PriceTable | ZakatFailure {
+    const table = basisPrices(snapshot, basis, currency, options);
+    const bdt = decimal(snapshot.localSilver?.bdtPerGram);
+    const priced = basis === "spot" ? currency === "BDT" : basis !== "custom";
+
+    if (isFailure(table) || bdt === null || !priced) {
+        return table;
+    }
+
+    const local = table.convert(bdt, "BDT");
+
+    return isFailure(local) ? table : { ...table, silverPure: local, silverIsLocal: true };
 }
 
 function positivePrice(text: string): Exact | null {
