@@ -8882,7 +8882,8 @@
             "silverLine": "Silver nisab: {grams} g ({vori} vori) of pure silver, at today’s market price",
             "goldLine": "Gold nisab: {value} — {grams} g ({vori} vori) of pure gold",
             "updated": "Prices of {date}",
-            "localSilver": "Silver at the Bangladesh price for 99.9% pure silver, from silverkinen.com, {date}"
+            "localSilver": "Silver at the Bangladesh price for 99.9% pure silver, from silverkinen.com, {date}",
+            "localSilverMissing": "Today’s Bangladesh price for pure silver could not be read. This silver nisab uses the price source chosen above, so it can differ from the local figure."
         },
         "views": {
             "hanafi": "Hanafi",

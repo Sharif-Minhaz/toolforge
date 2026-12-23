@@ -10,6 +10,8 @@ import {
     FAWAZ_USD_URLS,
     FRANKFURTER_RATES_URL,
     GOLD_API_URLS,
+    LOCAL_SILVER_COOKIE,
+    LOCAL_SILVER_RETRY_MS,
     LOCAL_SILVER_URL,
     MAX_PRICE_RESPONSE_BYTES,
     PRICE_FETCH_TIMEOUT_MS,
@@ -98,9 +100,13 @@ async function readCapped(response: Response, url: string): Promise<string> {
     }
 }
 
-async function fetchText(url: string, accept: string): Promise<string> {
+async function fetchText(
+    url: string,
+    accept: string,
+    extraHeaders: Readonly<Record<string, string>> = {},
+): Promise<string> {
     const response = await fetch(url, {
-        headers: { accept, "user-agent": USER_AGENT },
+        headers: { ...extraHeaders, accept, "user-agent": USER_AGENT },
         redirect: "manual",
         // The framework's fetch cache is bypassed: the `use cache` scopes
         // below are the one place a reading's lifetime is decided.
@@ -197,7 +203,17 @@ async function localSilverPrice(): Promise<LocalSilver> {
     "use cache";
     cacheLife({ stale: 300, revalidate: 3600, expire: 86_400 });
 
-    const price = readLocalSilver(await fetchText(LOCAL_SILVER_URL, "text/html"));
+    const read = async () =>
+        readLocalSilver(
+            await fetchText(LOCAL_SILVER_URL, "text/html", { cookie: LOCAL_SILVER_COOKIE }),
+        );
+    let price = await read();
+
+    // The first page after a quiet spell can arrive without its price table.
+    if (price === null) {
+        await new Promise((resolve) => setTimeout(resolve, LOCAL_SILVER_RETRY_MS));
+        price = await read();
+    }
 
     if (price === null) {
         throw new UpstreamError(LOCAL_SILVER_URL, "unreadable");

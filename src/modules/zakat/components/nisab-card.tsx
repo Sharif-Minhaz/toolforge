@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { GRAMS_PER_VORI, NISAB_GRAMS } from "../domain/constants";
 import { mul, parseExact, toNumber, ZERO } from "../domain/exact";
 import type { ZakatForm } from "../domain/form";
-import { isFailure, pricesForSettings } from "../domain/pricing";
+import { isFailure, pricesForSettings, wantsLocalSilver } from "../domain/pricing";
 import type { PriceSnapshot } from "../types";
 
 type NisabCardProps = {
@@ -106,6 +106,9 @@ export function NisabCard({ snapshot, form }: NisabCardProps) {
                     silver: formatter.number(Number(grams.silver)),
                 })}
             </p>
+            {!table.silverIsLocal && wantsLocalSilver(form.priceBasis, form.currency) && (
+                <p className="text-[0.75rem] leading-5">{t("localSilverMissing")}</p>
+            )}
             {table.silverIsLocal && snapshot.localSilver !== null ? (
                 <p className="text-muted-foreground text-[0.6875rem]">
                     {t("localSilver", { date: day(`${snapshot.localSilver.date}T12:00:00Z`) })}

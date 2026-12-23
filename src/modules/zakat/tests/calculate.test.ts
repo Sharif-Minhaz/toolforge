@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { calculateZakat } from "@/modules/zakat/domain/calculate";
 import { compareViews } from "@/modules/zakat/domain/compare";
+import { wantsLocalSilver } from "@/modules/zakat/domain/pricing";
 import { VIEW_RULES } from "@/modules/zakat/domain/rules";
 import type { PriceSnapshot } from "@/modules/zakat/types";
 
@@ -392,6 +393,14 @@ describe("price bases", () => {
 
         // Spot in another currency is an international question, and stays one.
         expect(Number(run({ priceBasis: "spot", currency: "USD" }).pricePerGram.silver)).toBe(1);
+    });
+
+    test("the local silver price is wanted for taka spot and either BAJUS basis", () => {
+        expect(wantsLocalSilver("spot", "BDT")).toBe(true);
+        expect(wantsLocalSilver("spot", "USD")).toBe(false);
+        expect(wantsLocalSilver("bajusResale", "USD")).toBe(true);
+        expect(wantsLocalSilver("bajusRetail", "BDT")).toBe(true);
+        expect(wantsLocalSilver("custom", "BDT")).toBe(false);
     });
 
     test("a custom price is required to be positive", () => {

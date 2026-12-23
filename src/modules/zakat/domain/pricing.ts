@@ -254,6 +254,14 @@ function basisPrices(
     };
 }
 
+/**
+ * Whether the silver nisab should be at the Bangladeshi price. Asked apart from
+ * whether that price could be read, so the card can say when it could not.
+ */
+export function wantsLocalSilver(basis: PriceBasis, currency: CurrencyCode): boolean {
+    return basis === "spot" ? currency === "BDT" : basis !== "custom";
+}
+
 export function resolvePrices(
     snapshot: PriceSnapshot,
     basis: PriceBasis,
@@ -262,9 +270,8 @@ export function resolvePrices(
 ): PriceTable | ZakatFailure {
     const table = basisPrices(snapshot, basis, currency, options);
     const bdt = decimal(snapshot.localSilver?.bdtPerGram);
-    const priced = basis === "spot" ? currency === "BDT" : basis !== "custom";
 
-    if (isFailure(table) || bdt === null || !priced) {
+    if (isFailure(table) || bdt === null || !wantsLocalSilver(basis, currency)) {
         return table;
     }
 

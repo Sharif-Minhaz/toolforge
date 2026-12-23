@@ -37,10 +37,18 @@ export const BAJUS_PRICE_URL = "https://www.bajus.org/gold-price";
 
 /**
  * Silver Kinen, a Bangladeshi seller of 99.9% silver; no API is published. The
- * unprefixed path is the Bangla page. `/en/price-history` redirects a caller
- * without a language cookie, and redirects are refused.
+ * unprefixed path is the Bangla page.
+ *
+ * **The cookie is required.** A caller with no `sk_lang` is redirected to a
+ * language the site guesses: the Bangla page answers directly from Dhaka and
+ * with a 302 from the Mumbai region this is deployed to, and redirects are
+ * refused. With the cookie the path asked for is the path served.
  */
 export const LOCAL_SILVER_URL = "https://silverkinen.com/price-history";
+export const LOCAL_SILVER_COOKIE = "sk_lang=bn";
+
+/** How long to wait before asking once more for a page that came without its prices. */
+export const LOCAL_SILVER_RETRY_MS = 1000;
 
 /** BDT per gram. As wide, and for the same reason, as `SPOT_BOUNDS_USD_PER_OUNCE`. */
 export const LOCAL_SILVER_BOUNDS_BDT_PER_GRAM = { low: "20", high: "20000" } as const;

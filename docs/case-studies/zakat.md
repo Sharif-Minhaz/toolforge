@@ -90,7 +90,21 @@ silver, publishes a dated price on an open page, and it was the same price:
 Pieces and the gold nisab keep the basis's own price. **The match is one
 observation, not a contract.** If the two part, compare them before changing
 the arithmetic. When the page cannot be read the nisab falls back to the
-basis's own price, and the card stops naming silverkinen.com.
+basis's own price, and the card says so.
+
+**A page that reads from Dhaka may not read from the server.** The first
+deployment showed the spot nisab, ৳101,750, while the same code gave ৳137,554
+on a laptop in Bangladesh. Silver Kinen redirects a caller with no `sk_lang`
+cookie to a language it guesses, so production, in Mumbai, got a 302 and
+refused it; `LOCAL_SILVER_COOKIE` names the language instead. Its first page
+after a quiet spell can also come without the price table, with a 200, so the
+read is tried once more. BAJUS answers
+Vercel with a 403 Cloudflare challenge, so both BAJUS bases are unavailable in
+production. That is the site declining, and it needs their permission, not a
+disguise. After changing a source, check `silverIsLocal` and `sources` in the
+deployed `toolforge_zakat_calculator_prices`. In the logs, read the
+`UpstreamError` line: Next.js masks the message of an error thrown inside
+`"use cache"`, so the `zakat.*_unavailable` event does not hold the status.
 
 **Traditional has no karat.** Its purity is read off BAJUS — 22 × traditional ÷
 22-karat price — the only published number that describes it. Without BAJUS
