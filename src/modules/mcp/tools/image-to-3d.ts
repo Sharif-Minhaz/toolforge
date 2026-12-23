@@ -10,7 +10,7 @@ import {
     MIN_HEIGHT_MM,
 } from "@/modules/image-to-3d/domain/constants";
 import { buildModelBytes } from "@/modules/image-to-3d/domain/export";
-import { PART_AXES, PART_SHAPES } from "@/modules/image-to-3d/types";
+import { BAR_SECTIONS, PART_AXES, PART_SHAPES } from "@/modules/image-to-3d/types";
 import {
     meshDetailSchema,
     modelFormatSchema,
@@ -34,6 +34,10 @@ import { refuse, refuseWithReason, succeed } from "../domain/result";
  * a model calling over MCP has eyes of its own. It can look at the picture and
  * write the parts itself, which is exactly what this tool takes.
  *
+ * What the page does with the photo afterwards — fitting the parts to it, wearing
+ * it, moulding a body from its outline — is withheld too. It needs the decoded
+ * pixels and a second question to the model, and there is no picture here.
+ *
  * The parts are the same shape the page's vision model is asked for, read by
  * the same `parseObjectSpec`, so a description that builds here builds there
  * and is bounded by the same rules.
@@ -53,12 +57,55 @@ const MAX_MCP_MODEL_BYTES = 1_572_864;
  */
 const vector3 = z.array(z.number().finite()).length(3);
 
-const partSchema = z.object({
-    name: z.string().max(80).describe("Two or three plain words: `mug handle`, `left ear`"),
+const nameSchema = z
+    .string()
+    .max(80)
+    .describe("Two or three plain words: `mug handle`, `left ear`");
+
+const colorSchema = z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default("#9ca3af")
+    .describe("The part's colour as #rrggbb");
+
+const mirrorSchema = z
+    .boolean()
+    .default(false)
+    .describe("Add a copy mirrored across x = 0, for one of a left/right pair");
+
+/** A piece given by its two ends — the form that cannot be turned the wrong way. */
+const barSchema = z.object({
+    name: nameSchema,
+    shape: z
+        .literal("bar")
+        .describe(
+            "A piece running from one place to another: a leg, an armrest, a rail, a lamp arm, a spout, or a backrest or cushion that leans",
+        ),
+    section: z
+        .enum(BAR_SECTIONS)
+        .default("square")
+        .describe(
+            "Cut across: square for a sharp-edged beam or board, eased for wood with rounded edges, round for a rod, soft for a cushion",
+        ),
+    from: vector3.describe("Centimetres: the middle of one end"),
+    to: vector3.describe("Centimetres: the middle of the other end"),
+    width: z.number().finite().positive().describe("Centimetres across, level with the ground"),
+    thickness: z.number().finite().positive().describe("Centimetres across the other way"),
+    taper: z
+        .number()
+        .finite()
+        .default(1)
+        .describe("Width at `to` as a share of the width at `from`, 0–1. Ignored when soft"),
+    color: colorSchema,
+    mirror: mirrorSchema,
+});
+
+const solidSchema = z.object({
+    name: nameSchema,
     shape: z
         .enum(PART_SHAPES)
         .describe(
-            "box, rounded_box, cylinder, cone, sphere (an ellipsoid filling the box), capsule, torus (a ring), or lathe (a turned shape from `profile`)",
+            "box (sharp edges), rounded_box (softened ones), cushion (a stuffed pillow, thin at its edges), cylinder, cone, sphere (an ellipsoid filling the box), capsule, torus (a ring), or lathe (a turned shape from `profile`)",
         ),
     axis: z
         .enum(PART_AXES)
@@ -83,11 +130,7 @@ const partSchema = z.object({
         .describe(
             "Lathe only: [radius, height] points tracing one side from bottom to top, any unit — stretched to fill the box",
         ),
-    color: z
-        .string()
-        .regex(/^#[0-9a-fA-F]{6}$/)
-        .default("#9ca3af")
-        .describe("The part's colour as #rrggbb"),
+    color: colorSchema,
     hollow: z
         .boolean()
         .default(false)
@@ -99,10 +142,7 @@ const partSchema = z.object({
         .regex(/^#[0-9a-fA-F]{6}$/)
         .optional()
         .describe("The inside of a hollow part as #rrggbb, when it differs from `color`"),
-    mirror: z
-        .boolean()
-        .default(false)
-        .describe("Add a copy mirrored across x = 0, for one of a left/right pair"),
+    mirror: mirrorSchema,
 });
 
 export const imageTo3dBuildTool = defineMcpTool({
@@ -110,11 +150,14 @@ export const imageTo3dBuildTool = defineMcpTool({
     verb: "build",
     title: "Build a 3D model from primitives",
     description:
-        "Build a 3D model file from a description of an object as simple solids — boxes, cylinders, cones, spheres, capsules, rings and lathed profiles, each with a size, centre, colour and name — and return it as base64 GLB, OBJ (zipped with its material file), STL or PLY. Sizes are centimetres at real-world scale, Y up; the result is stood on the ground and centred whatever positions are given. Cups, bowls and vases are one part with `hollow: true`. A ring level with a body and beside it becomes a handle: it is moved onto the body's surface and only its outer half is built. Every part is a closed solid and becomes its own named, coloured object in GLB and OBJ. This does not look at a picture: describe the object yourself, part by part. GLB is in metres as glTF requires; the other three are in millimetres.",
+        "Build a 3D model file from a description of an object as simple solids — boxes, cushions, cylinders, cones, spheres, capsules, rings and lathed profiles, each with a size, centre, colour and name — and bars given by their two ends, and return it as base64 GLB, OBJ (zipped with its material file), STL or PLY. Sizes are centimetres at real-world scale, Y up; the result is stood on the ground and centred whatever positions are given. Use the object's own front as +z, so left/right pairs mirror across x = 0. Use a `bar` for legs, armrests, rails and anything that leans; an end left just short of another part, or floating over a shorter upright, is joined to it. Cups, bowls and vases are one part with `hollow: true`. A ring level with a body and beside it becomes a handle: it is moved onto the body's surface and only its outer half is built. Every part is a closed solid and becomes its own named, coloured object in GLB and OBJ. This does not look at a picture: describe the object yourself, part by part. Parts come out in one flat colour each; moving them to fit a photo and painting the photo on them happens only on the ToolForge page. GLB is in metres as glTF requires; the other three are in millimetres.",
     kind: "offline",
     inputSchema: z.object({
         name: z.string().max(80).default("object").describe("What the object is"),
-        parts: z.array(partSchema).min(1).max(MAX_PARTS),
+        parts: z
+            .array(z.union([barSchema, solidSchema]))
+            .min(1)
+            .max(MAX_PARTS),
         format: modelFormatSchema.default(DEFAULT_SETTINGS.format),
         detail: meshDetailSchema
             .default(DEFAULT_SETTINGS.detail)

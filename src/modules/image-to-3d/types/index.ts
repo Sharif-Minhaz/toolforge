@@ -11,6 +11,7 @@
 export const PART_SHAPES = [
     "box",
     "rounded_box",
+    "cushion",
     "cylinder",
     "cone",
     "sphere",
@@ -20,6 +21,17 @@ export const PART_SHAPES = [
 ] as const;
 
 export type PartShape = (typeof PART_SHAPES)[number];
+
+/**
+ * How a bar — a piece given by its two ends — is cut across: square, eased like
+ * planed wood, round, or soft like a pillow. A way of *describing* a part, not a shape of its
+ * own: `parseObjectSpec` turns every bar into a box, a cylinder, a rounded box or a
+ * cushion,
+ * so nothing after the parser knows bars exist.
+ */
+export const BAR_SECTIONS = ["square", "eased", "round", "soft"] as const;
+
+export type BarSection = (typeof BAR_SECTIONS)[number];
 
 /**
  * Which world axis a part's own long axis runs along.
@@ -72,6 +84,18 @@ export type ObjectPart = {
     readonly mirror: boolean;
 };
 
+/**
+ * How an object is best rebuilt.
+ *
+ * `built` is put together from pieces, and the pieces are the model. `natural`
+ * and `figure` are one grown or modelled body, for which the outline in the
+ * photo says more than any set of primitives; a `figure` has a face, so its far
+ * side must not be its near side again.
+ */
+export const OBJECT_KINDS = ["built", "natural", "figure"] as const;
+
+export type ObjectKind = (typeof OBJECT_KINDS)[number];
+
 export type ObjectSpec = {
     readonly name: string;
     /** The object's real height as the model judged it, in centimetres. */
@@ -112,7 +136,8 @@ export type ModelOptions = {
 export type MeshGroup = {
     /** The model's own English name for the part — written into files as it is. */
     readonly name: string;
-    readonly shape: PartShape;
+    /** `moulded` is the whole object rounded out of its outline, not a primitive. */
+    readonly shape: PartShape | "moulded";
     /** The copy `mirror` added. Same name in the file; the page labels it. */
     readonly mirrored: boolean;
     /** The inside of a hollow part, given its own group for its own colour. */
@@ -139,13 +164,27 @@ export type Mesh = {
     readonly colors: Uint8Array;
     /** `triangleCount * 3` vertex indices, counter-clockwise seen from outside. */
     readonly indices: Uint32Array;
+    /**
+     * `vertexCount * 2`, only on a mesh wearing the photo: where each vertex
+     * falls in its picture, 0–1 from the picture's top left as glTF counts it.
+     */
+    readonly uvs?: Float32Array;
     readonly groups: readonly MeshGroup[];
+};
+
+/** A decoded picture, four bytes a pixel — what `getImageData` hands over. */
+export type PhotoPixels = {
+    readonly width: number;
+    readonly height: number;
+    readonly data: Uint8ClampedArray;
 };
 
 export type MeshStats = {
     readonly vertices: number;
     readonly triangles: number;
     readonly parts: number;
+    /** Size of the picture the model wears, when it wears one. */
+    readonly picturePixels?: number;
 };
 
 /**
@@ -175,7 +214,3 @@ export const GENERATION_FAILURE_REASONS = [
 ] as const;
 
 export type GenerationFailureReason = (typeof GENERATION_FAILURE_REASONS)[number];
-
-export type GenerationResult =
-    | { readonly ok: true; readonly spec: ObjectSpec }
-    | { readonly ok: false; readonly reason: GenerationFailureReason };

@@ -52,6 +52,16 @@ export function encodeObj(mesh: Mesh, options: { mtlName: string; comment: strin
         );
     }
 
+    // OBJ counts a picture from the bottom, and the mesh counts it from the top.
+    const uvs = mesh.uvs ?? [];
+
+    for (let offset = 0; offset < uvs.length; offset += 2) {
+        lines.push(`vt ${decimal(uvs[offset])} ${decimal(1 - uvs[offset + 1])}`);
+    }
+
+    const corner = (index: number) =>
+        mesh.uvs === undefined ? `${index}//${index}` : `${index}/${index}/${index}`;
+
     mesh.groups.forEach((group, groupIndex) => {
         const token = objToken(group, groupIndex);
 
@@ -61,7 +71,7 @@ export function encodeObj(mesh: Mesh, options: { mtlName: string; comment: strin
             const first = group.firstIndex + face;
             const [a, b, c] = [first, first + 1, first + 2].map((index) => mesh.indices[index] + 1);
 
-            lines.push(`f ${a}//${a} ${b}//${b} ${c}//${c}`);
+            lines.push(`f ${corner(a)} ${corner(b)} ${corner(c)}`);
         }
     });
 
@@ -77,7 +87,7 @@ export function encodeObj(mesh: Mesh, options: { mtlName: string; comment: strin
  * matters — Blender converts them itself — so they go out as picked, not
  * linearised the way glTF's must be.
  */
-export function encodeMtl(mesh: Mesh): string {
+export function encodeMtl(mesh: Mesh, picture: string | null = null): string {
     const lines: string[] = [];
 
     mesh.groups.forEach((group, groupIndex) => {
@@ -86,7 +96,10 @@ export function encodeMtl(mesh: Mesh): string {
         lines.push(
             `newmtl ${objToken(group, groupIndex)}`,
             "Ka 0.0000 0.0000 0.0000",
-            `Kd ${red} ${green} ${blue}`,
+            // The picture is multiplied by `Kd`, so a coloured one would tint it.
+            ...(picture === null
+                ? [`Kd ${red} ${green} ${blue}`]
+                : ["Kd 1.0000 1.0000 1.0000", `map_Kd ${picture}`]),
             "Ks 0.1000 0.1000 0.1000",
             "Ns 40",
             "d 1.0",

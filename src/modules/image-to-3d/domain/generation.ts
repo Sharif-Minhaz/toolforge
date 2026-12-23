@@ -4,7 +4,19 @@ import {
     type ImageFileFacts,
 } from "@/modules/tools/domain/image-file";
 
+import type { GenerationFailureReason } from "../types";
+import type { ObjectPieces } from "./bars";
 import { MAX_UPLOAD_BYTES, UPLOAD_EDGE, UPLOAD_IMAGE_TYPES } from "./constants";
+import type { PhotoMarks } from "./photo-fit";
+
+/**
+ * What the action answers with: the object as it was described and where its
+ * parts are in the picture. Not a finished model, because the picture itself is
+ * the third thing a model is made from and it is already in the reader's tab.
+ */
+export type GenerationResult =
+    | { readonly ok: true; readonly object: ObjectPieces; readonly marks: PhotoMarks }
+    | { readonly ok: false; readonly reason: GenerationFailureReason };
 
 /**
  * The upload gate, shared by the island and the action. The island checks so

@@ -1,8 +1,24 @@
 import { createCanvas, context2d, releaseCanvas } from "@/modules/tools/domain/canvas";
 import { decodeToDrawable } from "@/modules/tools/domain/image-codec";
 
-import { UPLOAD_JPEG_QUALITY } from "./constants";
+import type { PhotoPixels } from "../types";
+import { PICTURE_JPEG_QUALITY, UPLOAD_JPEG_QUALITY } from "./constants";
 import { uploadSize } from "./generation";
+
+export type PreparedUpload = {
+    readonly blob: Blob;
+    /**
+     * What was sent, still decoded. The model's marks are places in this very
+     * picture, and it is also what the finished model wears.
+     */
+    readonly photo: PhotoPixels;
+};
+
+function toJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
+    return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/jpeg", quality);
+    });
+}
 
 /**
  * The picture as it is sent: at most `UPLOAD_EDGE` on its longest side, over
@@ -16,7 +32,7 @@ import { uploadSize } from "./generation";
  *
  * Browser glue around `uploadSize`, which is the part worth testing.
  */
-export async function prepareUpload(file: Blob): Promise<Blob | null> {
+export async function prepareUpload(file: Blob): Promise<PreparedUpload | null> {
     const source = await decodeToDrawable(file);
 
     if (source === null) {
@@ -47,16 +63,43 @@ export async function prepareUpload(file: Blob): Promise<Blob | null> {
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(source, 0, 0, canvas.width, canvas.height);
 
-        const target = canvas;
+        const { width: across, height: down } = canvas;
+        const photo: PhotoPixels = {
+            width: across,
+            height: down,
+            data: context.getImageData(0, 0, across, down).data,
+        };
+        const blob = await toJpeg(canvas, UPLOAD_JPEG_QUALITY);
 
-        return await new Promise<Blob | null>((resolve) => {
-            target.toBlob((blob) => resolve(blob), "image/jpeg", UPLOAD_JPEG_QUALITY);
-        });
+        return blob === null ? null : { blob, photo };
     } finally {
         if ("close" in source) {
             source.close();
         }
 
+        releaseCanvas(canvas);
+    }
+}
+
+/** The model's picture as the bytes a file carries, or `null` if this browser cannot write it. */
+export async function encodePicture(picture: PhotoPixels): Promise<Uint8Array | null> {
+    const canvas = createCanvas(picture);
+    const context = canvas === null ? null : context2d(canvas);
+
+    if (canvas === null || context === null) {
+        return null;
+    }
+
+    try {
+        const pixels = context.createImageData(picture.width, picture.height);
+
+        pixels.data.set(picture.data);
+        context.putImageData(pixels, 0, 0);
+
+        const blob = await toJpeg(canvas, PICTURE_JPEG_QUALITY);
+
+        return blob === null ? null : new Uint8Array(await blob.arrayBuffer());
+    } finally {
         releaseCanvas(canvas);
     }
 }

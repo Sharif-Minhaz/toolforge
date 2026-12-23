@@ -20,14 +20,20 @@ reader's tab builds the mesh from it.
 ## The pipeline
 
 ```
-browser: decode → 768 px JPEG over white → Turnstile token
-action:  file check → challenge → quota (fails closed) → worker
+browser: decode → 768 px JPEG over white → cutOut (which pixels are the object) → Turnstile token
+action:  file check → challenge → quota (fails closed) → worker, twice on one quota slot
 worker:  bearer key → bounds → gemma-4-26b-a4b-it, thinking off, strict JSON schema
-action:  chat completion → parseObjectSpec → ObjectSpec
-browser: buildObjectMesh → preview, parts list → scaleMesh → writer
+  1. describe: kind + parts           → readObjectPieces
+  2. locate: a box and a line a part  → parsePhotoMarks   (skipped when nothing will use it)
+browser: prepareModel, once an answer, picks one of three ways to build
+           moulded    a grown body, from its outline
+           fitted     parts moved to where the photo shows them
+           described  parts as they were described, one flat colour each
+         finishModel(smoothness) → mesh + picture + the photo's own viewpoint
+         → preview, parts list → scaleMesh → writer
 ```
 
-Only the description crosses back, so height, smoothness and format never cost
+Nothing after the two answers leaves the tab, so height, smoothness and format never cost
 a second call. The prompt and the schema live in `domain/describe-request.ts`,
 not in the worker. They change with the parser that reads the answer, in a
 commit rather than in a dashboard.
@@ -51,8 +57,8 @@ Asked for Euler angles, the model sized a fire hydrant's side nozzles as upright
 cylinders and never turned them. Asked for a **world-aligned box** (`size`) and
 the **axis the part runs along** (`axis: x | y | z`), it got the nozzles right
 first time. A box is something it can read straight off a photograph; a
-rotation is arithmetic it does not do. `tilt` survives for parts that lean, and
-the prompt says it is almost always zero.
+rotation is arithmetic it does not do. `tilt` stayed in the prompt for parts that
+lean, and that was a mistake too: see lesson ten.
 
 The same reasoning sets every other definition. A lathe profile is stretched to
 fill its box in whatever unit the model wrote it in, so the model cannot get
@@ -141,7 +147,71 @@ version honoured the model's depth and made every handle a thick band.
 
 ---
 
-## Nine — "every edge used once" says nothing about holes
+## Nine — the axes belong to the object, not to the camera
+
+A reader sent a photo of an armchair, taken from a corner as most product photos
+are, and got back armrests lying across the sitter's lap and a cushion turned
+sideways. The prompt had caused it. It said _the side the photo shows faces +z_,
+which has no answer when the photo shows two sides, so each part picked its own.
+And it kept `z` "only for parts that point straight at the viewer" and gave `x` to
+"an arm held out", which is an instruction to lay an armrest across the chair.
+
+The prompt now defines the front by use — the side you sit down from, a truck's
+nose — and tells the model to walk round to it. The schema opens with a `layout`
+string that nothing reads back. With thinking off, it is the only place the model
+can settle which side is the front before it commits to a number, and it costs
+about 80 tokens.
+
+## Ten — ask where a piece starts and ends
+
+Even with a frame, a size, an axis and a tilt are three chances to be wrong. The
+same chair came back with its frame leaning back and its cushion leaning forward.
+So anything that runs from one place to another, or leans, is a **bar**: `from`,
+`to`, a width and a thickness. An armrest cannot run the wrong way when its two
+ends are named, and `placeBar` does the rotation. Bars become boxes, cylinders and
+rounded boxes in the parser, so nothing after it knows they exist.
+
+`tilt` is gone from the vision schema. The parser still reads it, because MCP
+callers send it.
+
+The schema's three part kinds are an `anyOf`, which strict mode honours. Splitting
+blocks from round parts was for cost: every required field is written for every
+part, and a box carrying an empty profile, a hollow flag and a second colour took
+a chair from 76 neurons to 50 when they were dropped.
+
+## Eleven — the joints are in the numbers
+
+The model places pieces well and joins them badly, and the prompt did not fix it
+in four attempts. The other numbers always said what was meant, so code does it:
+
+- **`joinBars`.** An armrest floats over a front leg that stops at the seat: the
+  leg grows. An armrest stops 10 cm short of the backrest: it runs on. A rung
+  reaches for a leg whose `mirror` was forgotten: the leg is mirrored. Cushions do
+  not count as something to hold on to, and neither does the same bar written
+  twice with both marked mirrored. An end with nothing near it is left alone.
+- **`narrowRails`.** A chair's front rail came back 52 long and 56 _wide_, a shelf
+  jutting out of the seat. A real slab lies over the middle of the object; one
+  hanging out on a single side is a rail with its length written twice.
+- **`spreadWheels`.** Told to describe the +x wheel, the model wrote `mirror: true`
+  and `x = 0` on all six live runs of a truck: one wheel, under the middle.
+- **`pointOutward`.** A teapot's spout sat beside the body with its axis along the
+  body's side, on four runs of six. It is turned to point out, as rings already were.
+
+Each repair needs the numbers to contradict themselves in one particular way. None
+of them guesses at a part that was not described.
+
+## Twelve — a duplicate check that eats legs
+
+`placeParts` drops a mirrored copy that lands on a part the model already listed.
+It compared only shape and distance, and allowed 30% of the _longest_ side. For a
+60 cm stool leg that is 18 cm, which reached the rung next to it, and the stool
+was built with two legs missing. It took a control object with a known answer to
+notice, because a missing leg looks like the model's mistake. The check now
+compares size as well, and distance axis by axis.
+
+---
+
+## Thirteen — "every edge used once" says nothing about holes
 
 Carried over from the first version, because it still holds and it is still
 cheap to break.
@@ -164,7 +234,7 @@ separate patches, so they get crisp normals, and they share positions but not
 indices. An index-keyed count calls every rim a hole. `+ 0` after `toFixed`
 collapses negative zero, or a seam at `sin(±π)` reads as two places.
 
-## Ten — the reference reader changes your data
+## Fourteen — the reference reader changes your data
 
 Every writer is read back through three.js's loaders, because these bytes are
 opened by Blender, by slicers and by other people's renderers:
@@ -177,6 +247,86 @@ opened by Blender, by slicers and by other people's renderers:
   way, which is what makes the preview and the file agree. MTL's `Kd` stays
   sRGB, because importers convert it themselves.
 
+## Fifteen — the parts were right and the model still looked like nothing
+
+A reader's complaint about the version above: the result does not look like the
+thing in the photo. Every part was there, named and joined. But the model
+guesses centimetres from memory, so every armchair had the same proportions, and
+one flat colour a part says "brown" about a grained chair and nothing about a
+puzzle cube. Both were fixed with the photo, which is evidence the model's answer
+is not:
+
+- **`photo-fit.ts` moves the parts to where the photo shows them.** Vision models
+  draw boxes within a few pixels and guess sizes badly, so the second question
+  asks for boxes. The camera (six numbers, no roll) and every part's ends are then
+  solved together by least squares, with the description as a weak prior.
+- **`photo-skin.ts` paints the photo on.** With the camera solved, every point has a
+  place in the picture. What the camera did not see borrows from the mirror
+  image, then from the other side, then takes the part's typical colour.
+- **`mould.ts` rounds a body out of its outline** for what has no parts: a brain, a
+  person. `kind` in the first answer decides.
+
+Two things were tried in the prompt and did not work, and should not be tried again
+without a different model: asking for a lean in degrees, and asking for the point
+where a cube's three visible faces meet. The second came back a tenth of the
+picture away, and made the fit worse than having no mark.
+
+## Sixteen — ask for four legs, not for the front legs
+
+Asked where the "front legs" and then the "back legs" were, the model marked one
+leg under both names and left out the nearest leg of the chair. The same with a
+back's three slats: all three boxes came under the first. `locateItems` asks one
+question for everything that stands on the floor ("4 in all, each on a different
+spot"), one for the rungs of a ladder and one for a front-and-back pair. Which is
+which is settled by the fit. Lines are asked for **before** boxes: with the box
+already written, the line was the middle of the box, upright, whatever the leg did.
+
+## Seventeen — what the fit must not be allowed to do
+
+Left alone, least squares takes the cheapest way out, and it is never the one meant:
+
+- **Legs came off.** Parts that met are held together, and the test for it is made
+  _where they meet_. Comparing whole bounding boxes, a leg leaning in under the
+  seat with its foot counted as touching while its top stood nine centimetres
+  behind.
+- **The camera walked round the mug** to make a handle look shorter. A handle's
+  middle is held on the body's surface, where the builder will put it.
+- **Seats went flat.** Closer and less far down leaves a chair's feet where they
+  were and turns its seat edge-on. The distance has a real prior now.
+- **Slats fell onto each other**, and a rail called "front" ran along the side. Order
+  is held, and `turnRails` tries the other reading.
+
+## Eighteen — the outline is the best evidence there is
+
+`cutOut` floods the backdrop in from the edge of the picture. It costs nothing, and
+its outline, measured in 32 directions, settles more than all the boxes:
+
+- **A cube's near corner.** With 16 directions and a ragged mask it landed a
+  twenty-fifth of the picture off, and the yellow top was painted down over the red
+  side. With 32 and a clean mask it lands within a pixel or two. Both halves
+  matter: `shave` takes grains of the backdrop off the mask, and sparing even the
+  three-pixel ones put the corner back where it was.
+- **Sharp or rounded.** Told a puzzle cube is one box, the model still answered
+  `rounded_box`. `sharpenBlocks` looks at how near the block's corners come to the
+  outline. A rounded block's radius is also held to a tenth of its long half:
+  a third of its short half, which suits a cushion, makes a cube a pebble.
+- **An arch.** A chair's arched back is a rectangle in the answer. `widenBacks` takes it
+  out to the outline and `trimPanels` cuts it back to the curve, in the panel's own
+  plane and by the same amount front and back, so it stays flat and closed.
+
+`bleedObject` paints the backdrop over with the nearest object colour first. Parts
+never land to the pixel, and what sticks out would wear a stripe of studio white.
+
+## Nineteen — the bugs of a painted model are silent
+
+- glTF's `v` runs down from the top and OBJ's runs up from the bottom. Getting one
+  wrong opens everywhere, upside down. `textured.test.ts` reads the colour under the
+  top of the model out of both.
+- Splitting long edges must be decided **per edge**, or two triangles disagree about
+  the edge they share and the solid opens.
+- A cube seen from a corner looks the same from every quarter turn. A test that asks
+  a fit which side is the front needs an object that has one.
+
 ## The unit, which is not a bug
 
 STL, OBJ and PLY are unitless and every program assumes millimetres. glTF's
@@ -188,19 +338,28 @@ which unit is being written.
 
 ## What it costs
 
-Measured live on 2026-11-28, thinking off, one pass:
+Measured live on 2026-12-24, thinking off, both questions, up to eight calls at once:
 
-| Subject           | Parts | Seconds | Neurons |
-| ----------------- | ----- | ------- | ------- |
-| drawn mug         | 2     | 7–9     | 19–23   |
-| Utah teapot photo | 5–6   | 19–23   | 34–40   |
-| fire hydrant      | 9     | 18–43   | 31–46   |
-| three mug photos  | 2–3   | 14–16   | 24–27   |
+| Subject              | Parts | Seconds       | Neurons       |
+| -------------------- | ----- | ------------- | ------------- |
+| puzzle cube photo    | 4     | 9–12 + 4–19   | 35–36 + 8–29  |
+| drawn mug            | 2     | 10 + 2        | 33 + 6        |
+| drawn desk lamp      | 5     | 15 + 5        | 42 + 10       |
+| drawn truck          | 7     | 19 + 6        | 47 + 11       |
+| group of five things | 5     | 20–22 + 6     | 46–53 + 11    |
+| plastic chair photo  | 5–6   | 23–26 + 7–12  | 52–54 + 12–20 |
+| drawn bar stool      | 5     | 26 + 4        | 58 + 13       |
+| slatted chair photo  | 7–8   | 27–31 + 6–10  | 54–59 + 14–18 |
+| armchair photo       | 8     | 23–33 + 9–12  | 52–65 + 21    |
+| brain, standing man  | 3–6   | 11–22, no 2nd | 34–49         |
+
+In the tab, on a four-core laptop: the cut-out takes 0.1–0.4 s, `prepareModel` about
+a second, and each change of smoothness 0.1–1.3 s.
 
 The free plan is 10,000 neurons a day **per Cloudflare account**, and it is
 shared with every worker on that account. The Watermark Remover's FLUX call
 alone costs about 1,500. The counters in `constants.ts` — eight a day per
-visitor, sixty for the site — are set so this tool spends a third of the day at
+visitor, sixty for the site — are set so this tool spends about half of the day at
 its worst case, not all of it. The action logs the neurons a truncated answer
 burned, because a model that rambles to the token ceiling is the one case that
 costs ten times over.
@@ -208,14 +367,19 @@ costs ten times over.
 ## What it cannot do
 
 - **One pass, no review.** img2threejs works because a frontier agent renders
-  its model and looks at it eight times. Here a 26B model answers once. The
-  teapot's spout came back pointing at the viewer on every run. A refine pass —
-  render, send the render back with the spec, ask for corrections — would
+  its model and looks at it eight times. Here a 26B model answers once. A refine
+  pass — render, send the render back with the spec, ask for corrections — would
   double the cost and is the obvious next step if the budget allows.
+- **The far side is a guess.** One photo shows one side. The rest is the near side
+  mirrored, or a flat colour, and the join between the two can show as a jagged
+  edge.
+- **Curves become straight.** An arm that sweeps down into a leg is a bar and a bar.
+- **Holes are painted on.** A woven back is a solid panel with a picture of holes.
+- **A moulded person is thin from the side**, because an outline has no depth in it.
+- **A busy backdrop.** With no cut-out there is no outline: parts are fitted to the
+  boxes alone, and a person or a fruit falls back to a few plain solids.
 - **No general subtraction.** Open vessels are a special case built in code
   (lesson seven); a hole through a part, a drawer, a window is not expressible.
-- **Faces, animals and clothes** do not reduce to a handful of solids, and the
-  article says so rather than letting a reader find out.
 
 ## Evaluating a prompt change
 
@@ -223,7 +387,19 @@ The front view of a blockout hides most of what is wrong with it. Before
 changing the prompt, run it against several photos and render the resulting
 spec from the front, the side, three-quarters and the top. A forty-line
 software rasteriser over `buildObjectMesh` is enough, and it needs no browser.
-Every lesson above was found that way, not by reading JSON.
+Every lesson above was found that way, not by reading JSON. Draw it from the
+photo's own viewpoint first, next to the photo, and then from behind: the skin makes the
+first look right whatever the shape is.
+
+Use objects whose right answer you know. Write a few as an `ObjectSpec`, render
+them from a corner, send the render, and score the answer by silhouette overlap
+from several sides. It turns "looks better" into a number and tells the model's
+mistakes from the builder's (lesson twelve). The number is harsh on thin parts, so
+look at the picture too. Save the raw answers: a change to the parser can then be
+replayed over all of them without spending a neuron.
+
+Run each photo more than once. Two runs of one chair on one prompt differed by
+more than most prompt changes did.
 
 ## The worker
 

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { MAX_TURNSTILE_TOKEN_LENGTH } from "@/modules/tools/domain/turnstile";
 
-import { MAX_HEIGHT_MM, MIN_HEIGHT_MM } from "../domain/constants";
+import { MAX_HEIGHT_MM, MIN_HEIGHT_MM, UPLOAD_EDGE } from "../domain/constants";
 import { MESH_DETAILS, MODEL_FORMATS } from "../types";
 
 export const modelFormatSchema = z.enum(MODEL_FORMATS);
@@ -30,6 +30,8 @@ export const modelSearchParamsSchema = z.object({
     format: modelFormatSchema.optional().catch(undefined),
 });
 
+const pictureSide = z.coerce.number().int().min(1).max(UPLOAD_EDGE).catch(UPLOAD_EDGE);
+
 /**
  * Payload of the `describeObject` server action, read out of a `FormData`.
  *
@@ -40,4 +42,12 @@ export const modelSearchParamsSchema = z.object({
 export const describeRequestSchema = z.object({
     token: z.string().min(1).max(MAX_TURNSTILE_TOKEN_LENGTH),
     image: z.instanceof(File),
+    /**
+     * The picture's own size, which its marks are measured against. Only a script
+     * sends a wrong one, and all it costs is the fit of that script's own model.
+     */
+    width: pictureSide,
+    height: pictureSide,
+    /** Whether the browser could cut the object out of its backdrop. */
+    outlined: z.literal("1").nullable().catch(null),
 });

@@ -572,9 +572,11 @@ function roundedSamples(half: number, radius: number, steps: number): number[] {
  * pushed. Points on a shared edge land at the same place from both faces,
  * which is what keeps the part closed.
  */
-function roundedBox(extents: HalfExtents, steps: number): Patch[] {
+function roundedBox(extents: HalfExtents, steps: number, taper: number): Patch[] {
     const halves = [extents.hx, extents.hy, extents.hz];
-    const radius = 0.35 * Math.min(...halves);
+    // Against the thin side for a board or a cushion, and against the long one
+    // for anything chunky: a third of a cube's half is a pebble, not a cube.
+    const radius = Math.min(0.35 * Math.min(...halves), 0.1 * Math.max(...halves));
     const samples = halves.map((half) => roundedSamples(half, radius, steps));
 
     // [normal axis, sign, u axis, v axis], with u × v pointing along the normal.
@@ -606,11 +608,15 @@ function roundedBox(extents: HalfExtents, steps: number): Patch[] {
                 const push = point.map((value, axis) => value - inner[axis]);
                 const length = Math.hypot(push[0], push[1], push[2]) || 1;
 
+                const height = inner[1] + (push[1] / length) * radius;
+                // Narrowed after rounding, so both faces at an edge agree.
+                const narrowed = 1 + (Math.max(0.05, taper) - 1) * ((height / extents.hy + 1) / 2);
+
                 pushVertex(
                     patch,
-                    inner[0] + (push[0] / length) * radius,
-                    inner[1] + (push[1] / length) * radius,
-                    inner[2] + (push[2] / length) * radius,
+                    (inner[0] + (push[0] / length) * radius) * narrowed,
+                    height,
+                    (inner[2] + (push[2] / length) * radius) * narrowed,
                 );
             }
         }
@@ -623,6 +629,58 @@ function roundedBox(extents: HalfExtents, steps: number): Patch[] {
                 const b = a + 1;
                 const c = a + columns + 1;
                 const d = a + columns;
+
+                patch.indices.push(a, b, c, a, c, d);
+            }
+        }
+
+        return patch;
+    });
+}
+
+/** How far a pillow's edges draw in between its corners, as a share of its half-width. */
+const PILLOW_DRAW = 0.07;
+
+/**
+ * A stuffed pillow: fat in the middle, thin at the seam, its corners left
+ * sticking out by edges that draw in between them.
+ *
+ * Built as two skins over one grid, meeting at the seam. It is stuffed along its
+ * thinnest direction, whichever that is, so the same shape is a cushion against a
+ * backrest and one lying on a seat.
+ */
+function cushion(extents: HalfExtents, steps: number): Patch[] {
+    const halves = [extents.hx, extents.hy, extents.hz];
+    const thin = halves.indexOf(Math.min(...halves));
+    // u × v points along the thin axis, which is what winds the front skin.
+    const [uAxis, vAxis] = [(thin + 1) % 3, (thin + 2) % 3];
+    // Closer together toward the seam, where the surface turns fastest.
+    const samples = Array.from({ length: steps * 2 + 1 }, (_, index) =>
+        Math.sin(((index / steps - 1) * Math.PI) / 2),
+    );
+
+    return ([1, -1] as const).map((side) => {
+        const patch = emptyPatch();
+
+        for (const v of samples) {
+            for (const u of samples) {
+                const point = [0, 0, 0];
+                const seam = Math.max(0, (1 - u ** 4) * (1 - v ** 4));
+
+                point[uAxis] = halves[uAxis] * u * (1 - PILLOW_DRAW * (1 - v * v));
+                point[vAxis] = halves[vAxis] * v * (1 - PILLOW_DRAW * (1 - u * u));
+                point[thin] = side * halves[thin] * Math.sqrt(seam);
+                pushVertex(patch, point[0], point[1], point[2]);
+            }
+        }
+
+        const columns = samples.length;
+
+        for (let row = 0; row < columns - 1; row += 1) {
+            for (let column = 0; column < columns - 1; column += 1) {
+                const corner = row * columns + column;
+                const quad = [corner, corner + 1, corner + columns + 1, corner + columns];
+                const [a, b, c, d] = side === 1 ? quad : quad.toReversed();
 
                 patch.indices.push(a, b, c, a, c, d);
             }
@@ -653,7 +711,9 @@ export function buildPrimitive(input: PrimitiveInput): Patch[] {
         case "box":
             return box(extents, input.taper);
         case "rounded_box":
-            return roundedBox(extents, Math.max(2, Math.round(arc / 3)));
+            return roundedBox(extents, Math.max(2, Math.round(arc / 3)), input.taper);
+        case "cushion":
+            return cushion(extents, Math.max(4, arc));
         case "cylinder": {
             const outline: ProfilePoint[] = [
                 [1, -extents.hy],

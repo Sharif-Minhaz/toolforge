@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { describeError, logEvent } from "@/modules/observability/domain/logger";
 
 import { srgbToLinear } from "../domain/glb";
-import type { Mesh } from "../types";
+import type { FinishedModel } from "../domain/photo-model";
 
 /**
  * The mesh itself, turning, rather than a picture of it.
@@ -28,7 +28,7 @@ import type { Mesh } from "../types";
  */
 
 type ModelPreviewProps = {
-    readonly mesh: Mesh;
+    readonly model: FinishedModel;
     readonly className?: string;
 };
 
@@ -38,6 +38,9 @@ const GROUND_SPAN_FACTOR = 3.2;
 
 /** Enough of the model to fit in frame with room to orbit. */
 const CAMERA_DISTANCE_FACTOR = 1.9;
+
+/** The same when it opens at the photo's angle, where nothing is known to be narrow. */
+const PHOTO_DISTANCE_FACTOR = 2.9;
 
 /**
  * Whether this browser will give the page a 3D context at all.
@@ -62,7 +65,7 @@ function canRenderWebGl(): boolean {
     }
 }
 
-export default function ModelPreview({ mesh, className }: ModelPreviewProps) {
+export default function ModelPreview({ model, className }: ModelPreviewProps) {
     const t = useTranslations("imageTo3d.workbench");
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -94,6 +97,7 @@ export default function ModelPreview({ mesh, className }: ModelPreviewProps) {
             return;
         }
 
+        const { mesh, picture, view } = model;
         const geometry = new THREE.BufferGeometry();
 
         // Positions, normals and indices are handed over as they are rather
@@ -111,8 +115,29 @@ export default function ModelPreview({ mesh, className }: ModelPreviewProps) {
         geometry.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
         geometry.computeBoundingSphere();
 
+        let texture: THREE.DataTexture | null = null;
+
+        if (picture !== null && mesh.uvs !== undefined) {
+            geometry.setAttribute("uv", new THREE.BufferAttribute(mesh.uvs, 2));
+            // Row by row from the top, which is how the mesh counts it, so this
+            // is the one kind of texture that needs no flipping.
+            texture = new THREE.DataTexture(
+                new Uint8Array(picture.data.buffer, picture.data.byteOffset, picture.data.length),
+                picture.width,
+                picture.height,
+            );
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.magFilter = THREE.LinearFilter;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.generateMipmaps = true;
+            texture.anisotropy = 4;
+            texture.needsUpdate = true;
+        }
+
         const material = new THREE.MeshStandardMaterial({
-            vertexColors: true,
+            // The picture is the colour; the vertices' own would be laid over it.
+            vertexColors: texture === null,
+            map: texture,
             metalness: 0,
             roughness: 0.7,
             // Every part is closed and wound outward, so a back face is only
@@ -120,16 +145,22 @@ export default function ModelPreview({ mesh, className }: ModelPreviewProps) {
             side: THREE.FrontSide,
         });
 
-        const model = new THREE.Mesh(geometry, material);
+        const solid = new THREE.Mesh(geometry, material);
         const scene = new THREE.Scene();
 
-        scene.add(model);
+        scene.add(solid);
         // Two lights, one soft and one directional. A blockout is only legible
         // through its shading — a flat ambient light turns a lathed body and a
         // cylinder into the same silhouette.
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x444455, 2.1));
+        // A photo was lit when it was taken, so a model wearing one gets mostly
+        // even light and only enough of the other to show which way it turns.
+        scene.add(
+            texture === null
+                ? new THREE.HemisphereLight(0xffffff, 0x444455, 2.1)
+                : new THREE.HemisphereLight(0xffffff, 0xb8b8c0, 2.7),
+        );
 
-        const key = new THREE.DirectionalLight(0xffffff, 2.4);
+        const key = new THREE.DirectionalLight(0xffffff, texture === null ? 2.4 : 0.8);
 
         key.position.set(-1, 1.4, 2);
         scene.add(key);
@@ -169,11 +200,18 @@ export default function ModelPreview({ mesh, className }: ModelPreviewProps) {
 
         const camera = new THREE.PerspectiveCamera(38, 1, radius / 100, radius * 60);
 
-        camera.position.set(
-            centre.x,
-            centre.y + radius * 0.45,
-            centre.z + radius * CAMERA_DISTANCE_FACTOR,
-        );
+        // Opened from where the photo was taken, so the first thing seen is the
+        // picture that was dropped in, and the rest is found by turning it.
+        const from =
+            view === null
+                ? new THREE.Vector3(0, 0.45, CAMERA_DISTANCE_FACTOR)
+                : new THREE.Vector3(
+                      Math.sin(view.yaw) * Math.cos(view.pitch),
+                      Math.sin(view.pitch),
+                      Math.cos(view.yaw) * Math.cos(view.pitch),
+                  ).multiplyScalar(PHOTO_DISTANCE_FACTOR);
+
+        camera.position.copy(from).multiplyScalar(radius).add(centre);
 
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.domElement.classList.add("size-full", "touch-none", "outline-none");
@@ -234,10 +272,11 @@ export default function ModelPreview({ mesh, className }: ModelPreviewProps) {
             groundMaterial.dispose();
             geometry.dispose();
             material.dispose();
+            texture?.dispose();
             renderer.dispose();
             renderer.domElement.remove();
         };
-    }, [mesh, supported]);
+    }, [model, supported]);
 
     if (!supported) {
         return (

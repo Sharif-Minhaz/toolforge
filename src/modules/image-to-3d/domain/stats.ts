@@ -1,5 +1,8 @@
 import type { MeshStats, ModelFormat } from "../types";
 
+/** What a photo comes to as a JPEG at `PICTURE_JPEG_QUALITY`, near enough. */
+const PICTURE_BYTES_PER_PIXEL = 0.16;
+
 /**
  * Roughly how large the download will be, for the line under the format picker.
  *
@@ -9,18 +12,33 @@ import type { MeshStats, ModelFormat } from "../types";
  * going in.
  */
 export function estimateBytes(stats: MeshStats, format: ModelFormat): number {
+    const picture = (stats.picturePixels ?? 0) * PICTURE_BYTES_PER_PIXEL;
+    const pictured = stats.picturePixels !== undefined;
+
     switch (format) {
         case "stl":
             return 84 + stats.triangles * 50;
         case "glb":
             // Six floats of attributes per vertex, three indices per triangle,
             // and a node, mesh and material of JSON per part.
-            return 512 + stats.vertices * 24 + stats.triangles * 12 + stats.parts * 400;
+            return (
+                512 +
+                stats.vertices * (pictured ? 32 : 24) +
+                stats.triangles * 12 +
+                stats.parts * 400 +
+                picture
+            );
         case "ply":
             return 512 + stats.vertices * 27 + stats.triangles * 13;
         case "obj":
             // Text, and the digits dominate: two lines per vertex at roughly
             // this width, plus a face line whose indices grow with the mesh.
-            return 512 + stats.vertices * 64 + stats.triangles * 30 + stats.parts * 120;
+            return (
+                512 +
+                stats.vertices * (pictured ? 86 : 64) +
+                stats.triangles * (pictured ? 48 : 30) +
+                stats.parts * 120 +
+                picture
+            );
     }
 }

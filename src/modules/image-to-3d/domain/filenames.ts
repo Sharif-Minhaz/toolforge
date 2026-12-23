@@ -16,7 +16,7 @@ export function modelFilename(stem: string, format: ModelFormat): string {
 }
 
 /**
- * The two names inside an OBJ archive.
+ * The names inside an OBJ archive.
  *
  * Fixed rather than derived from the reader's filename, because `mtllib` names
  * the library by exactly this string and has no quoting rule: a stem carrying a
@@ -24,7 +24,11 @@ export function modelFilename(stem: string, format: ModelFormat): string {
  * line into two filenames, and the colours are silently dropped by the
  * importer.
  */
-export const OBJ_ENTRY_NAMES = { obj: "model.obj", mtl: "model.mtl" } as const;
+export const OBJ_ENTRY_NAMES = {
+    obj: "model.obj",
+    mtl: "model.mtl",
+    picture: "model.jpg",
+} as const;
 
 /**
  * A part's own label in a file: its name, plus what the assembler made of it.

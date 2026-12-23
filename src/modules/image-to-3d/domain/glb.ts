@@ -15,6 +15,10 @@ const TARGET_ELEMENT_ARRAY_BUFFER = 34963;
 
 const MODE_TRIANGLES = 4;
 
+const FILTER_LINEAR = 9729;
+const FILTER_LINEAR_MIPMAP_LINEAR = 9987;
+const WRAP_CLAMP = 33071;
+
 /** Every chunk and every buffer view in a GLB starts on a four-byte boundary. */
 function padTo4(length: number): number {
     return (4 - (length % 4)) % 4;
@@ -81,8 +85,16 @@ export function srgbToLinear(channel: number): number {
  * than one grey lump with a vertex-colour layer its default material ignores.
  * Each part's vertices are contiguous in the mesh, so each gets its own
  * accessors and its indices are rebased to start at zero.
+ *
+ * A model wearing its photo carries it inside the file, once, with every
+ * material pointing at the same picture.
  */
-export function encodeGlb(mesh: Mesh, options: { generator: string; name: string }): Uint8Array {
+export function encodeGlb(
+    mesh: Mesh,
+    options: { generator: string; name: string; picture?: Uint8Array | null },
+): Uint8Array {
+    const { uvs } = mesh;
+    const picture = uvs === undefined ? null : (options.picture ?? null);
     const specs: BufferViewSpec[] = [];
     const accessors: Record<string, unknown>[] = [];
     const meshes: Record<string, unknown>[] = [];
@@ -152,16 +164,41 @@ export function encodeGlb(mesh: Mesh, options: { generator: string; name: string
         materials.push({
             name,
             pbrMetallicRoughness: {
-                baseColorFactor: [...group.color.map(srgbToLinear), 1],
+                // The factor multiplies the picture, so it is white under one.
+                ...(picture === null
+                    ? { baseColorFactor: [...group.color.map(srgbToLinear), 1] }
+                    : { baseColorTexture: { index: 0 } }),
                 metallicFactor: 0,
                 roughnessFactor: 0.7,
             },
         });
+
+        const attributes: Record<string, number> = {
+            POSITION: firstAccessor,
+            NORMAL: firstAccessor + 1,
+        };
+
+        if (picture !== null && uvs !== undefined) {
+            attributes.TEXCOORD_0 = accessors.length;
+            accessors.push({
+                bufferView: specs.length,
+                componentType: COMPONENT_FLOAT,
+                count: group.vertexCount,
+                type: "VEC2",
+            });
+            specs.push({
+                bytes: bytesOf(
+                    uvs.slice(group.firstVertex * 2, (group.firstVertex + group.vertexCount) * 2),
+                ),
+                target: TARGET_ARRAY_BUFFER,
+            });
+        }
+
         meshes.push({
             name,
             primitives: [
                 {
-                    attributes: { POSITION: firstAccessor, NORMAL: firstAccessor + 1 },
+                    attributes,
                     indices: firstAccessor + 2,
                     material: materials.length - 1,
                     mode: MODE_TRIANGLES,
@@ -172,6 +209,12 @@ export function encodeGlb(mesh: Mesh, options: { generator: string; name: string
         nodes.push({ name, mesh: meshes.length - 1 });
     });
 
+    const pictureView = specs.length;
+
+    if (picture !== null) {
+        specs.push({ bytes: picture });
+    }
+
     const { buffer, views } = packBuffer(specs);
 
     const gltf: Record<string, unknown> = {
@@ -181,6 +224,20 @@ export function encodeGlb(mesh: Mesh, options: { generator: string; name: string
         nodes,
         meshes,
         materials,
+        ...(picture === null
+            ? {}
+            : {
+                  images: [{ bufferView: pictureView, mimeType: "image/jpeg" }],
+                  samplers: [
+                      {
+                          magFilter: FILTER_LINEAR,
+                          minFilter: FILTER_LINEAR_MIPMAP_LINEAR,
+                          wrapS: WRAP_CLAMP,
+                          wrapT: WRAP_CLAMP,
+                      },
+                  ],
+                  textures: [{ source: 0, sampler: 0 }],
+              }),
         accessors,
         bufferViews: views,
         buffers: [{ byteLength: buffer.byteLength }],

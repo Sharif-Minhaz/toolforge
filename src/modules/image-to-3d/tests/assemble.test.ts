@@ -116,6 +116,54 @@ describe("placeParts", () => {
 
         expect(placeParts([left, right])).toHaveLength(2);
     });
+
+    test("does not mistake a rung for the other leg", () => {
+        // Same shape and nearer than a third of the leg's length, which is all
+        // the first version of the check asked. The stool lost two legs.
+        const leg = part({
+            shape: "cylinder",
+            size: [3, 62, 3],
+            position: [14, 31, 14],
+            mirror: true,
+        });
+        const rung = part({
+            shape: "cylinder",
+            axis: "x",
+            size: [30, 2, 2],
+            position: [0, 22, 16],
+        });
+
+        expect(placeParts([leg, rung])).toHaveLength(3);
+    });
+
+    test("points a spout out of a round body, and leaves an axle across a cart alone", () => {
+        const spout = part({
+            shape: "cylinder",
+            axis: "z",
+            size: [4, 7, 10],
+            position: [11, 11, 0],
+        });
+        const pot = part({ shape: "sphere", size: [24, 15, 16], position: [0, 8, 0] });
+        const cart = part({ size: [24, 15, 16], position: [0, 8, 0] });
+
+        expect(placeParts([pot, spout])[1].part).toMatchObject({ axis: "x", size: [10, 7, 4] });
+        expect(placeParts([cart, spout])[1].part).toMatchObject({ axis: "z", size: [4, 7, 10] });
+    });
+
+    test("puts a pair of wheels written on the centre line at the sides", () => {
+        const chassis = part({ size: [100, 15, 220], position: [0, 30, 0] });
+        const wheel = part({
+            shape: "cylinder",
+            axis: "x",
+            size: [20, 50, 50],
+            position: [0, 25, 80],
+            mirror: true,
+        });
+        const placed = placeParts([chassis, wheel]);
+
+        expect(placed).toHaveLength(3);
+        expect(placed[1].part.position).toEqual([50, 25, 80]);
+    });
 });
 
 describe("scaleMesh", () => {

@@ -17,6 +17,8 @@ export type ModelExportInput = {
     readonly stem: string;
     /** The reader's own clock, because a ZIP records local time with no offset. */
     readonly generatedAt: Date;
+    /** The JPEG the mesh's `uvs` point into. Without it every part is one colour. */
+    readonly picture?: Uint8Array | null;
 };
 
 /**
@@ -30,18 +32,26 @@ export type ModelExportInput = {
 export function buildModelBytes(input: ModelExportInput): Uint8Array {
     switch (input.format) {
         case "glb":
-            return encodeGlb(input.mesh, { generator: MODEL_GENERATOR, name: input.name });
+            return encodeGlb(input.mesh, {
+                generator: MODEL_GENERATOR,
+                name: input.name,
+                picture: input.picture,
+            });
         case "stl":
             return encodeStl(input.mesh, MODEL_GENERATOR);
         case "ply":
             return encodePly(input.mesh, MODEL_GENERATOR);
         case "obj":
-            return buildZipArchive(objArchiveEntries(input.mesh), input.generatedAt);
+            return buildZipArchive(objArchiveEntries(input.mesh, input.picture), input.generatedAt);
     }
 }
 
-export function objArchiveEntries(mesh: Mesh): readonly ArchiveEntry[] {
+export function objArchiveEntries(
+    mesh: Mesh,
+    picture?: Uint8Array | null,
+): readonly ArchiveEntry[] {
     const encoder = new TextEncoder();
+    const pictured = picture != null && mesh.uvs !== undefined;
 
     return [
         {
@@ -50,7 +60,11 @@ export function objArchiveEntries(mesh: Mesh): readonly ArchiveEntry[] {
                 encodeObj(mesh, { mtlName: OBJ_ENTRY_NAMES.mtl, comment: MODEL_GENERATOR }),
             ),
         },
-        { name: OBJ_ENTRY_NAMES.mtl, bytes: encoder.encode(encodeMtl(mesh)) },
+        {
+            name: OBJ_ENTRY_NAMES.mtl,
+            bytes: encoder.encode(encodeMtl(mesh, pictured ? OBJ_ENTRY_NAMES.picture : null)),
+        },
+        ...(pictured ? [{ name: OBJ_ENTRY_NAMES.picture, bytes: picture }] : []),
     ];
 }
 

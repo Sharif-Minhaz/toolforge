@@ -34,7 +34,7 @@ import {
  * article says plainly what overlapping shells mean for a print.
  */
 
-const CENTIMETRES_TO_MILLIMETRES = 10;
+export const CENTIMETRES_TO_MILLIMETRES = 10;
 
 /**
  * A mirrored part on the centre line would land on itself and double every
@@ -45,10 +45,13 @@ const CENTRE_LINE_SHARE = 0.25;
 
 /**
  * The model sometimes describes both sides of a pair *and* marks one mirrored.
- * A copy whose centre lands within this share of its size of an existing part
- * of the same shape is that duplicate, and is dropped.
+ * A copy that lands within this share of its own extent, on every axis, of a
+ * part of the same shape and about the same size is that duplicate, and is
+ * dropped. The slack is for thin parts, whose own width is less than the
+ * model's error in placing them.
  */
 const DUPLICATE_SHARE = 0.3;
+const DUPLICATE_SLACK = 0.1;
 
 type PlacedPart = {
     readonly part: ObjectPart;
@@ -154,6 +157,7 @@ function bodyReach(body: ObjectPart, height: number, ux: number, uz: number): nu
     switch (body.shape) {
         case "box":
         case "rounded_box":
+        case "cushion":
             return Math.min(
                 Math.abs(ux) > 1e-9 ? hx / Math.abs(ux) : Infinity,
                 Math.abs(uz) > 1e-9 ? hz / Math.abs(uz) : Infinity,
@@ -195,6 +199,25 @@ function findBody(ring: ObjectPart, parts: readonly ObjectPart[]): ObjectPart | 
 }
 
 /**
+ * A ring's box once its hole faces across the direction to the body.
+ *
+ * Usually the box turns with the axis. But the model gets the box right more
+ * often than the axis: a mug handle came back 6 out, 8 tall and 2 deep — a
+ * handle's own box — with the axis named wrongly, and turning that made a
+ * handle 6 deep that barely left the wall. So a box that is already thinner
+ * across than outward is kept as it is.
+ */
+function turnedSize([sx, sy, sz]: Vector3, axis: PartAxis, sideways: "x" | "z"): Vector3 {
+    if (axis === "y") {
+        return sideways === "x" ? [sx, sz, sy] : [sy, sx, sz];
+    }
+
+    const alreadyTurned = sideways === "x" ? sx > sz : sz > sx;
+
+    return alreadyTurned ? [sx, sy, sz] : [sz, sy, sx];
+}
+
+/**
  * Turns a ring beside a body into a handle on it.
  *
  * The model describes a mug handle as a whole ring and centres it roughly on
@@ -233,11 +256,13 @@ function attachRing(ring: ObjectPart, parts: readonly ObjectPart[]): AttachedPar
     if (ring.axis === sideways || ring.axis === "y") {
         const [sx, sy, sz] = ring.size;
         const axis: PartAxis = sideways === "x" ? "z" : "x";
-        // The ring's width was measured across the direction it now faces.
-        const size: Vector3 =
-            ring.axis === "y" ? (sideways === "x" ? [sx, sz, sy] : [sy, sx, sz]) : [sz, sy, sx];
 
-        part = { ...ring, axis, size, tilt: [0, 0, 0] };
+        part = {
+            ...ring,
+            axis,
+            size: turnedSize([sx, sy, sz], ring.axis, sideways),
+            tilt: [0, 0, 0],
+        };
     }
 
     const extents = localExtents(part.size, part.axis);
@@ -273,24 +298,120 @@ function attachRing(ring: ObjectPart, parts: readonly ObjectPart[]): AttachedPar
     };
 }
 
+/**
+ * Compared axis by axis and by size, not by distance alone. Measured against its
+ * longest side, a stool's leg reached far enough to call the rung beside it a
+ * copy, and the stool was built with two legs missing.
+ */
 function isDuplicateOfExisting(copy: ObjectPart, parts: readonly ObjectPart[]): boolean {
     const [x, y, z] = copy.position;
-    const reach = Math.max(...copy.size) * DUPLICATE_SHARE;
+    const slack = Math.max(...copy.size) * DUPLICATE_SLACK;
 
-    return parts.some(
-        (other) =>
-            other !== copy &&
-            other.shape === copy.shape &&
-            Math.hypot(other.position[0] + x, other.position[1] - y, other.position[2] - z) <=
-                reach,
-    );
+    return parts.some((other) => {
+        if (other === copy || other.shape !== copy.shape) {
+            return false;
+        }
+
+        const offsets = [other.position[0] + x, other.position[1] - y, other.position[2] - z];
+
+        return copy.size.every((extent, axis) => {
+            const ratio = other.size[axis] / extent;
+
+            return (
+                Math.abs(offsets[axis]) <= Math.max(extent * DUPLICATE_SHARE, slack) &&
+                ratio >= 0.5 &&
+                ratio <= 2
+            );
+        });
+    });
+}
+
+function onCentreLine(part: ObjectPart): boolean {
+    return Math.abs(part.position[0]) < part.size[0] * CENTRE_LINE_SHARE;
 }
 
 /**
- * Every part — rings attached to the body they belong to — plus a mirrored
- * copy of each one that asked for it and needs it.
+ * Moves a pair of wheels off the centre line and out to the sides.
+ *
+ * Asked for the +x wheel of a truck, the model wrote `mirror: true` and x = 0 on all
+ * six live runs: one wheel, hidden under the middle. A wheel whose axle runs
+ * left to right and which is one of a pair has only one place to be — the side
+ * of the body above it — so it is put there. Anything else marked mirrored on the
+ * centre line is a single part marked wrongly, and stays where it is.
  */
-export function placeParts(parts: readonly ObjectPart[]): PlacedPart[] {
+export function spreadWheels(part: ObjectPart, parts: readonly ObjectPart[]): ObjectPart {
+    const isWheel =
+        (part.shape === "cylinder" || part.shape === "torus") &&
+        part.axis === "x" &&
+        part.size[0] < Math.min(part.size[1], part.size[2]);
+
+    if (!isWheel || !part.mirror || !onCentreLine(part)) {
+        return part;
+    }
+
+    const [, y, z] = part.position;
+    const reaches = parts
+        .filter(
+            (other) =>
+                !other.mirror &&
+                other.size[0] > part.size[0] * 2 &&
+                Math.abs(other.position[2] - z) <= other.size[2] / 2 &&
+                Math.abs(other.position[1] - y) <= (other.size[1] + part.size[1]) / 2,
+        )
+        .map((other) => Math.abs(other.position[0]) + other.size[0] / 2);
+
+    return reaches.length === 0 ? part : { ...part, position: [Math.max(...reaches), y, z] };
+}
+
+/** A round body this many times a tube's volume is what the tube sticks out of. */
+const SPOUT_BODY_RATIO = 8;
+
+/**
+ * Turns a tube lying along a round body's side until it points out of it.
+ *
+ * A teapot's spout came back beside the body on x with its axis along z, on four
+ * runs of six — a pipe glued on sideways. It is the mistake `attachRing`
+ * corrects for handles, in a shape with no ring. Only a tube longer than it is
+ * thick, against a much larger round body: a wheel is a disc, and a cart is a box.
+ */
+export function pointOutward(part: ObjectPart, parts: readonly ObjectPart[]): ObjectPart {
+    const isTube = part.shape === "cylinder" || part.shape === "cone" || part.shape === "capsule";
+
+    if (!isTube || part.axis === "y" || part.tilt.some((degrees) => degrees !== 0)) {
+        return part;
+    }
+
+    const [sx, sy, sz] = part.size;
+    const [length, across] = part.axis === "x" ? [sx, sz] : [sz, sx];
+    const body = findBody(part, parts);
+
+    if (
+        body === null ||
+        length <= Math.max(across, sy) ||
+        !["cylinder", "lathe", "sphere"].includes(body.shape) ||
+        body.size[0] * body.size[1] * body.size[2] < sx * sy * sz * SPOUT_BODY_RATIO
+    ) {
+        return part;
+    }
+
+    const dx = Math.abs(part.position[0] - body.position[0]);
+    const dz = Math.abs(part.position[2] - body.position[2]);
+    const [beside, lengthways, reach] =
+        part.axis === "x" ? [dz, dx, body.size[2] / 2] : [dx, dz, body.size[0] / 2];
+
+    // Out at the side, and level with the body's middle the way it now runs.
+    return beside >= reach * 0.6 && lengthways <= beside * 0.6
+        ? { ...part, axis: part.axis === "x" ? "z" : "x", size: [sz, sy, sx] }
+        : part;
+}
+
+/**
+ * Every part — rings attached to the body they belong to, spouts pointed out of
+ * it, wheels put at the sides — plus a mirrored copy of each one that asked for
+ * it and needs it.
+ */
+export function placeParts(source: readonly ObjectPart[]): PlacedPart[] {
+    const parts = source.map((part) => pointOutward(spreadWheels(part, source), source));
     const attached = parts.map((part) => attachRing(part, parts));
     const moved = attached.map((entry) => entry.part);
     const placed: PlacedPart[] = [];
@@ -298,9 +419,7 @@ export function placeParts(parts: readonly ObjectPart[]): PlacedPart[] {
     for (const { part, half } of attached) {
         placed.push({ part, mirrored: false, half });
 
-        const onCentreLine = Math.abs(part.position[0]) < part.size[0] * CENTRE_LINE_SHARE;
-
-        if (part.mirror && !onCentreLine && !isDuplicateOfExisting(part, moved)) {
+        if (part.mirror && !onCentreLine(part) && !isDuplicateOfExisting(part, moved)) {
             placed.push({ part, mirrored: true, half });
         }
     }
@@ -387,6 +506,8 @@ function buildPart({ part, mirrored, half }: PlacedPart, detail: MeshDetail): Bu
 export type BuiltObject = {
     readonly mesh: Mesh;
     readonly stats: MeshStats;
+    /** Centimetres added to the parts' own coordinates to ground and centre them. */
+    readonly shift: Vector3;
 };
 
 /**
@@ -425,7 +546,7 @@ export function buildObjectMesh(spec: ObjectSpec, detail: MeshDetail): BuiltObje
     }
 
     // Grounded on the lowest point and centred across the footprint.
-    const shift = [-(min[0] + max[0]) / 2, -min[1], -(min[2] + max[2]) / 2];
+    const shift: Vector3 = [-(min[0] + max[0]) / 2, -min[1], -(min[2] + max[2]) / 2];
     const positions = new Float32Array(vertexCount * 3);
     const normals = new Float32Array(vertexCount * 3);
     const colors = new Uint8Array(vertexCount * 3);
@@ -479,6 +600,7 @@ export function buildObjectMesh(spec: ObjectSpec, detail: MeshDetail): BuiltObje
     return {
         mesh: { positions, normals, colors, indices, groups },
         stats: { vertices: vertexCount, triangles: indexCount / 3, parts: groups.length },
+        shift,
     };
 }
 

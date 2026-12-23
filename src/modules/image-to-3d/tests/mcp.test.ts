@@ -50,6 +50,25 @@ describe("toolforge_image_to_3d_build", () => {
         expect(outcome.ok && (outcome.data as { heightMm: number }).heightMm).toBe(60);
     });
 
+    test("takes a piece by its two ends", async () => {
+        const outcome = await imageTo3dBuildTool.run({
+            parts: [
+                {
+                    name: "leaning post",
+                    shape: "bar",
+                    from: [0, 0, 0],
+                    to: [0, 40, -30],
+                    width: 0.1,
+                    thickness: 0.1,
+                },
+            ],
+        });
+
+        expect(outcome.ok).toBe(true);
+        // 40 cm up, whatever the 50 cm length: it leans rather than stands.
+        expect(outcome.ok && (outcome.data as { heightMm: number }).heightMm).toBe(401);
+    });
+
     test("refuses, by name, a description with nothing buildable in it", async () => {
         const outcome = await imageTo3dBuildTool.run({
             parts: [{ name: "x", shape: "teapot", size: [1, 1, 1], position: [0, 0, 0] }],

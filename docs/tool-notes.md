@@ -634,13 +634,14 @@ background of your own are untouched and never touch the network at all.
 
 `/tools/image-to-3d`
 
-Turns a photo of one object into a 3D model of it. A vision model on Workers AI (`gemma-4-26b-a4b-it`, behind a Turnstile check and a daily counter) describes the object as named, coloured primitives — boxes, cylinders, spheres, rings and lathed profiles — and the tab builds them into closed solids and downloads GLB (one named, coloured node per part, metres per the glTF specification), OBJ + MTL zipped, STL or PLY. Height, smoothness and format never cost a second call. The build half is also an MCP tool.
+Turns a photo of one object into a 3D model that wears the photo. A vision model on Workers AI (`gemma-4-26b-a4b-it`, behind a Turnstile check and a daily counter) describes the object as named primitives and then marks where each one is in the picture; the tab solves for the camera, moves the parts to fit, paints the photo on, and downloads GLB (one named node per part, the photo inside, metres per the glTF specification), OBJ + MTL + JPEG zipped, STL or PLY. People, animals and food are moulded from their outline instead. Height, smoothness and format never cost a second call. The build half is also an MCP tool.
 
 The **Image to 3D Model** reads a photo the way a person blocking out a game prop would. A
 vision model — `@cf/google/gemma-4-26b-a4b-it` on Cloudflare Workers AI, reached through a
 thin worker that only checks a key and pins the model — is asked for the object as primitives:
 boxes, rounded boxes, cylinders, cones, spheres, capsules, rings and lathed profiles, each with a
-world-aligned size in centimetres, a centre, the axis it points along, a colour and a name. The
+world-aligned size in centimetres, a centre, the axis it points along, a colour and a name. Legs,
+armrests, rails and anything that leans are asked for by their two ends instead. The
 prompt and the strict JSON schema live in `src/modules/image-to-3d/domain/describe-request.ts`, not
 in the worker, so they are versioned and tested with the parser that reads the answer. The browser
 sends a 768 px JPEG behind a Turnstile challenge; two daily counters in `service_quota` under
@@ -648,14 +649,17 @@ sends a 768 px JPEG behind a Turnstile challenge; two daily counters in `service
 once — from spending the free Workers AI allowance the site's other AI tools share. It **fails
 closed** (`IMAGE_TO_3D_API`, `IMAGE_TO_3D_API_KEY`, `IMAGE_TO_3D_IP_SALT`).
 
-Only the description crosses back. The mesh is built in the tab from it, so height, smoothness and
-format are free to change. Every primitive is a closed solid facing outward — checked rather than
+Only the description and the marks cross back. The mesh is built in the tab from them and the photo, so
+height, smoothness and format are free to change. The object is cut out of a plain backdrop by a flood
+fill, the camera and the parts are solved together against the marks and the outline, and the photo is
+projected on. A photo that cannot be cut out, or that nothing fits, still gets its parts as described,
+one flat colour each. Every primitive is a closed solid facing outward — checked rather than
 claimed, by counting every directed edge by _position_ and demanding each is answered from the other
-side, plus the signed volume, for every shape on every axis at every smoothness. Two things the
+side, plus the signed volume, for every shape on every axis at every smoothness. Three things the
 model is bad at are done in code instead: an open vessel is one part with `hollow: true`, built as a
-wall and floor with its own inside colour, and a ring beside a body becomes a half-ring handle set
-into its wall. Parts overlap rather than being unioned, which slicers accept as they are. The result is a blockout — the right
-silhouette, proportions and colours — not a scan, and the article says so.
+wall and floor with its own inside colour, a ring beside a body becomes a half-ring handle set
+into its wall, and a leg or a rail that stops just short of what it holds is joined to it. Parts overlap rather than being unioned, which slicers accept as they are. The result is close
+from where the photo was taken and a guess from behind, and the article says so.
 
 Its four writers are its own (`src/modules/image-to-3d/domain/{glb,obj,ply,stl}.ts`) and every one
 of them is read back by three.js's `GLTFLoader`, `OBJLoader` + `MTLLoader`, `PLYLoader` and

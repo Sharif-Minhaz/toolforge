@@ -7,10 +7,27 @@ import {
     MAX_PROFILE_POINTS,
     MIN_PART_CM,
 } from "../domain/constants";
+import { pointOutward, spreadWheels } from "../domain/assemble";
 import {
+    joinBars,
+    mergePairs,
+    crossTopRails,
+    faceFront,
+    levelArmrests,
+    narrowRails,
+    placeBar,
+    standPanels,
+    type Bar,
+    type ObjectPieces,
+    type ReadPiece,
+} from "../domain/bars";
+import {
+    BAR_SECTIONS,
     PART_AXES,
     PART_SHAPES,
+    type BarSection,
     type ObjectPart,
+    OBJECT_KINDS,
     type ObjectSpec,
     type PartShape,
     type Vector3,
@@ -56,8 +73,33 @@ const rawPartSchema = z.object({
     mirror: z.boolean().catch(false),
 });
 
+/** A piece given by its two ends. See `domain/bars.ts` for why. */
+const rawBarSchema = z.object({
+    name: z.string(),
+    shape: z.literal("bar"),
+    section: z.enum(BAR_SECTIONS).catch("square"),
+    from: vector3Schema,
+    to: vector3Schema,
+    width: finite,
+    thickness: finite,
+    taper: finite.catch(1),
+    color: z
+        .string()
+        .regex(/^#[0-9a-f]{6}$/i)
+        .catch("#9ca3af"),
+    mirror: z.boolean().catch(false),
+});
+
+const SECTION_SHAPES: Record<BarSection, PartShape> = {
+    square: "box",
+    eased: "rounded_box",
+    round: "cylinder",
+    soft: "cushion",
+};
+
 const rawSpecSchema = z.object({
     name: z.string().catch(""),
+    kind: z.enum(OBJECT_KINDS).catch("built"),
     height_cm: finite.catch(0),
     parts: z.array(z.unknown()),
 });
@@ -131,22 +173,70 @@ function cleanProfile(
     return heights[0] > heights[heights.length - 1] ? points.toReversed() : points;
 }
 
-function readPart(raw: unknown, index: number): ObjectPart | null {
-    const parsed = rawPartSchema.safeParse(raw);
+function boundSize(size: Vector3): Vector3 {
+    const bound = (value: number) => clamp(Math.abs(value), MIN_PART_CM, MAX_EXTENT_CM);
+
+    return [bound(size[0]), bound(size[1]), bound(size[2])];
+}
+
+function boundPosition(position: Vector3): Vector3 {
+    const bound = (value: number) => clamp(value, -MAX_EXTENT_CM, MAX_EXTENT_CM);
+
+    return [bound(position[0]), bound(position[1]), bound(position[2])];
+}
+
+function readBar(raw: unknown, index: number): ReadPiece | null {
+    const parsed = rawBarSchema.safeParse(raw);
 
     if (!parsed.success) {
         return null;
     }
 
+    const { name, section, taper, mirror } = parsed.data;
+    const [width, thickness] = boundSize([parsed.data.width, parsed.data.thickness, 1]);
+    const bar: Bar = {
+        from: boundPosition(parsed.data.from),
+        to: boundPosition(parsed.data.to),
+        width,
+        thickness,
+    };
+    const placed = placeBar(bar);
+
+    if (placed === null) {
+        return null;
+    }
+
+    const color = hexToRgb(parsed.data.color);
+
+    return {
+        bar,
+        part: {
+            name: cleanName(name, `part ${index + 1}`),
+            shape: SECTION_SHAPES[section],
+            ...placed,
+            taper: clamp(taper, 0, 1),
+            profile: [],
+            color,
+            hollow: false,
+            innerColor: color,
+            mirror,
+        },
+    };
+}
+
+function readPart(raw: unknown, index: number): ReadPiece | null {
+    const parsed = rawPartSchema.safeParse(raw);
+
+    if (!parsed.success) {
+        return readBar(raw, index);
+    }
+
     const part = parsed.data;
-    const size = part.size.map((value) =>
-        clamp(Math.abs(value), MIN_PART_CM, MAX_EXTENT_CM),
-    ) as unknown as Vector3;
-    const position = part.position.map((value) =>
-        clamp(value, -MAX_EXTENT_CM, MAX_EXTENT_CM),
-    ) as unknown as Vector3;
+    const size = boundSize(part.size);
+    const position = boundPosition(part.position);
     // Degrees, folded into one turn: a model that writes 450 means 90.
-    const tilt = part.tilt.map((value) => ((value % 360) + 360) % 360) as unknown as Vector3;
+    const fold = (degrees: number) => ((degrees % 360) + 360) % 360;
+    const tilt: Vector3 = [fold(part.tilt[0]), fold(part.tilt[1]), fold(part.tilt[2])];
 
     let shape = part.shape;
     let profile: readonly (readonly [number, number])[] = [];
@@ -166,18 +256,21 @@ function readPart(raw: unknown, index: number): ObjectPart | null {
     const color = hexToRgb(part.color);
 
     return {
-        name: cleanName(part.name, `part ${index + 1}`),
-        shape,
-        axis: part.axis,
-        size,
-        position,
-        tilt,
-        taper: clamp(part.taper, 0, 1),
-        color,
-        // Both the profile and the flag: hollowing may shed a closing point.
-        ...hollowed(part.hollow, shape, profile),
-        innerColor: part.inner_color ? hexToRgb(part.inner_color) : color,
-        mirror: part.mirror,
+        bar: null,
+        part: {
+            name: cleanName(part.name, `part ${index + 1}`),
+            shape,
+            axis: part.axis,
+            size,
+            position,
+            tilt,
+            taper: clamp(part.taper, 0, 1),
+            color,
+            // Both the profile and the flag: hollowing may shed a closing point.
+            ...hollowed(part.hollow, shape, profile),
+            innerColor: part.inner_color ? hexToRgb(part.inner_color) : color,
+            mirror: part.mirror,
+        },
     };
 }
 
@@ -336,11 +429,15 @@ function sameRgb(a: Vector3, b: Vector3): boolean {
     return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 }
 
-export type ParsedObjectSpec =
-    | { readonly ok: true; readonly spec: ObjectSpec }
+export type ParsedObjectPieces =
+    | { readonly ok: true; readonly object: ObjectPieces }
     | { readonly ok: false; readonly reason: "unreadable_response" | "no_object" };
 
-export function parseObjectSpec(content: string): ParsedObjectSpec {
+/**
+ * The first half of reading an answer: bounded pieces, bars still bars, each
+ * left/right pair written once. What the photo fit works on.
+ */
+export function readObjectPieces(content: string): ParsedObjectPieces {
     let json: unknown;
 
     try {
@@ -355,23 +452,64 @@ export function parseObjectSpec(content: string): ParsedObjectSpec {
         return { ok: false, reason: "unreadable_response" };
     }
 
-    const parts = tidyVessels(
-        parsed.data.parts
-            .slice(0, MAX_PARTS)
-            .map(readPart)
-            .filter((part): part is ObjectPart => part !== null),
+    const pieces = levelArmrests(
+        crossTopRails(
+            narrowRails(
+                parsed.data.parts
+                    .slice(0, MAX_PARTS)
+                    .map(readPart)
+                    .filter((piece): piece is ReadPiece => piece !== null),
+            ),
+        ),
     );
 
-    if (parts.length === 0) {
+    if (pieces.length === 0) {
         return { ok: false, reason: "no_object" };
     }
 
     return {
         ok: true,
-        spec: {
+        object: {
             name: cleanName(parsed.data.name.replaceAll("_", " "), "object"),
+            kind: parsed.data.kind,
             heightCm: clamp(Math.abs(parsed.data.height_cm), 0, MAX_EXTENT_CM),
-            parts,
+            pieces: settleParts(faceFront(mergePairs(standPanels(pieces)))),
         },
     };
+}
+
+/** Wheels out to the sides and spouts turned outward, before anything is measured against them. */
+function settleParts(pieces: readonly ReadPiece[]): ReadPiece[] {
+    const parts = pieces.map(({ part }) => part);
+
+    return pieces.map((piece) =>
+        piece.bar === null
+            ? { bar: null, part: pointOutward(spreadWheels(piece.part, parts), parts) }
+            : piece,
+    );
+}
+
+/** The second half: joints closed, vessels opened, and bars turned into parts. */
+export function finishObjectSpec({
+    name,
+    heightCm,
+    pieces,
+}: Omit<ObjectPieces, "kind">): ObjectSpec {
+    return { name, heightCm, parts: tidyVessels(joinBars(pieces)) };
+}
+
+export type ParsedObjectSpec =
+    | { readonly ok: true; readonly spec: ObjectSpec }
+    | { readonly ok: false; readonly reason: "unreadable_response" | "no_object" };
+
+export function parseObjectSpec(content: string): ParsedObjectSpec {
+    const read = readObjectPieces(content);
+
+    if (!read.ok) {
+        return read;
+    }
+
+    const spec = finishObjectSpec(read.object);
+
+    return spec.parts.length === 0 ? { ok: false, reason: "no_object" } : { ok: true, spec };
 }

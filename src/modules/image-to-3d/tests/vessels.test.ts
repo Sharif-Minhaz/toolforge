@@ -193,6 +193,15 @@ describe("a handle", () => {
 
         expect(placed.half).toBeNull();
     });
+
+    test("keeps a handle's own box when only its axis was named wrongly", () => {
+        // 6 out, 8 tall, 2 deep is a handle seen from the front; the live run
+        // that sent it said `axis: x`.
+        const body = part({ shape: "cylinder", size: [8, 10, 8], position: [0, 5, 0] });
+        const handle = part({ shape: "torus", axis: "x", size: [6, 8, 2], position: [4, 5, 0] });
+
+        expect(placeParts([body, handle])[1].part).toMatchObject({ axis: "z", size: [6, 8, 2] });
+    });
 });
 
 describe("tidyVessels", () => {

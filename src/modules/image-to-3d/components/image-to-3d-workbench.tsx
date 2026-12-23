@@ -35,28 +35,32 @@ import { toFilenameStem } from "@/modules/tools/domain/filenames";
 import { isDecodableImageType } from "@/modules/tools/domain/image-file";
 
 import { describeObject } from "../actions/describe-object";
-import { buildObjectMesh, meshHeight, scaleMesh } from "../domain/assemble";
+import { meshHeight, scaleMesh } from "../domain/assemble";
 import {
     GENERATION_LIMIT_PER_ADDRESS,
+    HEIGHT_FORM_FIELD,
     IMAGE_ACCEPT_ATTRIBUTE,
     IMAGE_FORM_FIELD,
     MAX_HEIGHT_MM,
     MAX_SOURCE_BYTES,
     MIN_HEIGHT_MM,
+    OUTLINED_FORM_FIELD,
     TOKEN_FORM_FIELD,
     TURNSTILE_ACTION,
+    WIDTH_FORM_FIELD,
 } from "../domain/constants";
+import { cutOut } from "../domain/cut-out";
 import { buildModelDownload } from "../domain/export";
 import { checkUploadImage } from "../domain/generation";
+import { finishModel, prepareModel, type PreparedModel } from "../domain/photo-model";
 import { estimateBytes } from "../domain/stats";
-import { prepareUpload } from "../domain/upload-image";
+import { encodePicture, prepareUpload } from "../domain/upload-image";
 import type {
     GenerationFailureReason,
     MeshDetail,
     MeshGroup,
     ModelFormat,
     ModelOptions,
-    ObjectSpec,
 } from "../types";
 import { ModelOptionsPanel } from "./model-options";
 import { ModelSpinner } from "./model-spinner";
@@ -95,7 +99,7 @@ type PickedImage = {
 
 type GeneratedModel = {
     readonly pickedId: number;
-    readonly spec: ObjectSpec;
+    readonly prepared: PreparedModel;
 };
 
 type ImageTo3dWorkbenchProps = {
@@ -187,14 +191,16 @@ export function ImageTo3dWorkbench({
 
     // Only a result for the picture on screen counts; a new pick hides the old
     // model rather than captioning it with the wrong photograph.
-    const spec = generated !== null && generated.pickedId === picked?.id ? generated.spec : null;
+    const prepared =
+        generated !== null && generated.pickedId === picked?.id ? generated.prepared : null;
+    const spec = prepared?.spec ?? null;
 
     // Rebuilt for the detail setting only. The height is a uniform scale applied
     // at download, so dragging it never tears down the preview the reader has
     // just finished orbiting.
     const built = useMemo(
-        () => (spec === null ? null : buildObjectMesh(spec, detail)),
-        [spec, detail],
+        () => (prepared === null ? null : finishModel(prepared, detail)),
+        [prepared, detail],
     );
     const naturalHeight = built === null ? null : clampHeight(meshHeight(built.mesh));
     const height = heightOverride ?? naturalHeight ?? MIN_HEIGHT_MM;
@@ -286,7 +292,8 @@ export function ImageTo3dWorkbench({
                 return;
             }
 
-            const checked = checkUploadImage({ type: upload.type, size: upload.size });
+            const { blob, photo } = upload;
+            const checked = checkUploadImage({ type: blob.type, size: blob.size });
 
             if (!checked.ok) {
                 setFailure(checked.reason);
@@ -294,10 +301,19 @@ export function ImageTo3dWorkbench({
                 return;
             }
 
+            // Before the request, because a body that will be moulded from its
+            // outline does not need the second question asked about it.
+            const outline = cutOut(photo);
             const body = new FormData();
 
-            body.set(IMAGE_FORM_FIELD, upload, "upload.jpg");
+            body.set(IMAGE_FORM_FIELD, blob, "upload.jpg");
             body.set(TOKEN_FORM_FIELD, token);
+            body.set(WIDTH_FORM_FIELD, String(photo.width));
+            body.set(HEIGHT_FORM_FIELD, String(photo.height));
+
+            if (outline !== null) {
+                body.set(OUTLINED_FORM_FIELD, "1");
+            }
 
             const result = await describeObject(body);
 
@@ -308,7 +324,12 @@ export function ImageTo3dWorkbench({
                 return;
             }
 
-            setGenerated({ pickedId: current.id, spec: result.spec });
+            const { object, marks } = result;
+
+            setGenerated({
+                pickedId: current.id,
+                prepared: prepareModel({ object, marks, photo, outline }),
+            });
             setHeightOverride(null);
         } catch (caught) {
             setFailure("upstream_unavailable");
@@ -334,7 +355,7 @@ export function ImageTo3dWorkbench({
         }
     }
 
-    function download() {
+    async function download() {
         if (built === null || spec === null || picked === null || downloading) {
             return;
         }
@@ -342,6 +363,7 @@ export function ImageTo3dWorkbench({
         setDownloading(true);
 
         try {
+            const wearsPicture = format === "glb" || format === "obj";
             const file = buildModelDownload({
                 mesh: scaleMesh(built.mesh, height),
                 format,
@@ -351,6 +373,10 @@ export function ImageTo3dWorkbench({
                 // offset, so this is the value that reads correctly in the file
                 // manager that opens it.
                 generatedAt: new Date(),
+                picture:
+                    built.picture !== null && wearsPicture
+                        ? await encodePicture(built.picture)
+                        : null,
             });
 
             saveBlob(file);
@@ -572,7 +598,7 @@ export function ImageTo3dWorkbench({
                             <figure className="flex min-w-0 flex-col gap-1.5">
                                 <ModelPreview
                                     key={generated?.pickedId}
-                                    mesh={built.mesh}
+                                    model={built}
                                     className="aspect-4/3 w-full"
                                 />
                                 <figcaption className="text-muted-foreground text-[0.6875rem] leading-[1.4]">
@@ -613,7 +639,9 @@ export function ImageTo3dWorkbench({
                                     ))}
                                 </ul>
                                 <p className="text-muted-foreground text-[0.6875rem] leading-[1.4]">
-                                    {t("partsNote")}
+                                    {built.mesh.groups[0].shape === "moulded"
+                                        ? t("mouldedNote")
+                                        : t("partsNote")}
                                 </p>
                             </div>
                         </div>
@@ -643,7 +671,7 @@ export function ImageTo3dWorkbench({
 
                         <Button
                             variant="outline"
-                            onClick={download}
+                            onClick={() => void download()}
                             disabled={built === null || downloading || generating}
                             className="shrink-0"
                         >
