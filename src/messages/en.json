@@ -7190,6 +7190,7 @@
             "partsTitle": "What the {name} is made of",
             "partsNote": "Names are the model's own, in English. Each part is a separate, named object in the GLB and OBJ.",
             "mouldedNote": "Rounded out from its outline in the photo, so it is one solid. The far side is a guess: a photo shows only one.",
+            "straightOnNote": "The photo was taken from straight on, so the thickness of each part is an estimate.",
             "mirroredPart": "{name} (mirrored)",
             "statsHeight": "{height, number} mm tall",
             "statsTriangles": "{count, number} triangles",
@@ -7225,7 +7226,8 @@
             "capsuleName": "Capsule",
             "torusName": "Ring",
             "latheName": "Turned shape",
-            "mouldedName": "Moulded shape"
+            "mouldedName": "Moulded shape",
+            "cutName": "Cut-out shape"
         },
         "formats": {
             "glbName": "GLB",
@@ -7266,14 +7268,14 @@
         "article": {
             "understanding": {
                 "title": "How a photo becomes a model",
-                "p1": "A vision model looks at your picture twice. First it writes down the object as simple solids — boxes, cylinders, cushions, rings and turned shapes — each with a size and a position. Then it marks where each of those parts is in the photo. Your browser works out where the camera stood, moves every part until it lands on its place in the picture, and paints the photo onto the result.",
+                "p1": "A vision model looks at your picture twice. First it writes down the object as simple solids — boxes, cylinders, cushions, rings and turned shapes — each with a size and a position. Then it marks where each of those parts is in the photo. Your browser works out where the camera stood, moves every part until it lands on its place in the picture, and paints the photo onto the result. If the photo was taken from straight on, it cuts each part along its outline in the picture instead.",
                 "example": "a photo of a wooden chair, taken from a corner → <code>front legs</code>, <code>backrest slats</code>, <code>seat</code> and the rails between them, each moved to where the photo shows it and wearing its own grain",
-                "p2": "A person, an animal, a fruit or anything else that is one grown shape is built differently: your browser cuts it out of a plain background and rounds a solid out of its outline. Either way one photo only shows one side. The far side is filled in from the near one, so it is a guess."
+                "p2": "A person, an animal, a fruit or anything else that is one grown shape is built differently: your browser cuts it out of a plain background and rounds a solid out of its outline. However it is built, one photo only shows one side. The far side is filled in from the near one, so it is a guess."
             },
             "faq": {
                 "title": "Frequently asked questions",
                 "q1": "Will the model be an exact copy of my object?",
-                "a1": "From the side the photo was taken, close to it. The parts are moved to where the photo shows them and the photo is painted on, so grain, print and colour come through. Turn it round and it is less exact: hidden sides repeat the visible ones or take the part's average colour, curved pieces become straight ones, and holes in a woven or carved panel are painted on, not cut out. Cups, bowls and vases come out hollow.",
+                "a1": "From the side the photo was taken, close to it. The parts are moved to where the photo shows them and the photo is painted on, so grain, print and colour come through. Turn it round and it is less exact: hidden sides repeat the visible ones or take a colour from the part. In a photo of a corner, curved pieces become straight ones and holes in a woven or carved panel are painted on, not cut out. From straight on the outline follows the photo closely, but the thickness of each part is an estimate. Cups, bowls and vases come out hollow.",
                 "q2": "Does my picture get uploaded?",
                 "a2": "Yes, a copy of it. When you press Generate, a downsized copy — at most 768 pixels across, as a JPEG — goes through this site's server to a vision model running on Cloudflare Workers AI. This site does not store it. The mesh and the file you download are then built in your own browser from the model's answer and your photo.",
                 "q3": "Why is there a daily limit?",
@@ -7285,7 +7287,7 @@
                 "q6": "Can I 3D print it?",
                 "a6": "Yes. Every part is a closed, watertight solid facing the right way out. The parts overlap rather than being merged into one shell; Cura, PrusaSlicer and Bambu Studio join overlapping solids by themselves. If your tool needs one shell, join the parts in Blender with a boolean union first.",
                 "q7": "What pictures work best?",
-                "a7": "One object, filling most of the frame, on a plain background that is a different colour from it, seen from slightly above and to the side. The plain background matters most: it is what lets the object be cut out. People, animals and food need it, because their whole shape comes from the outline.",
+                "a7": "One object, filling most of the frame, on a plain background that is a different colour from it. The plain background matters most: it is what lets the object be cut out. Take furniture, boxes and anything else with depth to it from slightly above and to the side. Take something flat or long, such as a bat, a guitar or the side of a car, from straight on. People, animals and food always need the plain background, because their whole shape comes from the outline.",
                 "q8": "A part came out wrong. What can I do?",
                 "a8": "Press Generate again: the model's answer changes a little each time, and a second try often fixes one bad part. Or open the GLB in Blender, where each part is its own object you can move, turn or delete. A person or a fruit is one solid there, not parts."
             }

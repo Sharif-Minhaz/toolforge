@@ -91,6 +91,10 @@ export const MAX_PARTS = 40;
 export const MAX_PROFILE_POINTS = 24;
 export const MAX_NAME_LENGTH = 48;
 
+/** Two of a thing are written out; past a dozen in a line nobody counts them. */
+export const MIN_ROW_COUNT = 3;
+export const MAX_ROW_COUNT = 12;
+
 /**
  * Centimetres. Anything outside is a misread, not an object: a part a
  * millimetre wide is invisible at any print size, and nothing on a desk is

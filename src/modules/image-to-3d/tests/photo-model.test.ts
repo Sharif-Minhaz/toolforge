@@ -6,6 +6,7 @@ import { cutOut } from "@/modules/image-to-3d/domain/cut-out";
 import { NO_MARKS } from "@/modules/image-to-3d/domain/photo-fit";
 import {
     finishModel,
+    isStraightOn,
     prepareModel,
     type FinishedModel,
 } from "@/modules/image-to-3d/domain/photo-model";
@@ -13,10 +14,9 @@ import { MESH_DETAILS, type Mesh, type Vector3 } from "@/modules/image-to-3d/typ
 import { readObjectPieces } from "@/modules/image-to-3d/validation/object-spec";
 
 import { signedVolume, unmatchedEdges } from "./geometry";
-import { BLUE, paint, RED, WHITE } from "./pictures";
+import { BLUE, paint, RED, WHITE, YELLOW } from "./pictures";
 
 const SIZE = 320;
-const YELLOW: Vector3 = [220, 190, 30];
 const CAMERA: PhotoCamera = {
     yaw: 0.6,
     pitch: 0.45,
@@ -202,6 +202,26 @@ describe("the other two ways", () => {
             expect(mesh.groups.map(({ shape }) => shape)).toEqual(["box"]);
             expect(picture).toBeNull();
             expect(view).toBeNull();
+        }
+    });
+
+    test("are not said to be of a photo from straight on, and nor is a corner's", () => {
+        const cut = cutOut(BLOCK_PHOTO);
+
+        for (const [kind, outline] of [
+            ["built", cut],
+            ["natural", cut],
+            ["built", null],
+        ] as const) {
+            const object = described({ kind, parts: [BLOCK_PART] });
+            const prepared = prepareModel({
+                object,
+                marks: NO_MARKS,
+                photo: BLOCK_PHOTO,
+                outline,
+            });
+
+            expect(isStraightOn(prepared)).toBe(false);
         }
     });
 

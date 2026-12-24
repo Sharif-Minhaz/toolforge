@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { MAX_PARTS } from "@/modules/image-to-3d/domain/constants";
-import { parseObjectSpec } from "@/modules/image-to-3d/validation/object-spec";
+import { MAX_PARTS, MAX_ROW_COUNT } from "@/modules/image-to-3d/domain/constants";
+import { OBJECT_JSON_SCHEMA } from "@/modules/image-to-3d/domain/describe-request";
+import { PHOTO_VIEWS } from "@/modules/image-to-3d/types";
+import { parseObjectSpec, readObjectPieces } from "@/modules/image-to-3d/validation/object-spec";
 
 /** A part as the model writes it, every field present, for tests to bend. */
 function raw(overrides: Record<string, unknown> = {}) {
@@ -185,5 +187,98 @@ describe("lathe profiles", () => {
             [2, 0],
             [0, 4],
         ]);
+    });
+});
+
+describe("a row of identical pieces", () => {
+    const wheels = {
+        name: "road wheels",
+        shape: "row",
+        of: "cylinder",
+        axis: "x",
+        size: [8, 15, 15],
+        count: 5,
+        first: [20, 7.5, 40],
+        last: [20, 7.5, -40],
+        color: "#404040",
+        mirror: true,
+    };
+
+    test("is written out, evenly, from the first to the last", () => {
+        const { parts } = parsed(answer([wheels]));
+
+        expect(parts.map(({ name }) => name)).toEqual(
+            [1, 2, 3, 4, 5].map((n) => `road wheel ${n}`),
+        );
+        expect(parts.map(({ position }) => position[2])).toEqual([40, 20, 0, -20, -40]);
+        expect(
+            parts.every(
+                ({ shape, axis, mirror }) => `${shape}${axis}${mirror}` === "cylinderxtrue",
+            ),
+        ).toBe(true);
+    });
+
+    test("is one piece when it starts where it ends", () => {
+        const { parts } = parsed(answer([{ ...wheels, last: wheels.first }]));
+
+        expect(parts.map(({ name }) => name)).toEqual(["road wheels"]);
+    });
+
+    test("never runs away: neither the count nor the parts it makes", () => {
+        expect(parsed(answer([{ ...wheels, count: 4000 }])).parts).toHaveLength(MAX_ROW_COUNT);
+        expect(
+            parsed(answer(Array.from({ length: MAX_PARTS }, () => wheels))).parts.length,
+        ).toBeLessThanOrEqual(MAX_PARTS);
+    });
+
+    test("is dropped, and only it, when it cannot be read", () => {
+        const { parts } = parsed(answer([{ ...wheels, first: "left" }, raw()]));
+
+        expect(parts.map(({ name }) => name)).toEqual(["body"]);
+    });
+});
+
+describe("how the photo was taken", () => {
+    const viewOf = (extra: Record<string, unknown>) => {
+        const read = readObjectPieces(answer([raw()], extra));
+
+        return read.ok ? read.object.view : "unread";
+    };
+
+    test("is taken from the answer, and is nobody's guess without one", () => {
+        for (const view of PHOTO_VIEWS) {
+            expect(viewOf({ view })).toBe(view);
+        }
+
+        expect(viewOf({})).toBeNull();
+        expect(viewOf({ view: "upside down" })).toBeNull();
+    });
+});
+
+describe("the schema the model answers in", () => {
+    // Strict decoding closes every object, and a field left out of `required` is a
+    // field the model is free to forget.
+    test("closes every object and requires every field of it", () => {
+        const visit = (node: unknown): void => {
+            if (Array.isArray(node)) {
+                node.forEach(visit);
+            } else if (typeof node === "object" && node !== null) {
+                const { type, properties, required, additionalProperties } = node as Record<
+                    string,
+                    unknown
+                >;
+
+                if (type === "object") {
+                    expect(additionalProperties).toBe(false);
+                    expect([...(required as string[])].toSorted()).toEqual(
+                        Object.keys(properties as object).toSorted(),
+                    );
+                }
+
+                Object.values(node).forEach(visit);
+            }
+        };
+
+        visit(OBJECT_JSON_SCHEMA.schema);
     });
 });

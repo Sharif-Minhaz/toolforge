@@ -52,7 +52,7 @@ import {
 import { cutOut } from "../domain/cut-out";
 import { buildModelDownload } from "../domain/export";
 import { checkUploadImage } from "../domain/generation";
-import { finishModel, prepareModel, type PreparedModel } from "../domain/photo-model";
+import { finishModel, isStraightOn, prepareModel, type PreparedModel } from "../domain/photo-model";
 import { estimateBytes } from "../domain/stats";
 import { encodePicture, prepareUpload } from "../domain/upload-image";
 import type {
@@ -642,6 +642,12 @@ export function ImageTo3dWorkbench({
                                     {built.mesh.groups[0].shape === "moulded"
                                         ? t("mouldedNote")
                                         : t("partsNote")}
+                                    {/* Said beside the parts, and not only in the
+                                        article: it is the one measure of a model
+                                        that no photo of one side can settle. */}
+                                    {prepared !== null && isStraightOn(prepared)
+                                        ? ` ${t("straightOnNote")}`
+                                        : null}
                                 </p>
                             </div>
                         </div>

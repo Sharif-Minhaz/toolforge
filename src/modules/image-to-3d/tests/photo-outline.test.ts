@@ -155,7 +155,12 @@ describe("a panel cut to the photo's outline", () => {
         throw new Error("nothing was built");
     }
 
-    const { mesh } = skinParts(built, FRONT, PLAIN, ARCH, "medium");
+    const { mesh } = skinParts(
+        built,
+        { camera: FRONT, edge: ARCH, facing: null, isTwoSided: true, ink: null },
+        PLAIN,
+        "medium",
+    );
     const across = (low: number, high: number) =>
         Math.max(
             ...Array.from({ length: mesh.positions.length / 3 }, (_, vertex) =>

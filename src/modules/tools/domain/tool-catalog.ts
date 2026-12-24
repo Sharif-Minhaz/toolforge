@@ -2074,7 +2074,6 @@ const TOOLS: readonly Tool[] = [
         id: "zakat-calculator",
         href: "/tools/zakat-calculator",
         category: "calculators",
-        beta: true,
         status: "available",
         // The arithmetic runs in the tab, and nothing entered leaves it. The
         // server only reads gold, silver and exchange-rate prices, on the page

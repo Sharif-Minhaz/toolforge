@@ -177,3 +177,56 @@ describe("scaleMesh", () => {
         expect(scaled.normals).toBe(mesh.normals);
     });
 });
+
+describe("parts that were measured in the photo", () => {
+    // On the centre line of a wide body, where a described wheel is moved out to its side.
+    const body = part({ name: "body", size: [40, 20, 100], position: [0, 20, 0] });
+    const wheel = part({
+        name: "wheel",
+        shape: "cylinder",
+        axis: "x",
+        size: [6, 16, 16],
+        position: [0, 8, 30],
+        mirror: true,
+    });
+
+    test("stay where they are, and keep their copies", () => {
+        const places = (measured: boolean) =>
+            placeParts([body, wheel], measured)
+                .filter(({ part: { name } }) => name === "wheel")
+                .map(({ part: { position }, mirrored }) => [position[0], mirrored]);
+
+        expect(places(true)).toEqual([
+            [0, false],
+            [0, true],
+        ]);
+        expect(places(false)[0][0]).toBe(20);
+    });
+
+    test("are cut to their outline when they have one", () => {
+        const wedge = part({
+            size: [10, 10, 4],
+            outline: {
+                faces: [
+                    [
+                        [
+                            [-5, -5],
+                            [5, -5],
+                            [5, 5],
+                        ],
+                    ],
+                ],
+                across: [1, 0, 0],
+                up: [0, 1, 0],
+                edge: 0,
+                grain: 0.1,
+            },
+        });
+        const mesh = build({ ...spec([wedge]), measured: true });
+
+        expect(mesh.groups.map(({ shape }) => shape)).toEqual(["cut"]);
+        expect(unmatchedEdges(mesh)).toEqual([]);
+        // Half of a 10 × 10 × 4 cm block, in cubic millimetres.
+        expect(signedVolume(mesh)).toBeCloseTo(200_000, -3);
+    });
+});

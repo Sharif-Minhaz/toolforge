@@ -9,6 +9,7 @@ import type {
     PartShape,
     Vector3,
 } from "../types";
+import { cutSolid } from "./cut-solid";
 import { computeNormals } from "./normals";
 import {
     buildPrimitive,
@@ -110,7 +111,7 @@ function toLocal(x: number, y: number, z: number, axis: PartAxis): [number, numb
 }
 
 /** Degrees about x, then y, then z — the order the prompt promises. */
-function tiltMatrix(tilt: Vector3): number[] {
+export function tiltMatrix(tilt: Vector3): number[] {
     const [ax, ay, az] = tilt.map((degrees) => (degrees * Math.PI) / 180);
     const [cx, sx, cy, sy, cz, sz] = [
         Math.cos(ax),
@@ -408,9 +409,20 @@ export function pointOutward(part: ObjectPart, parts: readonly ObjectPart[]): Ob
 /**
  * Every part — rings attached to the body they belong to, spouts pointed out of
  * it, wheels put at the sides — plus a mirrored copy of each one that asked for
- * it and needs it.
+ * it and needs it. Parts that were measured in the photo are where they belong, and
+ * get only the copies.
  */
-export function placeParts(source: readonly ObjectPart[]): PlacedPart[] {
+export function placeParts(source: readonly ObjectPart[], measured = false): PlacedPart[] {
+    if (measured) {
+        return source.flatMap((part) =>
+            [false, ...(part.mirror ? [true] : [])].map((mirrored) => ({
+                part,
+                mirrored,
+                half: null,
+            })),
+        );
+    }
+
     const parts = source.map((part) => pointOutward(spreadWheels(part, source), source));
     const attached = parts.map((part) => attachRing(part, parts));
     const moved = attached.map((entry) => entry.part);
@@ -429,7 +441,7 @@ export function placeParts(source: readonly ObjectPart[]): PlacedPart[] {
 
 type BuiltPart = {
     readonly name: string;
-    readonly shape: PartShape;
+    readonly shape: PartShape | "cut";
     readonly mirrored: boolean;
     readonly interior: boolean;
     readonly color: Vector3;
@@ -440,22 +452,39 @@ function sameColor(a: Vector3, b: Vector3): boolean {
     return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 }
 
+/** A part along its outline in the photo, or `null` for one that has none or cannot be cut. */
+function buildCut({ outline, size, taper }: ObjectPart, detail: MeshDetail): Patch[] | null {
+    if (outline === undefined) {
+        return null;
+    }
+
+    // As deep as the part is along the one axis the photo looks down.
+    const facing = [0, 1, 2].find(
+        (axis) => Math.abs(outline.across[axis]) + Math.abs(outline.up[axis]) < 0.5,
+    );
+
+    return cutSolid(outline, size[facing ?? 2], taper, detail);
+}
+
 /**
  * One part, in world centimetres, mirrored if it is the copy — and split in
  * two when it is a vessel whose inside is a different colour from its outside,
  * so each half carries one colour into the file.
  */
 function buildPart({ part, mirrored, half }: PlacedPart, detail: MeshDetail): BuiltPart[] {
-    const extents = localExtents(part.size, part.axis);
-    const patches = buildPrimitive({
-        shape: part.shape,
-        extents,
-        taper: part.taper,
-        profile: part.profile,
-        hollow: part.hollow,
-        half,
-        detail,
-    });
+    const cut = buildCut(part, detail);
+    const patches =
+        cut ??
+        buildPrimitive({
+            shape: part.shape,
+            extents: localExtents(part.size, part.axis),
+            taper: part.taper,
+            profile: part.profile,
+            hollow: part.hollow,
+            half,
+            detail,
+        });
+    const axis = cut === null ? part.axis : "y";
     const matrix = tiltMatrix(part.tilt);
     const [px, py, pz] = part.position;
 
@@ -467,7 +496,7 @@ function buildPart({ part, mirrored, half }: PlacedPart, detail: MeshDetail): Bu
                 patch.positions[offset],
                 patch.positions[offset + 1],
                 patch.positions[offset + 2],
-                part.axis,
+                axis,
             );
             const tx = matrix[0] * x + matrix[1] * y + matrix[2] * z + px;
             const ty = matrix[3] * x + matrix[4] * y + matrix[5] * z + py;
@@ -485,7 +514,11 @@ function buildPart({ part, mirrored, half }: PlacedPart, detail: MeshDetail): Bu
         return { positions, indices, inner: patch.inner };
     });
 
-    const base = { name: part.name, shape: part.shape, mirrored };
+    const base = {
+        name: part.name,
+        shape: cut === null ? part.shape : ("cut" as const),
+        mirrored,
+    };
     const inside = placed.filter((patch) => patch.inner === true);
 
     if (inside.length === 0 || sameColor(part.color, part.innerColor)) {
@@ -518,7 +551,7 @@ export type BuiltObject = {
  * degenerate — which `parseObjectSpec` already makes all but impossible.
  */
 export function buildObjectMesh(spec: ObjectSpec, detail: MeshDetail): BuiltObject | null {
-    const built = placeParts(spec.parts)
+    const built = placeParts(spec.parts, spec.measured)
         .flatMap((placed) => buildPart(placed, detail))
         .filter((part) => part.patches.some((patch) => patch.indices.length > 0));
 

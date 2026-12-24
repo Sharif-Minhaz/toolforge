@@ -23,12 +23,13 @@ reader's tab builds the mesh from it.
 browser: decode → 768 px JPEG over white → cutOut (which pixels are the object) → Turnstile token
 action:  file check → challenge → quota (fails closed) → worker, twice on one quota slot
 worker:  bearer key → bounds → gemma-4-26b-a4b-it, thinking off, strict JSON schema
-  1. describe: kind + parts           → readObjectPieces
+  1. describe: view + kind + parts    → readObjectPieces
   2. locate: a box and a line a part  → parsePhotoMarks   (skipped when nothing will use it)
-browser: prepareModel, once an answer, picks one of three ways to build
-           moulded    a grown body, from its outline
-           fitted     parts moved to where the photo shows them
-           described  parts as they were described, one flat colour each
+browser: prepareModel, once an answer, picks one of four ways to build
+           moulded      a grown body, from its outline
+           straight on  parts cut along their outlines, when the photo shows one side only
+           fitted       parts moved to where a photo of a corner shows them
+           described    parts as they were described, one flat colour each
          finishModel(smoothness) → mesh + picture + the photo's own viewpoint
          → preview, parts list → scaleMesh → writer
 ```
@@ -174,7 +175,7 @@ rounded boxes in the parser, so nothing after it knows they exist.
 `tilt` is gone from the vision schema. The parser still reads it, because MCP
 callers send it.
 
-The schema's three part kinds are an `anyOf`, which strict mode honours. Splitting
+The schema's part kinds are an `anyOf`, which strict mode honours. Splitting
 blocks from round parts was for cost: every required field is written for every
 part, and a box carrying an empty profile, a hollow flag and a second colour took
 a chair from 76 neurons to 50 when they were dropped.
@@ -327,6 +328,90 @@ never land to the pixel, and what sticks out would wear a stripe of studio white
 - A cube seen from a corner looks the same from every quarter turn. A test that asks
   a fit which side is the front needs an object that has one.
 
+---
+
+## Twenty — a photo from straight on has no corner to solve
+
+A reader sent a drawing of a tank from its side and a photo of a cricket bat from its
+front, and neither came back recognisable. `fitToPhoto` looks for a camera that stands at
+a corner and looks down a little. Shown the tank it found one, 18° off the nose, and
+stretched the tank until it agreed.
+
+The first answer now says how the photo was taken, and a `square` one is not solved at
+all. Where a part is in the picture is where it is, and its outline there is its shape.
+The description is asked only for what a flat picture leaves out: how deep each part is
+and how far forward it stands.
+
+| File                       | Settles                                                         |
+| -------------------------- | --------------------------------------------------------------- |
+| `square-side.ts`           | which side the photo shows, and where in it each part is        |
+| `square-shapes.ts`         | what the pixels say: circles, rods, profiles, whose pixel it is |
+| `square-part.ts`           | the shape of one part: block, disc, ball, rod, handle or turned |
+| `square-depth.ts`          | how far forward each part stands                                |
+| `trace.ts`, `cut-solid.ts` | an outline from pixels, and a closed solid from an outline      |
+| `square-view.ts`           | runs them in order                                              |
+
+The model calls a teapot seen from a little above its side a `corner`. So a fitted model is
+checked against the cut-out (`agreement`). The ones that came out right cover 97% of it and
+up, the teapot 91%. Under 94% the straight-on way is tried instead, and kept if the parts
+would then be about where they were marked.
+
+## Twenty-one — one pixel drawn out over thirty
+
+The sides of that bat wore the grain of its edge as stripes. A face turned 88° from the
+camera still counted as seen, so one column of pixels was drawn out over the whole side.
+Straight on, whatever is that flat is an edge, and is not painted from the photo
+(`MIN_FACING_SQUARE`). It gets a small soft tile of the colours round the part's own rim
+(`softTile`): round the corner from a car's roof is more roof, and not the window under it.
+
+A far side is the near one mirrored for a car and not for a clock, which has no second dial
+behind it. `isTwoSided` is that difference.
+
+## Twenty-two — "in a row" needs a word for it
+
+With nowhere to say five, the model wrote a tank's road wheels as one pair under the middle
+of the hull, having just said "in a row" in its own `layout`. A **row** is a part kind like
+a bar: the parser writes the pieces out and nothing after it knows. How many there are is
+settled by the boxes.
+
+It still describes the same wheels twice, as "wheels" and as a "wheel row", and runs the
+row across the tank instead of along it. So no two wheels share a box while there are boxes
+to spare (`pairUp`), a wheel's neighbour is not what it stands on, the wheels along one side
+are put in line, and `onceEach` leaves one part in each place.
+
+## Twenty-three — whose pixel is it
+
+One box went round a whole steam engine and was called the body. Cut along the outline
+inside it, the funnel is as deep as the boiler. `shareOut` gives every pixel one owner, and
+each rule in it has a picture behind it:
+
+- What no box took in, such as a tank's tracks, goes to the block it touches.
+- A handle's box reaches into its jug, and taking the handle out left a slot. It is healed.
+- A scrap of the cabin's box lay beyond a helicopter's tail. Healing the gap between the
+  two made the tail as wide as the cabin, so crumbs go first (`withoutCrumbs`).
+- A rotor's mast came out as a ridge from one side of the cabin to the other (`mastsOn`).
+- The line a drawing stands on is ground (`groundUnder`).
+
+## Twenty-four — clean the cut-out before measuring from it
+
+- **A hard shadow is no backdrop.** It became a slab under a clock and made one of its legs
+  three times as thick as the other. `withoutShadow` runs before anything is measured.
+- **A pale patch of a dial is not a hole.** It was taken for backdrop, and the backdrop is
+  painted over, so the clock lost its 4. `filledIn` is for colours only.
+- **A second view of the same violin** beside the first is not part of it. The boxes say
+  which one was described (`ownObject`).
+- **What is found round a wheel is not all wheel.** The ground and the track pulled a
+  fitted circle an eighth of its radius down. `onOneCircle` takes the circle most of the
+  points are on, and lets the rest go.
+
+## Twenty-five — believe the layout before the sizes
+
+Sizes are what the model mixes up. It wrote a helicopter's windows as wide as the photo
+shows them and its tail straight behind it, and only one of those can be seen from the
+front. `readSide` scores every side on both, and where things are outweighs how wide they
+are said to be. Depth is held to what is true of anything in a photo: it can be seen, so it
+is not buried, and it is joined to the rest (`standForward`, `closeUp`).
+
 ## The unit, which is not a bug
 
 STL, OBJ and PLY are unitless and every program assumes millimetres. glTF's
@@ -352,6 +437,8 @@ Measured live on 2026-12-24, thinking off, both questions, up to eight calls at 
 | slatted chair photo  | 7–8   | 27–31 + 6–10  | 54–59 + 14–18 |
 | armchair photo       | 8     | 23–33 + 9–12  | 52–65 + 21    |
 | brain, standing man  | 3–6   | 11–22, no 2nd | 34–49         |
+| cricket bat photo    | 2     | 16 + 2–3      | 33–35 + 6–7   |
+| drawn tank, side on  | 9     | 30–39 + 9–10  | 51 + 15       |
 
 In the tab, on a four-core laptop: the cut-out takes 0.1–0.4 s, `prepareModel` about
 a second, and each change of smoothness 0.1–1.3 s.
@@ -373,8 +460,13 @@ costs ten times over.
 - **The far side is a guess.** One photo shows one side. The rest is the near side
   mirrored, or a flat colour, and the join between the two can show as a jagged
   edge.
-- **Curves become straight.** An arm that sweeps down into a leg is a bar and a bar.
-- **Holes are painted on.** A woven back is a solid panel with a picture of holes.
+- **From a corner, curves become straight.** An arm that sweeps down into a leg is a bar
+  and a bar.
+- **From a corner, holes are painted on.** A woven back is a solid panel with a picture of
+  holes.
+- **From straight on, depth is the model's word for it.** Nothing in the photo can correct
+  it: a violin came out 18 cm deep. A cut part is also one depth all over, so a turret is as
+  wide at its roof as at its foot.
 - **A moulded person is thin from the side**, because an outline has no depth in it.
 - **A busy backdrop.** With no cut-out there is no outline: parts are fitted to the
   boxes alone, and a person or a fruit falls back to a few plain solids.
@@ -399,7 +491,9 @@ look at the picture too. Save the raw answers: a change to the parser can then b
 replayed over all of them without spending a neuron.
 
 Run each photo more than once. Two runs of one chair on one prompt differed by
-more than most prompt changes did.
+more than most prompt changes did. A saved answer is one of those runs: the tank's replayed
+well through every change, and then two fresh ones described its wheels twice and stood
+them at different depths. Ask again before calling it done.
 
 ## The worker
 

@@ -1,6 +1,8 @@
 import type { Mesh, MeshDetail, MeshGroup, PhotoPixels, Vector3 } from "../types";
 import { CENTIMETRES_TO_MILLIMETRES, type BuiltObject } from "./assemble";
-import { projectPoint, type PhotoCamera } from "./camera";
+import { sharedName } from "./bars";
+import type { PhotoCamera } from "./camera";
+import { DEPTH_EDGE, lookThrough, NO_GROUP, photoProjection } from "./depth-picture";
 import type { Mould } from "./mould";
 import { wayBack, type OutlineMap } from "./photo-outline";
 
@@ -12,10 +14,10 @@ import { wayBack, type OutlineMap } from "./photo-outline";
  * a place in the photo, so the surface the camera could see wears the photo and
  * the rest is filled in from what is known: the other side of a symmetric object
  * from this side, the back of a part from its front, and whatever is left in the
- * part's own average colour.
+ * part's own colours thereabouts, out of focus.
  *
- * The picture that results is the photo with a strip of plain swatches under it,
- * because a file gets one picture and the plain faces need somewhere to point.
+ * The picture that results is the photo with a strip of small tiles under it, one a
+ * part, because a file gets one picture and those faces need somewhere to point.
  */
 
 export type SkinnedModel = {
@@ -24,20 +26,37 @@ export type SkinnedModel = {
     readonly picture: PhotoPixels;
 };
 
-const SWATCH = 16;
+/** A tile holds this many colours each way, and a border no filter reaches across. */
+const TILE_CELLS = 20;
+const TILE_BORDER = 4;
+const TILE = TILE_CELLS + TILE_BORDER * 2;
 
 /** Longest edge of a painted triangle, as a share of the object. */
 const EDGE_SHARE: Record<MeshDetail, number> = { low: 1 / 10, medium: 1 / 24, high: 1 / 40 };
-const MAX_TRIANGLES = 60_000;
 
-/** The depth picture's longer side. Coarser than the photo; it only answers "in front?". */
-const DEPTH_EDGE = 420;
+/**
+ * The same where the photo lies flat on the model. Nothing there is bent out of true by
+ * being painted in one piece, and it is cut only to tell what is behind what.
+ */
+const FLAT_EDGE_SHARE: Record<MeshDetail, number> = { low: 1 / 6, medium: 1 / 12, high: 1 / 24 };
+const MAX_TRIANGLES = 60_000;
 
 /** How far behind the nearest surface still counts as that surface. */
 const DEPTH_SLACK = 0.018;
 
-/** Faces turned further from the camera than this hold a smear, not a picture. */
-const MIN_FACING = 0.03;
+/**
+ * Faces turned further from the camera than this are not painted with what is there.
+ *
+ * At a thirtieth, one pixel was drawn out over thirty, and the side of a cricket bat
+ * wore the grain of its edge as stripes. From a corner a chair's seat is seen this flat
+ * and has to be painted; straight on, whatever is this flat is an edge.
+ */
+const MIN_FACING = 0.14;
+const MIN_FACING_SQUARE = 0.35;
+
+/** What curves away does so little by little, and is drawn out no more than its pattern bears. */
+const MIN_FACING_ROUND = 0.25;
+const ROUND_SHAPES: readonly string[] = ["lathe", "sphere", "cylinder", "capsule", "cone"];
 
 /**
  * How near another part in front may come, as a share of the depth picture. The
@@ -46,15 +65,18 @@ const MIN_FACING = 0.03;
  */
 const MARGIN_SHARE = 0.014;
 
-const NO_GROUP = -1;
-
-/** The photo with room under it for swatches and, if asked, a second picture. */
-function layOut(photo: PhotoPixels, below: PhotoPixels | null, swatches: readonly Vector3[]) {
+/** The photo with room under it for tiles and, if asked, a second picture. */
+function layOut(photo: PhotoPixels, below: PhotoPixels | null, tiles: readonly Vector3[][]) {
     const { width } = photo;
-    const perRow = Math.max(1, Math.floor(width / SWATCH));
-    const swatchTop = photo.height + (below?.height ?? 0);
-    const height = swatchTop + Math.ceil(swatches.length / perRow) * SWATCH;
+    const perRow = Math.max(1, Math.floor(width / TILE));
+    const tilesTop = photo.height + (below?.height ?? 0);
+    const height = tilesTop + Math.ceil(tiles.length / perRow) * TILE;
     const data = new Uint8ClampedArray(width * height * 4).fill(255);
+    const cornerOf = (index: number) => [
+        (index % perRow) * TILE,
+        tilesTop + Math.floor(index / perRow) * TILE,
+    ];
+    const inTile = (place: number) => Math.min(TILE_CELLS - 1, Math.max(0, place - TILE_BORDER));
 
     data.set(photo.data);
 
@@ -62,24 +84,124 @@ function layOut(photo: PhotoPixels, below: PhotoPixels | null, swatches: readonl
         data.set(below.data, photo.data.length);
     }
 
-    swatches.forEach((color, index) => {
-        const left = (index % perRow) * SWATCH;
-        const top = swatchTop + Math.floor(index / perRow) * SWATCH;
+    tiles.forEach((cells, index) => {
+        const [left, top] = cornerOf(index);
 
-        for (let y = top; y < top + SWATCH; y += 1) {
-            for (let x = left; x < Math.min(width, left + SWATCH); x += 1) {
-                data.set(color, (y * width + x) * 4);
+        for (let y = 0; y < TILE; y += 1) {
+            for (let x = 0; x < Math.min(width, TILE); x += 1) {
+                data.set(
+                    cells[inTile(y) * TILE_CELLS + inTile(x)],
+                    ((top + y) * width + left + x) * 4,
+                );
             }
         }
     });
 
     return {
         picture: { width, height, data },
-        swatchAt: (index: number): readonly [number, number] => [
-            ((index % perRow) * SWATCH + SWATCH / 2) / width,
-            (swatchTop + Math.floor(index / perRow) * SWATCH + SWATCH / 2) / height,
-        ],
+        /** Where in the picture a place in a tile is, given as shares of the tile. */
+        tileAt: (index: number, across: number, down: number): readonly [number, number] => {
+            const [left, top] = cornerOf(index);
+            const inside = (share: number) =>
+                TILE_BORDER + 0.5 + Math.min(1, Math.max(0, share)) * (TILE_CELLS - 1);
+
+            return [(left + inside(across)) / width, (top + inside(down)) / height];
+        },
     };
+}
+
+/** Sweeps that carry colour across a tile. Each reaches one cell further. */
+const SOFTENING_SWEEPS = 3;
+
+/** Sweeps that even out what was empty, a tile's half width many times over. */
+const SETTLING_SWEEPS = 40;
+
+/** One place on a part, as shares of its own frame in the picture. */
+type Sample = {
+    readonly across: number;
+    readonly down: number;
+    readonly colour: Vector3;
+    readonly weight: number;
+};
+
+/**
+ * A part's own colours, roughly where they are on it.
+ *
+ * What the edge of a sawn part should look like is what is beside the edge. Taken pixel
+ * by pixel that is a stripe for every pixel; taken from a part's whole surface it is one
+ * grey for a tank that is light above and dark below. This is in between.
+ */
+function softTile(samples: readonly Sample[], fallback: Vector3): Vector3[] {
+    const cells = TILE_CELLS * TILE_CELLS;
+    let sums = Array.from({ length: cells }, () => [0, 0, 0, 0]);
+
+    if (samples.length === 0) {
+        return Array.from({ length: cells }, () => fallback);
+    }
+
+    for (const { across, down, colour, weight } of samples) {
+        const cell = (share: number) =>
+            Math.min(TILE_CELLS - 1, Math.max(0, Math.round(share * (TILE_CELLS - 1))));
+        const sum = sums[cell(down) * TILE_CELLS + cell(across)];
+
+        colour.forEach((value, channel) => {
+            sum[channel] += value * weight;
+        });
+        sum[3] += weight;
+    }
+
+    // Sums and not averages are blended, so that a cell with a sliver of the part in it
+    // counts for a sliver.
+    const blend = (from: readonly number[][]) =>
+        from.map((_, index) => {
+            const [column, row] = [index % TILE_CELLS, Math.floor(index / TILE_CELLS)];
+            const total = [0, 0, 0, 0];
+
+            for (let y = Math.max(0, row - 1); y <= Math.min(TILE_CELLS - 1, row + 1); y += 1) {
+                for (
+                    let x = Math.max(0, column - 1);
+                    x <= Math.min(TILE_CELLS - 1, column + 1);
+                    x += 1
+                ) {
+                    const cell = from[y * TILE_CELLS + x];
+
+                    for (let channel = 0; channel < 4; channel += 1) {
+                        total[channel] += cell[channel];
+                    }
+                }
+            }
+
+            return total;
+        });
+
+    for (let sweep = 0; sweep < SOFTENING_SWEEPS; sweep += 1) {
+        sums = blend(sums);
+    }
+
+    // Everywhere else, from whatever is nearest.
+    const isEmpty = sums.map(([, , , weight]) => weight === 0);
+
+    while (sums.some(([, , , weight]) => weight === 0)) {
+        const further = blend(sums);
+
+        sums = sums.map((sum, index) => (sum[3] > 0 ? sum : further[index]));
+    }
+
+    let colours = sums.map(([r, g, b, weight]): Vector3 => [r / weight, g / weight, b / weight]);
+
+    // Nearest to one side and nearest to the other meet at an edge, and the back of a clock
+    // was a fan of its case's colours. Settling it runs them into each other.
+    for (let sweep = 0; sweep < SETTLING_SWEEPS; sweep += 1) {
+        const settled = blend(colours.map((colour) => [...colour, 1]));
+
+        colours = colours.map((colour, index): Vector3 => {
+            const [r, g, b, weight] = settled[index];
+
+            return isEmpty[index] ? [r / weight, g / weight, b / weight] : colour;
+        });
+    }
+
+    return colours;
 }
 
 function colourUnder({ width, height, data }: PhotoPixels, u: number, v: number): Vector3 {
@@ -399,70 +521,32 @@ function trimPanels(
     return { positions, normals, groups: shape.groups };
 }
 
-type DepthPicture = {
-    readonly width: number;
-    readonly depth: Float32Array;
-    readonly group: Int32Array;
+/** How the photo was taken, as far as painting with it goes. */
+export type PhotoStand = {
+    readonly camera: PhotoCamera;
+    /** What panels are trimmed to; `null` when the parts have their outlines already. */
+    readonly edge: OutlineMap | null;
+    /** The axis it looks straight along, when it shows one side of the object only. */
+    readonly facing: 0 | 1 | 2 | null;
+    /** The far side is like the near one, as a car's is and a clock's is not. */
+    readonly isTwoSided: boolean;
+    /** The colour of the line drawn round the object, if it was drawn with one. */
+    readonly ink: Vector3 | null;
 };
 
-/** Which surface is nearest the camera at every point of the picture. */
-function lookThrough(
-    shape: Shape,
-    project: (point: Vector3) => Vector3,
-    size: { readonly width: number; readonly height: number },
-): DepthPicture {
-    const { width, height } = size;
-    const depth = new Float32Array(width * height).fill(-Infinity);
-    const group = new Int32Array(width * height).fill(NO_GROUP);
-    const count = shape.positions.length / 3;
-    const points = Array.from({ length: count }, (_, index) =>
-        project([
-            shape.positions[index * 3],
-            shape.positions[index * 3 + 1],
-            shape.positions[index * 3 + 2],
-        ]),
-    );
+/**
+ * How wide the rim of a part is, as a share of the depth picture. Its colours are all a side
+ * wall or a back is painted from: round the corner from a car's roof is more roof and not the
+ * window under it, and behind a clock's face is more case and not a blurred dial.
+ */
+const RIM_SHARE = 0.014;
 
-    shape.groups.forEach(({ faces }, index) => {
-        for (let face = 0; face < faces.length; face += 3) {
-            const [a, b, c] = [
-                points[faces[face]],
-                points[faces[face + 1]],
-                points[faces[face + 2]],
-            ];
-            const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+/** A drawing's rim is a line and then a highlight, and the part begins beyond them. */
+const INKED_RIM_SHARE = 0.035;
 
-            if (Math.abs(area) < 1e-9) {
-                continue;
-            }
-
-            const [x0, x1] = [Math.min(a[0], b[0], c[0]), Math.max(a[0], b[0], c[0])];
-            const [y0, y1] = [Math.min(a[1], b[1], c[1]), Math.max(a[1], b[1], c[1])];
-
-            for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(height - 1, y1); y += 1) {
-                for (let x = Math.max(0, Math.floor(x0)); x <= Math.min(width - 1, x1); x += 1) {
-                    const [px, py] = [x + 0.5, y + 0.5];
-                    const u = ((b[0] - px) * (c[1] - py) - (b[1] - py) * (c[0] - px)) / area;
-                    const v = ((c[0] - px) * (a[1] - py) - (c[1] - py) * (a[0] - px)) / area;
-                    const w = 1 - u - v;
-
-                    if (u < 0 || v < 0 || w < 0) {
-                        continue;
-                    }
-
-                    const toward = u * a[2] + v * b[2] + w * c[2];
-
-                    if (toward > depth[y * width + x]) {
-                        depth[y * width + x] = toward;
-                        group[y * width + x] = index;
-                    }
-                }
-            }
-        }
-    });
-
-    return { width, depth, group };
-}
+/** Nor is anything made of the ink it was drawn with. */
+const INK_WEIGHT = 0.002;
+const SAME_INK = 45;
 
 /** A place to borrow a hidden triangle's picture from. */
 type Borrow = {
@@ -485,6 +569,34 @@ function triangleArea(positions: readonly number[], [a, b, c]: readonly number[]
     );
 }
 
+/** This much of what faces away being flat, a part has a back. */
+const FLAT_BACK_SHARE = 0.6;
+
+/** Whether a part is flat behind, seen along one axis: a case or a dial, and not a jug. */
+function hasFlatBack({ positions }: Shape, faces: readonly number[], axis: 0 | 1 | 2): boolean {
+    let [away, flat] = [0, 0];
+
+    for (let face = 0; face < faces.length; face += 3) {
+        const triangle = [faces[face], faces[face + 1], faces[face + 2]];
+        const area = triangleArea(positions, triangle);
+        const [p, q] = [1, 2].map((corner) =>
+            [1, 2].map((step) => {
+                const along = (axis + step) % 3;
+
+                return positions[triangle[corner] * 3 + along] - positions[triangle[0] * 3 + along];
+            }),
+        );
+        const behind = q[0] * p[1] - q[1] * p[0];
+
+        if (behind > area * MIN_FACING_SQUARE) {
+            away += area;
+            flat += behind > area * 0.98 ? area : 0;
+        }
+    }
+
+    return flat > away * FLAT_BACK_SHARE;
+}
+
 /**
  * The model `buildObjectMesh` built from a fitted object, wearing the photo it was
  * fitted to. The photo is taken as `bleedObject` leaves it: parts never land on
@@ -492,9 +604,8 @@ function triangleArea(positions: readonly number[], [a, b, c]: readonly number[]
  */
 export function skinParts(
     built: BuiltObject,
-    camera: PhotoCamera,
+    { camera, edge, facing, isTwoSided, ink }: PhotoStand,
     photo: PhotoPixels,
-    outline: OutlineMap | null,
     detail: MeshDetail,
 ): SkinnedModel {
     const { mesh, shift } = built;
@@ -502,7 +613,7 @@ export function skinParts(
         1,
         mesh.positions.reduce((most, value) => Math.max(most, Math.abs(value)), 0),
     );
-    let longest = size * EDGE_SHARE[detail];
+    let longest = size * (facing === null ? EDGE_SHARE : FLAT_EDGE_SHARE)[detail];
     let shape = divide(mesh, longest);
 
     while (shape.groups.reduce((sum, { faces }) => sum + faces.length / 3, 0) > MAX_TRIANGLES) {
@@ -516,19 +627,10 @@ export function skinParts(
 
     const longer = Math.max(photo.width, photo.height);
     const depthScale = DEPTH_EDGE / longer;
-    /** Millimetres on the grounded model to the photo's own pixels. */
-    const project = ([x, y, z]: Vector3): Vector3 => {
-        const [across, down, toward] = projectPoint(camera, [
-            x / CENTIMETRES_TO_MILLIMETRES - shift[0],
-            y / CENTIMETRES_TO_MILLIMETRES - shift[1],
-            z / CENTIMETRES_TO_MILLIMETRES - shift[2],
-        ]);
+    const project = photoProjection(built, camera, photo);
 
-        return [(across * longer) / 1000, (down * longer) / 1000, toward];
-    };
-
-    if (outline !== null) {
-        shape = trimPanels(shape, mesh.groups, project, outline);
+    if (edge !== null) {
+        shape = trimPanels(shape, mesh.groups, project, edge);
     }
 
     const view = lookThrough(
@@ -544,30 +646,65 @@ export function skinParts(
         },
     );
     const slack = (size / CENTIMETRES_TO_MILLIMETRES) * DEPTH_SLACK;
-    const centres = shape.groups.map(({ faces }) => {
-        const low = [Infinity, Infinity];
-        const high = [-Infinity, -Infinity];
+    const middles = shape.groups.map(({ faces }) => {
+        const low = [Infinity, Infinity, Infinity];
+        const high = [-Infinity, -Infinity, -Infinity];
 
         for (const index of faces) {
-            [0, 2].forEach((axis, slot) => {
-                low[slot] = Math.min(low[slot], shape.positions[index * 3 + axis]);
-                high[slot] = Math.max(high[slot], shape.positions[index * 3 + axis]);
-            });
+            for (let axis = 0; axis < 3; axis += 1) {
+                low[axis] = Math.min(low[axis], shape.positions[index * 3 + axis]);
+                high[axis] = Math.max(high[axis], shape.positions[index * 3 + axis]);
+            }
         }
 
-        return [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2] as const;
+        return low.map((value, axis) => (value + high[axis]) / 2);
     });
-    const middleX = shift[0] * CENTIMETRES_TO_MILLIMETRES;
+    const origin = shift.map((value) => value * CENTIMETRES_TO_MILLIMETRES);
+    const across = (axis: number, at: (group: number) => number): Borrow => ({
+        own: false,
+        move: ([x, y, z], group) => {
+            const point: [number, number, number] = [x, y, z];
+
+            point[axis] = 2 * at(group) - point[axis];
+
+            return point;
+        },
+        flips: true,
+    });
+    const turned: Borrow = {
+        own: false,
+        move: ([x, y, z], group) => [2 * middles[group][0] - x, y, 2 * middles[group][2] - z],
+        flips: false,
+    };
     const borrows: readonly Borrow[] = [
         // Itself first: most of the front of the object is simply in the photo.
         { own: true, move: (point) => point, flips: false },
-        { own: false, move: ([x, y, z]) => [2 * middleX - x, y, z], flips: true },
-        {
-            own: false,
-            move: ([x, y, z], group) => [2 * centres[group][0] - x, y, 2 * centres[group][1] - z],
-            flips: false,
-        },
+        ...(facing === null
+            ? [across(0, () => origin[0]), turned]
+            : [
+                  ...(isTwoSided ? [across(facing, () => origin[facing])] : []),
+                  across(facing, (group) => middles[group][facing]),
+              ]),
     ];
+    // A clock has no second dial behind it. What curves away does go on round.
+    const isPlainBehind = shape.groups.map(
+        ({ faces }) => facing !== null && !isTwoSided && hasFlatBack(shape, faces, facing),
+    );
+    const minFacing = mesh.groups.map((group) =>
+        facing === null
+            ? MIN_FACING
+            : ROUND_SHAPES.includes(group.shape)
+              ? MIN_FACING_ROUND
+              : MIN_FACING_SQUARE,
+    );
+    /**
+     * Whether one part may wear another's picture, which would otherwise put a seat's on a
+     * leg. Straight on, the far wheel of a pair is right behind the near one.
+     */
+    const isLike = (a: number, b: number) =>
+        facing === null
+            ? mesh.groups[a].name === mesh.groups[b].name
+            : sharedName(mesh.groups[a].name) === sharedName(mesh.groups[b].name);
 
     const margin = Math.max(1, Math.round(DEPTH_EDGE * MARGIN_SHARE));
     const beside = [-1, 0, 1].flatMap((row) =>
@@ -619,11 +756,11 @@ export function skinParts(
         { flips, own }: Borrow,
     ) => {
         // Down is positive in a picture, so a face toward the camera runs negative.
-        const facing =
+        const covered =
             ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) * (flips ? 1 : -1);
-        const share = facing / (area * pixelsPerMillimetre ** 2);
+        const share = covered / (area * pixelsPerMillimetre ** 2);
 
-        if (!(share >= MIN_FACING)) {
+        if (!(share >= minFacing[group])) {
             return false;
         }
 
@@ -641,8 +778,7 @@ export function skinParts(
                 row >= 0 &&
                 at < view.depth.length &&
                 view.depth[at] <= depth + allowed &&
-                // Borrowing from another part would put a seat's picture on a leg.
-                (own || mesh.groups[view.group[at]]?.name === mesh.groups[group].name)
+                (own || (view.group[at] !== NO_GROUP && isLike(view.group[at], group)))
             );
         };
         const clear =
@@ -655,22 +791,24 @@ export function skinParts(
                 ),
             ).length;
 
-        return (
-            clear >= 3 &&
-            !crowded(Math.floor(x * depthScale), Math.floor(y * depthScale), group, toward)
-        );
+        // Straight on, parts are where the photo has them. One that is partly behind another
+        // is in the photo up to its edge, and a gap left there would be seen beside it.
+        return facing === null
+            ? clear >= 3 &&
+                  !crowded(Math.floor(x * depthScale), Math.floor(y * depthScale), group, toward)
+            : clear >= 1;
     };
 
     const painted = shape.groups.map(({ faces }, group) => {
         const vertices = [...new Set(faces)];
         const places = borrows.map((borrow) => projectAll(vertices, group, borrow));
-        const corners: { vertex: number; borrow: number; at: readonly [number, number] }[] = [];
-        const samples: Vector3[] = [];
-
-        for (let face = 0; face < faces.length; face += 3) {
-            const triangle = [faces[face], faces[face + 1], faces[face + 2]];
+        const triangles = Array.from({ length: faces.length / 3 }, (_, index) =>
+            faces.slice(index * 3, index * 3 + 3),
+        );
+        const seenBy = triangles.map((triangle) => {
             const area = triangleArea(shape.positions, triangle);
-            const found = borrows.findIndex((borrow, index) =>
+
+            return borrows.map((borrow, index) =>
                 isSeen(
                     triangle.map((vertex) => places[index].get(vertex) ?? [0, 0, 0]),
                     area,
@@ -678,31 +816,87 @@ export function skinParts(
                     borrow,
                 ),
             );
-            let [across, down] = [0, 0];
+        });
+        const corners: { vertex: number; borrow: number; at: readonly [number, number] }[] = [];
+        const samples: Vector3[] = [];
+
+        triangles.forEach((triangle, index) => {
+            const found = seenBy[index].findIndex(
+                (seen, borrow) => seen && (borrow === 0 || !isPlainBehind[group]),
+            );
+            let [middleX, middleY] = [0, 0];
 
             for (const vertex of triangle) {
-                const [x, y] = places[found]?.get(vertex) ?? [0, 0];
+                const [x, y] = places[Math.max(0, found)].get(vertex) ?? [0, 0];
 
                 corners.push({ vertex, borrow: found, at: [x, y] });
-                across += x / 3;
-                down += y / 3;
+                middleX += x / 3;
+                middleY += y / 3;
             }
 
             if (found !== -1) {
-                samples.push([across, down, 0]);
+                samples.push(colourUnder(photo, middleX / photo.width, middleY / photo.height));
             }
-        }
+        });
 
-        return { corners, samples };
+        return { corners, colour: typicalColour(samples, mesh.groups[group].color) };
     });
 
-    const swatches = painted.map(({ samples }, group) =>
-        typicalColour(
-            samples.map(([x, y]) => colourUnder(photo, x / photo.width, y / photo.height)),
-            mesh.groups[group].color,
-        ),
+    const frames = painted.map(({ corners }) => {
+        const [xs, ys] = [0, 1].map((axis) => corners.map(({ at }) => at[axis]));
+        const least = (values: readonly number[]) =>
+            values.reduce((low, value) => Math.min(low, value), Infinity);
+        const most = (values: readonly number[]) =>
+            values.reduce((high, value) => Math.max(high, value), -Infinity);
+        const [left, top] = [least(xs), least(ys)];
+
+        return {
+            left,
+            top,
+            width: Math.max(1, most(xs) - left),
+            height: Math.max(1, most(ys) - top),
+        };
+    });
+    const shown = painted.map((): Sample[] => []);
+    const rim = Math.round(DEPTH_EDGE * (ink === null ? RIM_SHARE : INKED_RIM_SHARE));
+
+    for (let at = 0; at < view.group.length; at += 1) {
+        const group = view.group[at];
+
+        if (group !== NO_GROUP) {
+            const x = ((at % view.width) + 0.5) / depthScale;
+            const y = (Math.floor(at / view.width) + 0.5) / depthScale;
+            const { left, top, width, height } = frames[group];
+            // Where something stands in front of it, a part goes on behind that.
+            const isRim = [-rim, rim, -rim * view.width, rim * view.width].some(
+                (step) =>
+                    view.group[at + step] !== group &&
+                    !(view.depth[at + step] > view.depth[at] - slack),
+            );
+
+            if (!isRim) {
+                continue;
+            }
+
+            const colour = colourUnder(photo, x / photo.width, y / photo.height);
+            const isInk = ink?.every((value, axis) => Math.abs(value - colour[axis]) <= SAME_INK);
+
+            shown[group].push({
+                across: (x - left) / width,
+                down: (y - top) / height,
+                colour,
+                weight: isInk ? INK_WEIGHT : 1,
+            });
+        }
+    }
+
+    const { picture, tileAt } = layOut(
+        photo,
+        null,
+        // From a corner, parts are only nearly in place, and what shows where one ought to be
+        // may be its neighbour. One colour from the triangles known to be its own is safer.
+        painted.map(({ colour }, group) => softTile(facing === null ? [] : shown[group], colour)),
     );
-    const { picture, swatchAt } = layOut(photo, null, swatches);
 
     const positions: number[] = [];
     const normals: number[] = [];
@@ -730,7 +924,11 @@ export function skinParts(
 
                 uvs.push(
                     ...(borrow === -1
-                        ? swatchAt(group)
+                        ? tileAt(
+                              group,
+                              (at[0] - frames[group].left) / frames[group].width,
+                              (at[1] - frames[group].top) / frames[group].height,
+                          )
                         : [at[0] / picture.width, at[1] / picture.height]),
                 );
             }
@@ -740,7 +938,7 @@ export function skinParts(
 
         groups.push({
             ...mesh.groups[group],
-            color: swatches[group],
+            color: painted[group].colour,
             firstVertex,
             vertexCount: positions.length / 3 - firstVertex,
             firstIndex,

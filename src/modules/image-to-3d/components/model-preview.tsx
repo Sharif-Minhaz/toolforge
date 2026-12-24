@@ -43,6 +43,15 @@ const CAMERA_DISTANCE_FACTOR = 1.9;
 const PHOTO_DISTANCE_FACTOR = 2.9;
 
 /**
+ * The steepest it opens, in radians: half a degree short of straight down.
+ *
+ * From exactly overhead nothing says which way the model is turned, so the
+ * controls take it from whatever the rounding left, and a photo taken from above
+ * opened with the model turned half round.
+ */
+const MAX_OPENING_PITCH = (89.5 * Math.PI) / 180;
+
+/**
  * Whether this browser will give the page a 3D context at all.
  *
  * Probed by doing the thing rather than by reading a property: `WebGL2RenderingContext`
@@ -202,13 +211,14 @@ export default function ModelPreview({ model, className }: ModelPreviewProps) {
 
         // Opened from where the photo was taken, so the first thing seen is the
         // picture that was dropped in, and the rest is found by turning it.
+        const pitch = Math.min(view?.pitch ?? 0, MAX_OPENING_PITCH);
         const from =
             view === null
                 ? new THREE.Vector3(0, 0.45, CAMERA_DISTANCE_FACTOR)
                 : new THREE.Vector3(
-                      Math.sin(view.yaw) * Math.cos(view.pitch),
-                      Math.sin(view.pitch),
-                      Math.cos(view.yaw) * Math.cos(view.pitch),
+                      Math.sin(view.yaw) * Math.cos(pitch),
+                      Math.sin(pitch),
+                      Math.cos(view.yaw) * Math.cos(pitch),
                   ).multiplyScalar(PHOTO_DISTANCE_FACTOR);
 
         camera.position.copy(from).multiplyScalar(radius).add(centre);

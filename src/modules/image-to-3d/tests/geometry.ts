@@ -1,4 +1,5 @@
-import type { Mesh } from "@/modules/image-to-3d/types";
+import type { FinishedModel } from "@/modules/image-to-3d/domain/photo-model";
+import type { Mesh, Vector3 } from "@/modules/image-to-3d/types";
 
 /**
  * A vertex's position as a string, so two entries at the same point in space
@@ -97,4 +98,71 @@ export function signedVolume(mesh: Mesh): number {
     }
 
     return total / 6;
+}
+
+/**
+ * The colour a finished model shows to somebody looking from `eye` along `toward`, taken
+ * from its picture as a viewer takes it, or `null` where they look past it.
+ */
+export function colourSeen(
+    { mesh, picture }: FinishedModel,
+    eye: Vector3,
+    toward: Vector3,
+): number[] | null {
+    let nearest = Infinity;
+    let seen: number[] | null = null;
+
+    for (let index = 0; index < mesh.indices.length; index += 3) {
+        const corners = [0, 1, 2].map((corner) => mesh.indices[index + corner]);
+        const [a, b, c] = corners.map((vertex) =>
+            [0, 1, 2].map((axis) => mesh.positions[vertex * 3 + axis]),
+        );
+        const [ab, ac, ae] = [b, c, eye].map((to) => to.map((value, axis) => value - a[axis]));
+        const across = cross(toward, ac);
+        const facing = dot(ab, across);
+
+        if (Math.abs(facing) < 1e-9) {
+            continue;
+        }
+
+        const u = dot(ae, across) / facing;
+        const beside = cross(ae, ab);
+        const v = dot(toward, beside) / facing;
+        const away = dot(ac, beside) / facing;
+
+        if (u < 0 || v < 0 || u + v > 1 || away <= 0 || away >= nearest) {
+            continue;
+        }
+
+        nearest = away;
+
+        if (picture === null || mesh.uvs === undefined) {
+            seen = [0, 1, 2].map((channel) => mesh.colors[corners[0] * 3 + channel]);
+            continue;
+        }
+
+        const uvs = mesh.uvs;
+        const [x, y] = [0, 1].map(
+            (axis) =>
+                uvs[corners[0] * 2 + axis] * (1 - u - v) +
+                uvs[corners[1] * 2 + axis] * u +
+                uvs[corners[2] * 2 + axis] * v,
+        );
+        const at =
+            (Math.min(picture.height - 1, Math.floor(y * picture.height)) * picture.width +
+                Math.min(picture.width - 1, Math.floor(x * picture.width))) *
+            4;
+
+        seen = [...picture.data.subarray(at, at + 3)];
+    }
+
+    return seen;
+}
+
+function dot(a: ArrayLike<number>, b: ArrayLike<number>): number {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function cross(a: ArrayLike<number>, b: ArrayLike<number>): number[] {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }

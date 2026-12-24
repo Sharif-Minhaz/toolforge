@@ -5,10 +5,13 @@ import {
     cutOut,
     OUTLINE_DIRECTIONS,
     outlineReach,
+    ownObject,
+    strokeColour,
+    withoutShadow,
 } from "@/modules/image-to-3d/domain/cut-out";
 import type { Vector3 } from "@/modules/image-to-3d/types";
 
-import { BLUE, isIn, paint, RED, WHITE } from "./pictures";
+import { BLUE, cutting, isIn, paint, RED, WHITE } from "./pictures";
 
 const at = (object: Uint8Array | null, width: number, x: number, y: number) =>
     object?.[y * width + x];
@@ -91,6 +94,25 @@ describe("cutOut", () => {
         expect(at(object, 300, 250, 151)).toBe(1);
     });
 
+    test("keeps a thin bit that holds two pieces together, however short", () => {
+        // The ring round a helicopter's tail rotor, thin at its sides and thick above and below.
+        const isPiece = (x: number, y: number) =>
+            isIn(x, y, [100, 60, 200, 120]) || isIn(x, y, [100, 142, 200, 210]);
+        const object = cutOut(
+            paint(300, 300, (x, y) =>
+                isPiece(x, y) ||
+                isIn(x, y, [120, 120, 122, 142]) ||
+                isIn(x, y, [160, 210, 162, 232])
+                    ? RED
+                    : WHITE,
+            ),
+        );
+
+        expect(at(object, 300, 121, 131)).toBe(1);
+        // As long and as thin, and on to nothing.
+        expect(at(object, 300, 161, 222)).toBe(0);
+    });
+
     test("gives up on a picture with no backdrop, and on one with nothing in it", () => {
         const busy = paint(60, 60, (x, y) => [(x * 47) % 256, (y * 83) % 256, (x * y * 31) % 256]);
 
@@ -150,5 +172,89 @@ describe("bleedObject", () => {
         const { data } = bleedObject(paintBar(3), masked(3));
 
         expect([...data.subarray((41 * 300 + 150) * 4).slice(0, 3)]).toEqual([...BLUE]);
+    });
+});
+
+describe("ownObject", () => {
+    const box = { left: 20, top: 20, right: 120, bottom: 180 };
+    const isOne = (x: number, y: number) => isIn(x, y, [30, 30, 110, 170]);
+
+    test("lets go of a second thing the size of the first that nobody marked", () => {
+        const both = cutting(300, 200, (x, y) => isOne(x, y) || isIn(x, y, [190, 30, 260, 170]));
+        const own = ownObject(both.object, both, [box]);
+
+        expect(at(own, 300, 70, 100)).toBe(1);
+        expect(at(own, 300, 220, 100)).toBe(0);
+    });
+
+    test("keeps a small piece apart from the rest, marked or not", () => {
+        const both = cutting(300, 200, (x, y) => isOne(x, y) || isIn(x, y, [190, 30, 220, 60]));
+
+        expect(at(ownObject(both.object, both, [box]), 300, 200, 45)).toBe(1);
+    });
+
+    test("leaves the object alone when nothing was marked on it", () => {
+        const both = cutting(300, 200, (x, y) => isOne(x, y) || isIn(x, y, [190, 30, 260, 170]));
+
+        expect(ownObject(both.object, both, [])).toBe(both.object);
+    });
+});
+
+describe("withoutShadow", () => {
+    const FLOOR: Vector3 = [230, 215, 200];
+    const CASE = { left: 100, top: 60, right: 300, bottom: 250 };
+    const LEG = { left: 270, top: 250, right: 300, bottom: 300 };
+    const isCase = (x: number, y: number) => isIn(x, y, [100, 60, 300, 250]);
+    const isLeg = (x: number, y: number) => isIn(x, y, [288, 250, 296, 300]);
+    const isUnder = (x: number, y: number) => isIn(x, y, [130, 250, 288, 298]);
+    const stand = (under: Vector3) => {
+        const photo = paint(400, 400, (x, y) =>
+            isCase(x, y) || isLeg(x, y) ? RED : isUnder(x, y) ? under : FLOOR,
+        );
+        const { object } = cutting(
+            400,
+            400,
+            (x, y) => isCase(x, y) || isLeg(x, y) || isUnder(x, y),
+        );
+
+        return withoutShadow(object, photo, [CASE, LEG]);
+    };
+
+    test("takes a hard shadow off the floor, and out of the box of the leg beside it", () => {
+        const object = stand([180, 168, 156]);
+
+        expect(at(object, 400, 200, 275)).toBe(0);
+        expect(at(object, 400, 278, 275)).toBe(0);
+        expect(at(object, 400, 292, 275)).toBe(1);
+        expect(at(object, 400, 200, 200)).toBe(1);
+    });
+
+    test("keeps what lies there in a colour of its own", () => {
+        expect(at(stand(BLUE), 400, 200, 275)).toBe(1);
+        // Too dark to be the floor with less light on it.
+        expect(at(stand([70, 64, 60]), 400, 200, 275)).toBe(1);
+    });
+});
+
+describe("strokeColour", () => {
+    const INK: Vector3 = [50, 20, 60];
+    const isBody = (x: number, y: number) => isIn(x, y, [60, 60, 240, 240]);
+    const { object } = cutting(300, 300, isBody);
+
+    test("is the line round a drawing", () => {
+        const drawing = paint(300, 300, (x, y) =>
+            isIn(x, y, [64, 64, 236, 236]) ? [150, 150, 160] : isBody(x, y) ? INK : WHITE,
+        );
+
+        expect(strokeColour(drawing, object)).toEqual(INK);
+    });
+
+    test("is nothing for an object that is one colour all through", () => {
+        expect(
+            strokeColour(
+                paint(300, 300, (x, y) => (isBody(x, y) ? RED : WHITE)),
+                object,
+            ),
+        ).toBeNull();
     });
 });

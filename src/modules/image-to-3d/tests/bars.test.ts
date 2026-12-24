@@ -1,7 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
 import { buildObjectMesh } from "@/modules/image-to-3d/domain/assemble";
-import { joinBars, narrowRails, placeBar, type Bar } from "@/modules/image-to-3d/domain/bars";
+import {
+    alongWidth,
+    joinBars,
+    narrowRails,
+    numbered,
+    placeBar,
+    sharedName,
+    type Bar,
+} from "@/modules/image-to-3d/domain/bars";
 import type { ObjectPart, Vector3 } from "@/modules/image-to-3d/types";
 import { parseObjectSpec } from "@/modules/image-to-3d/validation/object-spec";
 
@@ -224,5 +232,38 @@ describe("a bar in the model's answer", () => {
         const result = parseObjectSpec(answer([{ ...raw, to: raw.from }, raw]));
 
         expect(result.ok && result.spec.parts).toHaveLength(1);
+    });
+});
+
+describe("several of one thing", () => {
+    test("are numbered in the singular", () => {
+        expect(
+            ["road wheels", "torches", "feet", "Shelves", "glass", "leg"].map((name) =>
+                numbered(name, 2),
+            ),
+        ).toEqual(["road wheel 2", "torch 2", "foot 2", "shelf 2", "glass 2", "leg 2"]);
+    });
+
+    test("share the name without the number", () => {
+        expect(sharedName("road wheel 12")).toBe("road wheel");
+        expect(sharedName("type 2 tail")).toBe("type 2 tail");
+    });
+});
+
+describe("alongWidth", () => {
+    test("lays a blade with no length along its width", () => {
+        const blade = alongWidth(bar([0, 55, 0], [0, 55, 0], { width: 140, thickness: 3 }));
+
+        expect(blade.from).toEqual([-70, 55, 0]);
+        expect(blade.to).toEqual([70, 55, 0]);
+        expect(blade.width).toBe(3);
+    });
+
+    test("leaves alone a bar with a length, and a cushion without one", () => {
+        const wide = bar([0, 0, 0], [0, 10, 0], { width: 140, thickness: 3 });
+        const cushion = bar([0, 45, 0], [0, 45, 0], { width: 48, thickness: 12 });
+
+        expect(alongWidth(wide)).toBe(wide);
+        expect(alongWidth(cushion)).toBe(cushion);
     });
 });

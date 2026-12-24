@@ -1,5 +1,13 @@
-import { MAX_PARTS, MAX_PROFILE_POINTS } from "./constants";
-import { BAR_SECTIONS, OBJECT_KINDS, PART_AXES, PART_SHAPES, type PartShape } from "../types";
+import { MAX_PARTS, MAX_PROFILE_POINTS, MAX_ROW_COUNT, MIN_ROW_COUNT } from "./constants";
+import {
+    BAR_SECTIONS,
+    OBJECT_KINDS,
+    PART_AXES,
+    PART_SHAPES,
+    PHOTO_VIEWS,
+    ROW_SHAPES,
+    type PartShape,
+} from "../types";
 
 /**
  * What the vision model is asked, and the shape it must answer in.
@@ -112,6 +120,30 @@ const roundSchema = {
 } as const;
 
 /**
+ * Several of one thing in a line, written once.
+ *
+ * With nowhere to say "five", the model answered a tank's ten road wheels with one
+ * pair under the middle of the hull. Its own `layout` had said "in a row".
+ */
+const rowSchema = {
+    type: "object",
+    additionalProperties: false,
+    required: ["name", "shape", "of", "axis", "size", "count", "first", "last", "color", "mirror"],
+    properties: {
+        name: { type: "string" },
+        shape: { type: "string", enum: ["row"] },
+        of: { type: "string", enum: [...ROW_SHAPES] },
+        axis: { type: "string", enum: [...PART_AXES] },
+        size: vector3,
+        count: { type: "integer", minimum: MIN_ROW_COUNT, maximum: MAX_ROW_COUNT },
+        first: vector3,
+        last: vector3,
+        color,
+        mirror: { type: "boolean" },
+    },
+} as const;
+
+/**
  * Sent as `response_format: { type: "json_schema" }` with `strict: true`.
  *
  * Verified live against `@cf/google/gemma-4-26b-a4b-it`: the constraint holds,
@@ -133,17 +165,18 @@ export const OBJECT_JSON_SCHEMA = {
     schema: {
         type: "object",
         additionalProperties: false,
-        required: ["name", "layout", "kind", "height_cm", "parts"],
+        required: ["name", "layout", "view", "kind", "height_cm", "parts"],
         properties: {
             name: { type: "string" },
             layout: { type: "string" },
+            view: { type: "string", enum: [...PHOTO_VIEWS] },
             kind: { type: "string", enum: [...OBJECT_KINDS] },
             height_cm: { type: "number" },
             parts: {
                 type: "array",
                 minItems: 0,
                 maxItems: MAX_PARTS,
-                items: { anyOf: [barSchema, blockSchema, roundSchema] },
+                items: { anyOf: [barSchema, blockSchema, roundSchema, rowSchema] },
             },
         },
     },
@@ -160,6 +193,10 @@ The axes belong to the OBJECT, not to the camera. Most photos are taken from a c
 
 Write "layout" first, in three or four short sentences: which side is the front and which way it points in the photo; the overall width along x, height along y and depth along z; the height of each level, such as seat, armrest and top; and every leg, post, armrest and support, with what each of its ends touches. Then make every part agree with it.
 
+Write "view" next:
+- "square": the photo shows one side of the object and no other, straight on, as a drawing of a car from the side or of a guitar from the front does.
+- "corner": two or three of its sides can be seen at once, or its top as well as a side.
+
 Write "kind" next:
 - "built": put together from separate solid pieces, such as furniture, vehicles, tools, appliances, containers, boxes, buildings; or several different things standing together.
 - "figure": anything with a face, such as a person, an animal, a doll, a statue.
@@ -168,9 +205,9 @@ For "figure" and "natural" the outline is taken from the photo itself, so give o
 
 The photo is painted onto the finished model. Never make a part for anything that is only colour or a line on a surface: stickers, coloured tiles, printing, patterns, grain, seams, the gaps between boards, buttons. A puzzle cube is one box. A seat made of boards side by side is one block.
 
-There are three kinds of part.
+There are four kinds of part.
 
-1. A "bar" is any piece that runs from one place to another: a leg, a post, an armrest, a rail, a rung, a lamp's arm, a spout, a strut. Anything that leans is a bar too, a backrest and a back cushion included, because the other two kinds cannot lean.
+1. A "bar" is any piece that runs from one place to another: a leg, a post, an armrest, a rail, a rung, a lamp's arm, a spout, a strut. Anything that leans is a bar too, a backrest and a back cushion included, because the other kinds cannot lean.
 - "from" and "to" are the [x, y, z] of the middle of its two ends. A piece that runs front to back has the same x at both ends and a different z; a piece that runs left to right has the same z and a different x; a piece that leans has ends that differ in two. A backrest or back cushion that leans back has its top end further toward -z than its bottom end. The spout of a teapot, a kettle or a watering can starts inside the body at half its height and ends further out along x and level with the rim.
 - "width" is how wide it is across, measured level with the ground; "thickness" is how thick it is the other way. Both are the small measurements across the piece, never its length. For a backrest or a back cushion, width is its extent along x and thickness is its depth.
 - "section" is "eased" for wood with rounded edges, which is most furniture, "square" for a sharp-edged beam or board, "round" for a tube or a rod, "soft" for a cushion.
@@ -189,9 +226,11 @@ There are three kinds of part.
 - torus: a ring around its axis. The two cross extents are the ring's outer width and height; the axis extent is the tube's thickness. Use it for every curved handle — mugs, cups, teapots, jugs, pots, baskets. A handle that sticks out along x is a torus with axis "z", placed level with where it joins the body: it is attached to the body's surface automatically and only its outer half is built, so give the full ring — twice as wide as the handle sticks out — and a thin tube, about 1 cm for a mug: e.g. size [6, 7, 1].
 - lathe: a turned shape around its axis. "profile" lists 3 to ${MAX_PROFILE_POINTS} [radius, height] points tracing the outline of ONE side only, from the bottom of the part to its top, heights always increasing. End at radius 0 only if the top is closed; a hollow part's profile ends at its rim. Never trace back down the other side. Units do not matter — the profile is stretched to fill the box. Use lathe for anything that could come off a potter's wheel or a lathe: bottles, vases, bowls, cups, lamp bases, chess pieces, columns, a fire hydrant's body.
 
+4. A "row" is three or more identical pieces in a straight line at equal distances: the road wheels along one side of a tank, the wheels of a train, the legs along a bench. It is one part however many there are. "of" is the shape of one piece, "axis" and "size" are its axis and its own size as above, "count" is how many you can count in the line, and "first" and "last" are the centres of the two at its ends. The front wheel and the back wheel of a car are two parts, not a row.
+
 "hollow": true makes a cylinder or lathe an open container — a thin wall and a floor around an empty inside, open at the top. Use it for every cup, mug, glass, bowl, vase, pot, jar, bucket or planter whose opening is at the top. The inside is built for you: never add separate parts for the interior, the liquid, the opening or the rim, and never cover the top. "inner_color" is the colour of the inside, which is often a different glaze — a blue mug that is white inside has inner_color "#f2efe6". For anything not hollow, inner_color is the same as color.
 
-"mirror": true adds a copy mirrored across x = 0. Everything that comes in an identical left and right pair — legs, armrests, posts, arms, ears, eyes, wheels, matching side nozzles — is ONE part with "mirror": true, never two: write the one on the +x side, with an x greater than 0, and leave the other out. Its x is where that side really is: the wheels of a truck 10 wide are at x = 5, not 0. A front pair and a back pair are two parts. Anything that exists once, or lies across the centre line, has "mirror": false: a teapot's handle and its spout are not a pair.
+"mirror": true adds a copy mirrored across x = 0. Everything that comes in an identical left and right pair — legs, armrests, posts, arms, ears, eyes, wheels, matching side nozzles — is ONE part with "mirror": true, never two: write the one on the +x side, with an x greater than 0, and leave the other out. Its x is where that side really is: the wheels of a truck 10 wide are at x = 5, not 0. A front pair and a back pair are two parts, and a row down each side is one row with "mirror": true. Anything that exists once, or lies across the centre line, has "mirror": false: a teapot's handle and its spout are not a pair.
 
 Rules:
 - Parts must touch or overlap so the model is one connected piece.

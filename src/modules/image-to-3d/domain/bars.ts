@@ -1,4 +1,4 @@
-import type { ObjectKind, ObjectPart, PartAxis, Vector3 } from "../types";
+import type { ObjectKind, ObjectPart, PartAxis, PhotoView, Vector3 } from "../types";
 
 /**
  * A piece described by its two ends, turned into the box, axis and tilt the
@@ -113,11 +113,65 @@ export function placeBar({ from, to, width, thickness }: Bar): BarPlacement | nu
     };
 }
 
+/**
+ * Wider than this many of its thicknesses, a bar with no length was given it as a width. A
+ * back cushion is four times as wide as it is thick and a rotor blade forty-seven.
+ */
+const BLADE = 12;
+
+/**
+ * A helicopter's rotor came with both its ends on the mast, 140 cm wide and 3 thick. It is
+ * as long as it is wide, and lies the way a width is measured.
+ */
+export function alongWidth(bar: Bar): Bar {
+    const { from, to, width, thickness } = bar;
+    const hasLength = Math.hypot(...to.map((value, axis) => value - from[axis])) >= MIN_BAR_CM;
+
+    if (hasLength || width < thickness * BLADE) {
+        return bar;
+    }
+
+    const [x, y, z] = from;
+
+    return { from: [x - width / 2, y, z], to: [x + width / 2, y, z], width: thickness, thickness };
+}
+
 /** A part as it was read: its box, and its two ends when it was given as a bar. */
 export type ReadPiece = {
     readonly part: ObjectPart;
     readonly bar: Bar | null;
 };
+
+/** The name a part shares with the others like it: "road wheel" for "road wheel 2". */
+export function sharedName(name: string): string {
+    return name.replace(/ \d+$/, "");
+}
+
+/** The plurals of parts that dropping the "s" would misspell. */
+const ODD_PLURALS: Record<string, string> = {
+    feet: "foot",
+    teeth: "tooth",
+    shelves: "shelf",
+    leaves: "leaf",
+};
+
+/** One of several, by the name they share: the second of the "road wheels" is "road wheel 2". */
+export function numbered(name: string, index: number): string {
+    const last = name.split(" ").at(-1) ?? "";
+    const odd = ODD_PLURALS[last.toLowerCase()];
+
+    if (odd !== undefined) {
+        return `${name.slice(0, -last.length)}${odd} ${index}`;
+    }
+
+    const one = /(ch|sh|ss|x)es$/i.test(name)
+        ? name.slice(0, -2)
+        : /[^s]s$/i.test(name)
+          ? name.slice(0, -1)
+          : name;
+
+    return `${one} ${index}`;
+}
 
 /** How far an end may run on to meet something, as a share of the bar's length. */
 const RUN_ON_SHARE = 0.35;
@@ -354,6 +408,8 @@ export function crossTopRails(pieces: readonly ReadPiece[]): ReadPiece[] {
 export type ObjectPieces = {
     readonly name: string;
     readonly kind: ObjectKind;
+    /** How the model says the photo was taken; `null` when it did not say. */
+    readonly view: PhotoView | null;
     readonly heightCm: number;
     readonly pieces: readonly ReadPiece[];
 };

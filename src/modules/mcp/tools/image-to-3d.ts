@@ -7,10 +7,12 @@ import {
     MAX_HEIGHT_MM,
     MAX_PARTS,
     MAX_PROFILE_POINTS,
+    MAX_ROW_COUNT,
     MIN_HEIGHT_MM,
+    MIN_ROW_COUNT,
 } from "@/modules/image-to-3d/domain/constants";
 import { buildModelBytes } from "@/modules/image-to-3d/domain/export";
-import { BAR_SECTIONS, PART_AXES, PART_SHAPES } from "@/modules/image-to-3d/types";
+import { BAR_SECTIONS, PART_AXES, PART_SHAPES, ROW_SHAPES } from "@/modules/image-to-3d/types";
 import {
     meshDetailSchema,
     modelFormatSchema,
@@ -34,9 +36,9 @@ import { refuse, refuseWithReason, succeed } from "../domain/result";
  * a model calling over MCP has eyes of its own. It can look at the picture and
  * write the parts itself, which is exactly what this tool takes.
  *
- * What the page does with the photo afterwards — fitting the parts to it, wearing
- * it, moulding a body from its outline — is withheld too. It needs the decoded
- * pixels and a second question to the model, and there is no picture here.
+ * What the page does with the photo afterwards — fitting the parts to it, cutting them
+ * along their outline in it, wearing it, moulding a body from it — is withheld too. It
+ * needs the decoded pixels and a second question to the model, and there is no picture here.
  *
  * The parts are the same shape the page's vision model is asked for, read by
  * the same `parseObjectSpec`, so a description that builds here builds there
@@ -100,6 +102,29 @@ const barSchema = z.object({
     mirror: mirrorSchema,
 });
 
+/** Several of one piece in a line, written once: `readRow` in the parser writes them out. */
+const rowSchema = z.object({
+    name: nameSchema,
+    shape: z
+        .literal("row")
+        .describe(
+            "Identical pieces in a straight line at equal distances: the road wheels along one side of a tank, the legs along a bench",
+        ),
+    of: z.enum(ROW_SHAPES).describe("The shape of one piece"),
+    axis: z.enum(PART_AXES).default("y").describe("The world axis one piece's length runs along"),
+    size: vector3.describe("Centimetres along world x, y and z: the box one piece fills"),
+    count: z
+        .number()
+        .int()
+        .min(MIN_ROW_COUNT)
+        .max(MAX_ROW_COUNT)
+        .describe("How many pieces are in the line, each counting as a part"),
+    first: vector3.describe("Centimetres: the centre of the piece at one end of the line"),
+    last: vector3.describe("Centimetres: the centre of the piece at the other end"),
+    color: colorSchema,
+    mirror: mirrorSchema,
+});
+
 const solidSchema = z.object({
     name: nameSchema,
     shape: z
@@ -150,12 +175,12 @@ export const imageTo3dBuildTool = defineMcpTool({
     verb: "build",
     title: "Build a 3D model from primitives",
     description:
-        "Build a 3D model file from a description of an object as simple solids — boxes, cushions, cylinders, cones, spheres, capsules, rings and lathed profiles, each with a size, centre, colour and name — and bars given by their two ends, and return it as base64 GLB, OBJ (zipped with its material file), STL or PLY. Sizes are centimetres at real-world scale, Y up; the result is stood on the ground and centred whatever positions are given. Use the object's own front as +z, so left/right pairs mirror across x = 0. Use a `bar` for legs, armrests, rails and anything that leans; an end left just short of another part, or floating over a shorter upright, is joined to it. Cups, bowls and vases are one part with `hollow: true`. A ring level with a body and beside it becomes a handle: it is moved onto the body's surface and only its outer half is built. Every part is a closed solid and becomes its own named, coloured object in GLB and OBJ. This does not look at a picture: describe the object yourself, part by part. Parts come out in one flat colour each; moving them to fit a photo and painting the photo on them happens only on the ToolForge page. GLB is in metres as glTF requires; the other three are in millimetres.",
+        "Build a 3D model file from a description of an object as simple solids — boxes, cushions, cylinders, cones, spheres, capsules, rings and lathed profiles, each with a size, centre, colour and name — bars given by their two ends, and rows of identical pieces — and return it as base64 GLB, OBJ (zipped with its material file), STL or PLY. Sizes are centimetres at real-world scale, Y up; the result is stood on the ground and centred whatever positions are given. Use the object's own front as +z, so left/right pairs mirror across x = 0. Use a `bar` for legs, armrests, rails and anything that leans; an end left just short of another part, or floating over a shorter upright, is joined to it. Use a `row` for three or more of one thing in a line, such as wheels. Cups, bowls and vases are one part with `hollow: true`. A ring level with a body and beside it becomes a handle: it is moved onto the body's surface and only its outer half is built. Every part is a closed solid and becomes its own named, coloured object in GLB and OBJ. This does not look at a picture: describe the object yourself, part by part. Parts come out in one flat colour each; moving them to fit a photo and painting the photo on them happens only on the ToolForge page. GLB is in metres as glTF requires; the other three are in millimetres.",
     kind: "offline",
     inputSchema: z.object({
         name: z.string().max(80).default("object").describe("What the object is"),
         parts: z
-            .array(z.union([barSchema, solidSchema]))
+            .array(z.union([barSchema, rowSchema, solidSchema]))
             .min(1)
             .max(MAX_PARTS),
         format: modelFormatSchema.default(DEFAULT_SETTINGS.format),
@@ -171,6 +196,21 @@ export const imageTo3dBuildTool = defineMcpTool({
             .describe("Millimetres to the top. Omit to keep the size the parts describe"),
     }),
     run: ({ name, parts, format, detail, height }) => {
+        const pieces = parts.reduce(
+            (sum, part) => sum + (part.shape === "row" ? part.count : 1),
+            0,
+        );
+
+        // The parser stops at the limit, which for a model's answer is a sound object with a
+        // few rivets missing and for a caller's is one they did not ask for.
+        if (pieces > MAX_PARTS) {
+            return refuse(
+                "too_many_parts",
+                `The rows written out come to ${pieces} parts, and ${MAX_PARTS} is the most one model can have.`,
+                { reason: "too_many_parts", parts: pieces, limit: MAX_PARTS },
+            );
+        }
+
         // Through the page's own parser, so the same bounds apply: absurd sizes
         // clamped, profiles cut at the first return to the axis, broken lathes
         // turned into cylinders.

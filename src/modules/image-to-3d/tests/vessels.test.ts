@@ -258,6 +258,25 @@ describe("tidyVessels", () => {
         expect(tidyVessels([{ ...body, hollow: true }, rim])).toHaveLength(2);
     });
 
+    test("takes nothing on top of a clock for a lid, which is open at the front", () => {
+        const clock = part({
+            name: "case",
+            shape: "cylinder",
+            axis: "z",
+            size: [20, 20, 8],
+            position: [0, 10, 0],
+            hollow: true,
+        });
+        const bell = part({
+            name: "bell",
+            shape: "cylinder",
+            size: [6, 3, 6],
+            position: [0, 21, 0],
+        });
+
+        expect(tidyVessels([clock, bell]).map(({ name }) => name)).toEqual(["case", "bell"]);
+    });
+
     test("leaves a solid object's parts alone", () => {
         const top = part({
             name: "lid top",

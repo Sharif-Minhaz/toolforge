@@ -634,14 +634,15 @@ background of your own are untouched and never touch the network at all.
 
 `/tools/image-to-3d`
 
-Turns a photo of one object into a 3D model that wears the photo. A vision model on Workers AI (`gemma-4-26b-a4b-it`, behind a Turnstile check and a daily counter) describes the object as named primitives and then marks where each one is in the picture; the tab solves for the camera, moves the parts to fit, paints the photo on, and downloads GLB (one named node per part, the photo inside, metres per the glTF specification), OBJ + MTL + JPEG zipped, STL or PLY. People, animals and food are moulded from their outline instead. Height, smoothness and format never cost a second call. The build half is also an MCP tool.
+Turns a photo of one object into a 3D model that wears the photo. A vision model on Workers AI (`gemma-4-26b-a4b-it`, behind a Turnstile check and a daily counter) describes the object as named primitives and then marks where each one is in the picture; the tab solves for the camera and moves the parts to fit, or cuts them along their outlines when the photo shows one side straight on, then paints the photo on and downloads GLB (one named node per part, the photo inside, metres per the glTF specification), OBJ + MTL + JPEG zipped, STL or PLY. People, animals and food are moulded from their outline instead. Height, smoothness and format never cost a second call. The build half is also an MCP tool.
 
 The **Image to 3D Model** reads a photo the way a person blocking out a game prop would. A
 vision model — `@cf/google/gemma-4-26b-a4b-it` on Cloudflare Workers AI, reached through a
 thin worker that only checks a key and pins the model — is asked for the object as primitives:
 boxes, rounded boxes, cylinders, cones, spheres, capsules, rings and lathed profiles, each with a
 world-aligned size in centimetres, a centre, the axis it points along, a colour and a name. Legs,
-armrests, rails and anything that leans are asked for by their two ends instead. The
+armrests, rails and anything that leans are asked for by their two ends instead, and several of
+one thing in a line as a row. The
 prompt and the strict JSON schema live in `src/modules/image-to-3d/domain/describe-request.ts`, not
 in the worker, so they are versioned and tested with the parser that reads the answer. The browser
 sends a 768 px JPEG behind a Turnstile challenge; two daily counters in `service_quota` under
@@ -651,7 +652,8 @@ closed** (`IMAGE_TO_3D_API`, `IMAGE_TO_3D_API_KEY`, `IMAGE_TO_3D_IP_SALT`).
 
 Only the description and the marks cross back. The mesh is built in the tab from them and the photo, so
 height, smoothness and format are free to change. The object is cut out of a plain backdrop by a flood
-fill, the camera and the parts are solved together against the marks and the outline, and the photo is
+fill, the camera and the parts are solved together against the marks and the outline (a photo from
+straight on needs no solving, and its parts are cut along their outlines), and the photo is
 projected on. A photo that cannot be cut out, or that nothing fits, still gets its parts as described,
 one flat colour each. Every primitive is a closed solid facing outward — checked rather than
 claimed, by counting every directed edge by _position_ and demanding each is answered from the other

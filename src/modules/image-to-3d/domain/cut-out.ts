@@ -34,6 +34,14 @@ const PLAIN_SHARE = 0.85;
 const HOLE_COLOUR = 12;
 const HOLE_SHARE = 0.0008;
 
+/**
+ * The same for a backdrop with a colour of its own. A small patch of plain white may be
+ * a highlight or a label; a small patch of just that blue is sky between two wheels.
+ */
+const TINTED_HOLE_COLOUR = 7;
+const TINTED_HOLE_SHARE = 0.0002;
+const MIN_TINT = 14;
+
 /** How deep the mixed pixels along an outline go, as a share of the picture. */
 const FRINGE_SHARE = 0.005;
 
@@ -117,26 +125,44 @@ function edgeColours({ data, width, height }: PhotoPixels): { colour: Colour; sh
 }
 
 /** Every region of pixels passing `belongs`, as lists of pixels. */
-function regions(width: number, height: number, belongs: (pixel: number) => boolean): number[][] {
+export function regions(
+    width: number,
+    height: number,
+    belongs: (pixel: number) => boolean,
+): number[][] {
     const seen = new Uint8Array(width * height);
     const found: number[][] = [];
+    let region: number[] = [];
+    // Above the picture and below it there is nothing to have been seen or not.
+    const take = (pixel: number) => {
+        if (seen[pixel] === 0 && belongs(pixel)) {
+            seen[pixel] = 1;
+            region.push(pixel);
+        }
+    };
 
     for (let start = 0; start < seen.length; start += 1) {
         if (seen[start] === 1 || !belongs(start)) {
             continue;
         }
 
-        const region = [start];
-
         seen[start] = 1;
+        region = [start];
 
         for (let next = 0; next < region.length; next += 1) {
-            for (const pixel of neighbours(region[next], width, height)) {
-                if (seen[pixel] === 0 && belongs(pixel)) {
-                    seen[pixel] = 1;
-                    region.push(pixel);
-                }
+            const pixel = region[next];
+            const x = pixel % width;
+
+            if (x > 0) {
+                take(pixel - 1);
             }
+
+            if (x < width - 1) {
+                take(pixel + 1);
+            }
+
+            take(pixel - width);
+            take(pixel + width);
         }
 
         found.push(region);
@@ -182,6 +208,38 @@ function spread(from: Uint8Array, width: number, value: number, steps: number): 
     return current;
 }
 
+/** How far in from its outline every pixel of a region is, counted by pixels and diagonals. */
+export function depthInside(bits: Uint8Array, width: number): Float32Array {
+    const depth = Float32Array.from(bits, (bit) => (bit === 1 ? Infinity : 0));
+    const take = (at: number, from: number, step: number) => {
+        const offered = (from < 0 || from >= depth.length ? 0 : depth[from]) + step;
+
+        if (offered < depth[at]) {
+            depth[at] = offered;
+        }
+    };
+
+    for (let at = 0; at < depth.length; at += 1) {
+        if (bits[at] === 1) {
+            take(at, at - 1, 1);
+            take(at, at - width, 1);
+            take(at, at - width - 1, Math.SQRT2);
+            take(at, at - width + 1, Math.SQRT2);
+        }
+    }
+
+    for (let at = depth.length - 1; at >= 0; at -= 1) {
+        if (bits[at] === 1) {
+            take(at, at + 1, 1);
+            take(at, at + width, 1);
+            take(at, at + width + 1, Math.SQRT2);
+            take(at, at + width - 1, Math.SQRT2);
+        }
+    }
+
+    return depth;
+}
+
 /**
  * Takes the fuzz off an outline: grains of a paper backdrop that touch the object.
  *
@@ -194,9 +252,28 @@ function shave(object: Uint8Array, width: number, height: number): void {
     const reach = Math.ceil(Math.max(width, height) * FRINGE_SHARE);
     const solid = spread(spread(object, width, 0, reach), width, 1, reach);
     const thin = regions(width, height, (pixel) => object[pixel] === 1 && solid[pixel] === 0);
+    const piece = new Int32Array(object.length).fill(-1);
+
+    regions(width, height, (pixel) => solid[pixel] === 1).forEach((region, index) => {
+        region.forEach((pixel) => {
+            piece[pixel] = index;
+        });
+    });
 
     for (const region of thin) {
-        if (region.length < reach * reach * FUZZ_AREA) {
+        if (region.length >= reach * reach * FUZZ_AREA) {
+            continue;
+        }
+
+        // The sides of a drawn ring are short where they are thin, and are not fuzz: what
+        // reaches from one piece to another holds them together.
+        const held = new Set(
+            region
+                .flatMap((pixel) => neighbours(pixel, width, height).map((beside) => piece[beside]))
+                .filter((index) => index !== -1),
+        );
+
+        if (held.size < 2) {
             region.forEach((pixel) => {
                 object[pixel] = 0;
             });
@@ -246,17 +323,26 @@ export function cutOut(photo: PhotoPixels): Uint8Array | null {
     }
 
     if (colours[0].share >= PLAIN_SHARE) {
-        const holes = regions(
-            width,
-            height,
-            (pixel) => object[pixel] === 1 && apart(data, pixel, colours[0].colour) <= HOLE_COLOUR,
-        );
+        const [{ colour }] = colours;
+        const isTinted = Math.max(...colour) - Math.min(...colour) >= MIN_TINT;
+        const kinds = [
+            [HOLE_COLOUR, HOLE_SHARE],
+            ...(isTinted ? [[TINTED_HOLE_COLOUR, TINTED_HOLE_SHARE]] : []),
+        ];
 
-        for (const hole of holes) {
-            if (hole.length >= total * HOLE_SHARE) {
-                hole.forEach((pixel) => {
-                    object[pixel] = 0;
-                });
+        for (const [alike, share] of kinds) {
+            const holes = regions(
+                width,
+                height,
+                (pixel) => object[pixel] === 1 && apart(data, pixel, colour) <= alike,
+            );
+
+            for (const hole of holes) {
+                if (hole.length >= total * share) {
+                    hole.forEach((pixel) => {
+                        object[pixel] = 0;
+                    });
+                }
             }
         }
     }
@@ -324,6 +410,9 @@ export function outlineReach(object: Uint8Array, width: number, height: number):
     return reach;
 }
 
+/** A pixel of a thin part this much of the way from the backdrop to the part's colour is the part's. */
+const MIN_COVER = 0.7;
+
 /**
  * The photo with its backdrop painted over by the nearest object colour.
  *
@@ -337,11 +426,47 @@ export function bleedObject(photo: PhotoPixels, object: Uint8Array): PhotoPixels
     const queue: number[] = [];
     const fringe = Math.ceil(Math.max(width, height) * FRINGE_SHARE);
     // In from the outline, whose own pixels are half backdrop. A thin rail is all
-    // outline and would vanish, so what the core does not grow back over stays.
+    // outline and would vanish, so where the core does not grow back over it, those of
+    // its pixels stay that are least mixed: along an aerial, most of them are sky.
     const core = spread(object, width, 0, fringe);
     const covered = spread(core, width, 1, fringe * 2 + 1);
+    /** Whether a pixel is as unlike the backdrop beside it as anything of the object there is. */
+    const isClean = (pixel: number) => {
+        const [x, y] = [pixel % width, Math.floor(pixel / width)];
+        const behind: [number, number, number] = [0, 0, 0];
+        const around: number[] = [];
+        let count = 0;
+
+        for (let row = Math.max(0, y - fringe); row <= Math.min(height - 1, y + fringe); row += 1) {
+            for (
+                let column = Math.max(0, x - fringe);
+                column <= Math.min(width - 1, x + fringe);
+                column += 1
+            ) {
+                const at = row * width + column;
+
+                if (object[at] === 1) {
+                    around.push(at);
+                } else {
+                    colourAt(photo.data, at).forEach((channel, index) => {
+                        behind[index] += channel;
+                    });
+                    count += 1;
+                }
+            }
+        }
+
+        if (count === 0) {
+            return true;
+        }
+
+        const [r, g, b] = behind.map((sum) => sum / count);
+        const most = around.reduce((far, at) => Math.max(far, apart(photo.data, at, [r, g, b])), 0);
+
+        return apart(photo.data, pixel, [r, g, b]) >= most * MIN_COVER;
+    };
     const sound = object.map((value, pixel) =>
-        value === 1 && (core[pixel] === 1 || covered[pixel] === 0) ? 1 : 0,
+        value === 1 && (core[pixel] === 1 || (covered[pixel] === 0 && isClean(pixel))) ? 1 : 0,
     );
 
     for (let pixel = 0; pixel < nearest.length; pixel += 1) {
@@ -369,4 +494,252 @@ export function bleedObject(photo: PhotoPixels, object: Uint8Array): PhotoPixels
     }
 
     return { width, height, data };
+}
+
+/** The widest line drawn round an object, as a share of the picture. */
+const MAX_STROKE_SHARE = 0.02;
+
+/** Colours this alike are the same ink. */
+const SAME_INK = 45;
+
+/** This much of an object's edge is in one ink when there is a line drawn round it. */
+const MIN_STROKE_SHARE = 0.7;
+
+/**
+ * The colour of the line drawn round an object, or `null` when nobody drew one.
+ *
+ * Clip art and stickers have it, in one colour all the way round and a few pixels wide.
+ * It is ink and not part of the object: a grey tank outlined in purple has a grey roof.
+ */
+export function strokeColour(photo: PhotoPixels, object: Uint8Array): Colour | null {
+    const { data, width, height } = photo;
+    const longer = Math.max(width, height);
+    const depth = depthInside(object, width);
+    // Clear of the pixels that are half backdrop.
+    const start = Math.max(1, Math.round(longer * FRINGE_SHARE * 0.6));
+    const rings = Array.from({ length: Math.ceil(longer * MAX_STROKE_SHARE) }, (): number[] => []);
+
+    depth.forEach((value, pixel) => {
+        const ring = Math.round(value) - start;
+
+        if (value > 0 && ring >= 0 && ring < rings.length) {
+            rings[ring].push(pixel);
+        }
+    });
+
+    const [outer] = rings;
+
+    if (outer.length === 0) {
+        return null;
+    }
+
+    const middle = (channel: number) =>
+        outer.map((pixel) => data[pixel * 4 + channel]).toSorted((a, b) => a - b)[
+            Math.floor(outer.length / 2)
+        ];
+    const ink: Colour = [middle(0), middle(1), middle(2)];
+    const shares = rings.map(
+        (ring) =>
+            ring.filter((pixel) => apart(data, pixel, ink) <= SAME_INK).length /
+            Math.max(1, ring.length),
+    );
+
+    // One colour further in as well is the colour of the object.
+    return shares[0] >= MIN_STROKE_SHARE && shares.some((share) => share < shares[0] / 2)
+        ? ink
+        : null;
+}
+
+type Box = {
+    readonly left: number;
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+};
+
+function isInBox(pixel: number, width: number, { left, top, right, bottom }: Box): boolean {
+    const [x, y] = [pixel % width, Math.floor(pixel / width)];
+
+    return x >= left && x < right && y >= top && y < bottom;
+}
+
+/** The box round a set of pixels. */
+function boxRound(pixels: readonly number[], width: number): Box {
+    let [left, top, right, bottom] = [Infinity, Infinity, 0, 0];
+
+    for (const pixel of pixels) {
+        const [x, y] = [pixel % width, Math.floor(pixel / width)];
+
+        left = Math.min(left, x);
+        right = Math.max(right, x + 1);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y + 1);
+    }
+
+    return { left, top, right, bottom };
+}
+
+/** This much the size of the object and in nobody's box, a separate thing is not part of it. */
+const OTHER_SHARE = 0.2;
+
+/**
+ * The object without whatever else is in the photo: the same violin again from its side.
+ *
+ * Told apart by the boxes, which are all on the one that was described. Something small and
+ * apart is left, being more likely a piece nobody marked.
+ */
+export function ownObject(
+    object: Uint8Array,
+    { width, height }: Pick<PhotoPixels, "width" | "height">,
+    boxes: readonly Box[],
+): Uint8Array {
+    const areas = regions(width, height, (pixel) => object[pixel] === 1).map((area) => ({
+        area,
+        isMarked:
+            area.filter((pixel) => boxes.some((box) => isInBox(pixel, width, box))).length >=
+            area.length / 2,
+    }));
+    const largest = Math.max(
+        0,
+        ...areas.filter(({ isMarked }) => isMarked).map(({ area }) => area.length),
+    );
+    const others = areas.filter(
+        ({ area, isMarked }) => !isMarked && area.length > largest * OTHER_SHARE,
+    );
+
+    if (largest === 0 || others.length === 0) {
+        return object;
+    }
+
+    const own = Uint8Array.from(object);
+
+    others.forEach(({ area }) => area.forEach((pixel) => (own[pixel] = 0)));
+
+    return own;
+}
+
+/** No darker than this against the backdrop, and no further off its colour, is shadow on it. */
+const MIN_SHADE = 0.55;
+const MAX_TINT = 26;
+
+/** Shadow runs on while it is no further than this from the colour most of it has. */
+const SAME_SHADOW = 60;
+
+/** How far round an area the backdrop is looked at, as a share of the photo. */
+const AROUND_SHARE = 0.03;
+
+/** This near the foot of the object, as a share of the photo, an area is on the floor. */
+const FLOOR_SHARE = 0.02;
+
+/** Lower than this, as a share of the photo, an area is a foot its box stopped short of. */
+const MIN_SHADOW_SHARE = 0.015;
+
+/** A shadow on the floor is this much wider than it is high. */
+const LYING = 1.5;
+
+/** Whether one colour is another with less light on it. */
+function isShade(colour: Colour, lit: Colour): boolean {
+    const along = colour.reduce((sum, value, channel) => sum + value * lit[channel], 0);
+    const shade =
+        along /
+        Math.max(
+            1,
+            lit.reduce((sum, value) => sum + value * value, 0),
+        );
+    const tint = Math.hypot(...colour.map((value, channel) => value - shade * lit[channel]));
+
+    return shade >= MIN_SHADE && shade <= 1 && tint <= MAX_TINT;
+}
+
+/** The colour in the middle of a set of pixels', or `null` for none. */
+function typicalColour(data: PhotoPixels["data"], pixels: readonly number[]): Colour | null {
+    const middle = (channel: number) =>
+        pixels.map((pixel) => data[pixel * 4 + channel]).toSorted((a, b) => a - b)[
+            Math.floor(pixels.length / 2)
+        ];
+
+    return pixels.length === 0 ? null : [middle(0), middle(1), middle(2)];
+}
+
+/**
+ * The object without the shadow it stands in.
+ *
+ * A hard one is no backdrop to `cutOut`, which leaves it on whatever casts it: a slab under
+ * a clock, and one of its legs three times as thick as the other. It lies at the foot of the
+ * object and in nobody's box, and it is the backdrop's colour with less light on it.
+ */
+export function withoutShadow(
+    object: Uint8Array,
+    { width, height, data }: PhotoPixels,
+    boxes: readonly Box[],
+): Uint8Array {
+    if (boxes.length === 0) {
+        return object;
+    }
+
+    const longer = Math.max(width, height);
+    const foot = Math.floor(object.lastIndexOf(1) / width);
+    const cleared = Uint8Array.from(object);
+    const unmarked = regions(
+        width,
+        height,
+        (pixel) => object[pixel] === 1 && !boxes.some((box) => isInBox(pixel, width, box)),
+    );
+
+    for (const area of unmarked) {
+        const { left, top, right, bottom } = boxRound(area, width);
+        const tall = bottom - top;
+
+        if (
+            bottom < foot - longer * FLOOR_SHARE ||
+            tall < longer * MIN_SHADOW_SHARE ||
+            right - left < tall * LYING
+        ) {
+            continue;
+        }
+
+        const reach = Math.round(longer * AROUND_SHARE);
+        const behind: number[] = [];
+
+        for (let y = Math.max(0, top - reach); y < Math.min(height, bottom + reach); y += 1) {
+            for (let x = Math.max(0, left - reach); x < Math.min(width, right + reach); x += 1) {
+                if (object[y * width + x] === 0) {
+                    behind.push(y * width + x);
+                }
+            }
+        }
+
+        const [own, lit] = [typicalColour(data, area), typicalColour(data, behind)];
+
+        if (own === null || lit === null || !isShade(own, lit)) {
+            continue;
+        }
+
+        const queue = [...area];
+
+        area.forEach((pixel) => {
+            cleared[pixel] = 0;
+        });
+
+        // On into the box of a leg that leans over it, as far as it fades and no higher than
+        // it is deep: the pale side of a mug may be no other colour than the mug's shadow.
+        for (let next = 0; next < queue.length; next += 1) {
+            const from = colourAt(data, queue[next]);
+
+            for (const pixel of neighbours(queue[next], width, height)) {
+                if (
+                    cleared[pixel] === 1 &&
+                    pixel >= (top - tall) * width &&
+                    apart(data, pixel, from) <= STEP &&
+                    apart(data, pixel, own) <= SAME_SHADOW &&
+                    isShade(colourAt(data, pixel), lit)
+                ) {
+                    cleared[pixel] = 0;
+                    queue.push(pixel);
+                }
+            }
+        }
+    }
+
+    return cleared;
 }

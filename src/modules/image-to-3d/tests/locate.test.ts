@@ -64,6 +64,26 @@ describe("locateItems", () => {
         expect(locateItems(stool).some(({ pieces }) => pieces.join() === "2,3")).toBe(true);
     });
 
+    test("asks for every wheel in one line, counted along its side", () => {
+        const wheel = (name: string, z: number): ReadPiece => ({
+            bar: null,
+            part: part({
+                name,
+                shape: "cylinder",
+                axis: "x",
+                size: [8, 15, 15],
+                position: [20, 7.5, z],
+                mirror: true,
+            }),
+        });
+        const wheels = [40, 0, -40].map((z, index) => wheel(`road wheel ${index + 1}`, z));
+        const found = locateItems([SEAT, ...wheels]).find(({ pieces }) => pieces.includes(1));
+
+        expect(found?.pieces).toEqual([1, 2, 3]);
+        expect(found?.text).toContain("every road wheel that can be seen: 3 along each side");
+        expect(found?.upright).toBe(false);
+    });
+
     test("lists every piece exactly once", () => {
         expect(items.flatMap(({ pieces }) => pieces).toSorted()).toEqual([0, 1, 2, 3, 4, 5]);
     });

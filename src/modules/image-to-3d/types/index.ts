@@ -34,6 +34,25 @@ export const BAR_SECTIONS = ["square", "eased", "round", "soft"] as const;
 export type BarSection = (typeof BAR_SECTIONS)[number];
 
 /**
+ * What a row — several identical pieces in a line, written once — can be made of.
+ * Like a bar, a way of *describing* parts: the parser writes each piece out.
+ */
+export const ROW_SHAPES = ["cylinder", "box", "rounded_box", "sphere", "capsule", "cone"] as const;
+
+export type RowShape = (typeof ROW_SHAPES)[number];
+
+/**
+ * How the photo was taken: `square` to one side of the object, with nothing else of
+ * it to be seen, or from a `corner`.
+ *
+ * It decides how far the outline can be believed. Seen square on, the outline *is*
+ * the shape of the side; from a corner it is several sides at once.
+ */
+export const PHOTO_VIEWS = ["square", "corner"] as const;
+
+export type PhotoView = (typeof PHOTO_VIEWS)[number];
+
+/**
  * Which world axis a part's own long axis runs along.
  *
  * Its own field rather than a rotation, and that is the fix for the first live
@@ -47,6 +66,29 @@ export const PART_AXES = ["x", "y", "z"] as const;
 export type PartAxis = (typeof PART_AXES)[number];
 
 export type Vector3 = readonly [number, number, number];
+
+/**
+ * The shape a part was measured to have in the photo, which it is then built with in
+ * place of its primitive.
+ *
+ * Only a photo square to one side has these to give, and only the page does the
+ * measuring: a description has none.
+ */
+export type PartOutline = {
+    /**
+     * Centimetres right of and above the part's middle, as the photo shows it. One
+     * entry per separate area: its edge, then the edges of the holes in it. Edges run
+     * anticlockwise and holes clockwise.
+     */
+    readonly faces: readonly (readonly (readonly (readonly [number, number])[])[])[];
+    /** Which way right and up in the photo run on the object, as unit vectors. */
+    readonly across: Vector3;
+    readonly up: Vector3;
+    /** How far in from the outline its edge starts to turn over, in centimetres. 0 is sawn. */
+    readonly edge: number;
+    /** Centimetres to a pixel of the photo: how finely the outline is known. */
+    readonly grain: number;
+};
 
 /** One primitive, as the model described it and after `parseObjectSpec` bounded it. */
 export type ObjectPart = {
@@ -82,6 +124,7 @@ export type ObjectPart = {
     readonly innerColor: Vector3;
     /** Add a copy mirrored across x = 0 — the left leg, the other ear. */
     readonly mirror: boolean;
+    readonly outline?: PartOutline;
 };
 
 /**
@@ -101,6 +144,8 @@ export type ObjectSpec = {
     /** The object's real height as the model judged it, in centimetres. */
     readonly heightCm: number;
     readonly parts: readonly ObjectPart[];
+    /** Every part is where the photo shows it, so none is to be moved to where it ought to be. */
+    readonly measured?: boolean;
 };
 
 /**
@@ -136,8 +181,11 @@ export type ModelOptions = {
 export type MeshGroup = {
     /** The model's own English name for the part — written into files as it is. */
     readonly name: string;
-    /** `moulded` is the whole object rounded out of its outline, not a primitive. */
-    readonly shape: PartShape | "moulded";
+    /**
+     * `moulded` is the whole object rounded out of its outline, and `cut` one part
+     * sawn to its own: neither is a primitive.
+     */
+    readonly shape: PartShape | "moulded" | "cut";
     /** The copy `mirror` added. Same name in the file; the page labels it. */
     readonly mirrored: boolean;
     /** The inside of a hollow part, given its own group for its own colour. */

@@ -5,19 +5,21 @@ import {
     MAX_NAME_LENGTH,
     MAX_PARTS,
     MAX_PROFILE_POINTS,
+    MAX_ROW_COUNT,
     MIN_PART_CM,
 } from "../domain/constants";
 import { pointOutward, spreadWheels } from "../domain/assemble";
 import {
+    alongWidth,
     joinBars,
     mergePairs,
     crossTopRails,
     faceFront,
     levelArmrests,
     narrowRails,
+    numbered,
     placeBar,
     standPanels,
-    type Bar,
     type ObjectPieces,
     type ReadPiece,
 } from "../domain/bars";
@@ -25,6 +27,8 @@ import {
     BAR_SECTIONS,
     PART_AXES,
     PART_SHAPES,
+    PHOTO_VIEWS,
+    ROW_SHAPES,
     type BarSection,
     type ObjectPart,
     OBJECT_KINDS,
@@ -90,6 +94,23 @@ const rawBarSchema = z.object({
     mirror: z.boolean().catch(false),
 });
 
+/** Several of one piece in a line. Written out by `readRow`, so nothing later knows of it. */
+const rawRowSchema = z.object({
+    name: z.string(),
+    shape: z.literal("row"),
+    of: z.enum(ROW_SHAPES),
+    axis: z.enum(PART_AXES).catch("y"),
+    size: vector3Schema,
+    count: finite,
+    first: vector3Schema,
+    last: vector3Schema,
+    color: z
+        .string()
+        .regex(/^#[0-9a-f]{6}$/i)
+        .catch("#9ca3af"),
+    mirror: z.boolean().catch(false),
+});
+
 const SECTION_SHAPES: Record<BarSection, PartShape> = {
     square: "box",
     eased: "rounded_box",
@@ -100,6 +121,7 @@ const SECTION_SHAPES: Record<BarSection, PartShape> = {
 const rawSpecSchema = z.object({
     name: z.string().catch(""),
     kind: z.enum(OBJECT_KINDS).catch("built"),
+    view: z.enum(PHOTO_VIEWS).nullable().catch(null),
     height_cm: finite.catch(0),
     parts: z.array(z.unknown()),
 });
@@ -194,12 +216,12 @@ function readBar(raw: unknown, index: number): ReadPiece | null {
 
     const { name, section, taper, mirror } = parsed.data;
     const [width, thickness] = boundSize([parsed.data.width, parsed.data.thickness, 1]);
-    const bar: Bar = {
+    const bar = alongWidth({
         from: boundPosition(parsed.data.from),
         to: boundPosition(parsed.data.to),
         width,
         thickness,
-    };
+    });
     const placed = placeBar(bar);
 
     if (placed === null) {
@@ -272,6 +294,41 @@ function readPart(raw: unknown, index: number): ReadPiece | null {
             mirror: part.mirror,
         },
     };
+}
+
+/** Each piece of a row where it stands, numbered from the first. */
+function readRow(raw: unknown, index: number): ReadPiece[] {
+    const parsed = rawRowSchema.safeParse(raw);
+
+    if (!parsed.success) {
+        return [];
+    }
+
+    const { first, last, name, of, ...shared } = parsed.data;
+    const asked = clamp(Math.round(shared.count), 1, MAX_ROW_COUNT);
+    // A row that starts where it ends is one piece, not several inside each other.
+    const count = Math.hypot(...first.map((value, axis) => value - last[axis])) < 0.1 ? 1 : asked;
+
+    return Array.from({ length: count }, (_, step) => {
+        const share = count === 1 ? 0 : step / (count - 1);
+
+        return readPart(
+            {
+                ...shared,
+                shape: of,
+                name: count === 1 ? name : numbered(name, step + 1),
+                position: first.map((value, axis) => value + (last[axis] - value) * share),
+            },
+            index,
+        );
+    }).filter((piece): piece is ReadPiece => piece !== null);
+}
+
+/** Whatever one entry of the answer stands for: usually a piece, for a row several. */
+function readPieces(raw: unknown, index: number): ReadPiece[] {
+    const piece = readPart(raw, index);
+
+    return piece === null ? readRow(raw, index) : [piece];
 }
 
 /**
@@ -401,6 +458,8 @@ export function tidyVessels(parts: readonly ObjectPart[]): ObjectPart[] {
         const vessel = tidied.find(
             (candidate) =>
                 candidate.hollow &&
+                // A clock's case is open at the front, and the bell on top of it is no lid.
+                candidate.axis === "y" &&
                 candidate !== part &&
                 inFootprint(part, candidate) &&
                 part.position[1] >= candidate.position[1] + candidate.size[1] * 0.2,
@@ -455,10 +514,7 @@ export function readObjectPieces(content: string): ParsedObjectPieces {
     const pieces = levelArmrests(
         crossTopRails(
             narrowRails(
-                parsed.data.parts
-                    .slice(0, MAX_PARTS)
-                    .map(readPart)
-                    .filter((piece): piece is ReadPiece => piece !== null),
+                parsed.data.parts.slice(0, MAX_PARTS).flatMap(readPieces).slice(0, MAX_PARTS),
             ),
         ),
     );
@@ -472,6 +528,7 @@ export function readObjectPieces(content: string): ParsedObjectPieces {
         object: {
             name: cleanName(parsed.data.name.replaceAll("_", " "), "object"),
             kind: parsed.data.kind,
+            view: parsed.data.view,
             heightCm: clamp(Math.abs(parsed.data.height_cm), 0, MAX_EXTENT_CM),
             pieces: settleParts(faceFront(mergePairs(standPanels(pieces)))),
         },
@@ -494,7 +551,7 @@ export function finishObjectSpec({
     name,
     heightCm,
     pieces,
-}: Omit<ObjectPieces, "kind">): ObjectSpec {
+}: Omit<ObjectPieces, "kind" | "view">): ObjectSpec {
     return { name, heightCm, parts: tidyVessels(joinBars(pieces)) };
 }
 

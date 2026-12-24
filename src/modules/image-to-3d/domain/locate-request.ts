@@ -122,6 +122,22 @@ export function locateItems(pieces: readonly ReadPiece[]): LocateItem[] {
             continue;
         }
 
+        const alike = pieces.flatMap((other, at) =>
+            !listed.has(at) && isSamePiece(piece, other) ? [at] : [],
+        );
+
+        if (alike.length > 1) {
+            const names = [...new Set(alike.map((at) => nameOf(at).replace(/ \d+$/, "")))];
+
+            alike.forEach((at) => listed.add(at));
+            items.push({
+                pieces: alike,
+                text: `every ${names.join(" and every ")} that can be seen: ${alike.length} along each side it is on, a box for each one, from one end of the line to the other`,
+                upright: false,
+            });
+            continue;
+        }
+
         const twins = pieces.flatMap((other, at) =>
             !listed.has(at) && isSameRail(piece, other, 1) ? [at] : [],
         );
@@ -159,6 +175,28 @@ export function locateItems(pieces: readonly ReadPiece[]): LocateItem[] {
 
     return items;
 }
+
+/**
+ * One more of the same thing: the wheels of a row, or the front and the back pair.
+ *
+ * Asked where a tank's "road wheels" were, the model marked the first and the last
+ * of five. It is the legs' trouble once more, and it has the legs' answer.
+ */
+function isSamePiece(a: ReadPiece, b: ReadPiece): boolean {
+    return (
+        a.bar === null &&
+        b.bar === null &&
+        a.part.shape === b.part.shape &&
+        a.part.axis === b.part.axis &&
+        a.part.mirror === b.part.mirror &&
+        a.part.size.every(
+            (extent, axis) => Math.abs(extent - b.part.size[axis]) <= extent * SAME_SIZE_SHARE,
+        )
+    );
+}
+
+/** Sizes this near each other are one size, written twice. */
+const SAME_SIZE_SHARE = 0.02;
 
 /**
  * The same crosswise rail again: at the same height nearer or further (`axis` 1),
