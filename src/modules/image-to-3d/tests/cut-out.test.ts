@@ -7,6 +7,8 @@ import {
     outlineReach,
     ownObject,
     strokeColour,
+    withoutFloorShade,
+    withoutPinholes,
     withoutShadow,
 } from "@/modules/image-to-3d/domain/cut-out";
 import type { Vector3 } from "@/modules/image-to-3d/types";
@@ -62,6 +64,36 @@ describe("cutOut", () => {
         );
 
         expect(at(object, 100, 50, 26)).toBe(1);
+    });
+
+    test("keeps a white object whose edge fades into a grey backdrop", () => {
+        // The seat of a chair: eight lighter a pixel, from the grey behind it up to white.
+        const object = cutOut(
+            paint(100, 100, (x, y) => {
+                const depth = Math.min(x - 20, 79 - x, y - 20, 79 - y);
+                const level = 127 + Math.min(110, Math.max(0, depth + 1) * 8);
+
+                return [level, level, level];
+            }),
+        );
+
+        expect(at(object, 100, 50, 50)).toBe(1);
+        expect(at(object, 100, 30, 50)).toBe(1);
+        expect(at(object, 100, 10, 50)).toBe(0);
+    });
+
+    test("leaves a backdrop that is lighter round the object than at the edge", () => {
+        // Two lighter a pixel toward the middle, as a lamp behind the camera leaves it.
+        const object = cutOut(
+            paint(100, 100, (x, y) => {
+                const level = 150 + Math.min(17, x, y, 99 - x, 99 - y) * 2;
+
+                return isIn(x, y, [35, 35, 65, 65]) ? RED : [level, level, level];
+            }),
+        );
+
+        expect(at(object, 100, 50, 50)).toBe(1);
+        expect(at(object, 100, 28, 50)).toBe(0);
     });
 
     test("sees the backdrop through a gap in the object", () => {
@@ -233,6 +265,91 @@ describe("withoutShadow", () => {
         expect(at(stand(BLUE), 400, 200, 275)).toBe(1);
         // Too dark to be the floor with less light on it.
         expect(at(stand([70, 64, 60]), 400, 200, 275)).toBe(1);
+    });
+});
+
+describe("withoutFloorShade", () => {
+    const isBody = (x: number, y: number) => isIn(x, y, [100, 80, 300, 240]);
+    const isShade = (x: number, y: number) => isIn(x, y, [120, 240, 280, 262]);
+    /** Nearly black under the object and fading out as it goes, as a soft one does. */
+    const shadeAt = (y: number): Vector3 => {
+        const level = 90 + (y - 240) * 6;
+
+        return [level, level, level];
+    };
+    const { object } = cutting(400, 300, (x, y) => isBody(x, y) || isShade(x, y));
+    const cleared = (body: Vector3) =>
+        withoutFloorShade(
+            object,
+            paint(400, 300, (x, y) => (isBody(x, y) ? body : isShade(x, y) ? shadeAt(y) : WHITE)),
+        );
+
+    test("takes off the grey lying under the object, box or no box", () => {
+        const { object: body } = cutting(400, 300, isBody);
+
+        expect(cleared(RED)).toEqual(body);
+    });
+
+    test("leaves a pale object that stands on it", () => {
+        // Grey too, and joined to the shadow: but it stands and does not lie.
+        const cup = cutting(400, 300, (x, y) => isIn(x, y, [150, 40, 250, 262]));
+        const photo = paint(400, 300, (x, y) =>
+            isIn(x, y, [150, 40, 250, 262]) ? [200, 200, 200] : WHITE,
+        );
+
+        expect(withoutFloorShade(cup.object, photo)).toEqual(cup.object);
+    });
+
+    test("leaves a grey base that is as dark at its edge as in its middle", () => {
+        const base: Vector3 = [120, 123, 125];
+        // One pixel of it all round is on its way to white, as in any photo.
+        const edge: Vector3 = [128, 131, 133];
+        const photo = paint(400, 300, (x, y) =>
+            isBody(x, y)
+                ? RED
+                : isIn(x, y, [121, 240, 279, 261])
+                  ? base
+                  : isShade(x, y)
+                    ? edge
+                    : WHITE,
+        );
+
+        expect(withoutFloorShade(object, photo)).toEqual(object);
+    });
+
+    test("leaves a steel foot, which is a little blue however the light falls on it", () => {
+        const photo = paint(400, 300, (x, y) => {
+            const [level] = shadeAt(y);
+
+            return isBody(x, y) ? RED : isShade(x, y) ? [level - 6, level + 2, level + 9] : WHITE;
+        });
+
+        expect(withoutFloorShade(object, photo)).toEqual(object);
+    });
+
+    test("leaves a foot in a colour of its own", () => {
+        const photo = paint(400, 300, (x, y) =>
+            isBody(x, y) ? RED : isShade(x, y) ? BLUE : WHITE,
+        );
+
+        expect(withoutFloorShade(object, photo)).toEqual(object);
+    });
+});
+
+describe("withoutPinholes", () => {
+    const isBody = (x: number, y: number) => isIn(x, y, [50, 50, 250, 250]);
+    const isLetter = (x: number, y: number) => isIn(x, y, [100, 100, 110, 130]);
+    const isWindow = (x: number, y: number) => isIn(x, y, [150, 100, 200, 200]);
+    const { object } = cutting(
+        300,
+        300,
+        (x, y) => isBody(x, y) && !isLetter(x, y) && !isWindow(x, y),
+    );
+
+    test("fills in a letter, and leaves a window and what is all round it", () => {
+        const { object: wanted } = cutting(300, 300, (x, y) => isBody(x, y) && !isWindow(x, y));
+
+        expect(withoutPinholes(object, { width: 300, height: 300 })).toEqual(wanted);
     });
 });
 

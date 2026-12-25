@@ -1,9 +1,9 @@
-import type { ObjectPart, ObjectSpec, PartOutline, PhotoPixels } from "../types";
-import { numbered, sharedName, type ObjectPieces } from "./bars";
+import type { ObjectPart, ObjectSpec, PartOutline, PhotoPixels, Vector3 } from "../types";
+import { numbered, sharedName, type ObjectPieces, type ReadPiece } from "./bars";
 import type { PhotoCamera } from "./camera";
 import { regions } from "./cut-out";
 import type { PhotoMarks } from "./photo-fit";
-import { closeUp, MIN_BACKING, onceEach, standForward } from "./square-depth";
+import { closeUp, MIN_BACKING, onceEach, standForward, thinTo } from "./square-depth";
 import {
     evenRows,
     layDown,
@@ -76,6 +76,37 @@ const FLUSH_SHARE = 0.008;
 /** Parts this near each other, as a share of the photo, are joined. */
 const TOUCH_SHARE = 0.008;
 
+/**
+ * How deep the whole object can be, in finished centimetres.
+ *
+ * Read against its longest side in the photo and not taken as it stands, because the two
+ * were remembered together and the photo is the one that is right about the size.
+ */
+function deepestOf(
+    sizeCm: Vector3 | null,
+    pieces: readonly ReadPiece[],
+    { side, perCentimetre }: Frame,
+    seen: Point,
+): number {
+    if (sizeCm === null) {
+        return Infinity;
+    }
+
+    const reach = [0, 2].map((axis) =>
+        pieces.reduce(
+            (most, { part }) => Math.max(most, Math.abs(part.position[axis]) + part.size[axis] / 2),
+            0,
+        ),
+    );
+    // "85 long and 5 deep" of a rifle whose parts run along z, which is its depth.
+    const isTurned = sizeCm[0] > sizeCm[2] !== reach[0] > reach[1];
+    const said = isTurned ? [sizeCm[2], sizeCm[1], sizeCm[0]] : sizeCm;
+    const [across, up] = [said[axisOf(side.across)], said[axisOf(side.up)]];
+    const longest = seen[0] >= seen[1] ? seen[0] / across : seen[1] / up;
+
+    return (said[axisOf(side.toward)] * longest) / perCentimetre;
+}
+
 /** The part cut along the edge of its own pixels, as deep as it was. */
 function cutFrom(shaped: Shaped, bits: Uint8Array, cutting: Cutting, frame: Frame): Shaped {
     const rect = frameOf(bits, cutting.width);
@@ -142,7 +173,7 @@ function cutFrom(shaped: Shaped, bits: Uint8Array, cutting: Cutting, frame: Fram
 
 /** `null` when nothing was marked, which leaves the picture and the parts with no scale in common. */
 export function standSquare(
-    { name, heightCm, pieces }: ObjectPieces,
+    { name, heightCm, sizeCm, pieces }: ObjectPieces,
     { boxes }: PhotoMarks,
     photo: Pick<PhotoPixels, "width" | "height">,
     object: Uint8Array | null,
@@ -188,18 +219,23 @@ export function standSquare(
         // Lengths and depths are both read off the ground, and are wrong together.
         deepen: side.pitch === 0 ? Math.min(3, Math.max(1 / 3, reading.across / perCentimetre)) : 1,
     };
-    const shapes = evenRows(
-        sightings.map((sighting) => {
-            const [seen, piece] = layDown(sighting, pieces[sighting.piece], reading);
+    const facing = axisOf(side.toward);
+    const shapes = thinTo(
+        evenRows(
+            sightings.map((sighting) => {
+                const [seen, piece] = layDown(sighting, pieces[sighting.piece], reading);
 
-            return shapeOf(seen, piece, frame, reading, cutting);
-        }),
-        frame,
+                return shapeOf(seen, piece, frame, reading, cutting);
+            }),
+            frame,
+        ),
+        deepestOf(sizeCm, pieces, frame, sizeOf(whole)),
+        facing,
     );
     const nearness = {
         flush: (Math.max(...sizeOf(whole)) / perCentimetre) * FLUSH_SHARE,
         reach: longer * TOUCH_SHARE,
-        facing: axisOf(side.toward),
+        facing,
     };
     // A wheel's spokes come as a box over a quarter of the wheel, and the wheel has them.
     const own = shapes.filter(

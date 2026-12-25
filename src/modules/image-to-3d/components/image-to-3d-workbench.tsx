@@ -53,6 +53,12 @@ import { cutOut } from "../domain/cut-out";
 import { buildModelDownload } from "../domain/export";
 import { checkUploadImage } from "../domain/generation";
 import { finishModel, isStraightOn, prepareModel, type PreparedModel } from "../domain/photo-model";
+import {
+    finishSculpture,
+    sculptRequest,
+    sculptSubject,
+    type SculptSubject,
+} from "../domain/sculpture";
 import { estimateBytes } from "../domain/stats";
 import { encodePicture, prepareUpload } from "../domain/upload-image";
 import type {
@@ -61,9 +67,12 @@ import type {
     MeshGroup,
     ModelFormat,
     ModelOptions,
+    Sculpture,
 } from "../types";
+import { BetterShapePanel } from "./better-shape-panel";
 import { ModelOptionsPanel } from "./model-options";
 import { ModelSpinner } from "./model-spinner";
+import { useSculptor } from "./use-sculptor";
 
 /**
  * Three and a WebGL context are a large chunk of JavaScript to hand to a
@@ -100,6 +109,14 @@ type PickedImage = {
 type GeneratedModel = {
     readonly pickedId: number;
     readonly prepared: PreparedModel;
+    /** The photo made ready for sculpting; `null` when the object could not be cut out. */
+    readonly subject: SculptSubject | null;
+};
+
+/** The same photo sculpted, by the subject it was made from. */
+type SculptedModel = {
+    readonly subject: SculptSubject;
+    readonly sculpture: Sculpture;
 };
 
 type ImageTo3dWorkbenchProps = {
@@ -145,6 +162,8 @@ export function ImageTo3dWorkbench({
     const byteLabel = useByteLabel();
     const online = useOnline();
     const { ref: resultRef, scrollToResult } = useResultScroll();
+    const { ref: betterRef, scrollToResult: scrollToBetter } = useResultScroll();
+    const { run: sculptRun, start: startSculpting, cancel: cancelSculpting } = useSculptor();
 
     const inputId = useId();
     const statusId = useId();
@@ -157,6 +176,8 @@ export function ImageTo3dWorkbench({
     const [picked, setPicked] = useState<PickedImage | null>(null);
     const [pickFailure, setPickFailure] = useState<PickFailure | null>(null);
     const [generated, setGenerated] = useState<GeneratedModel | null>(null);
+    const [sculpted, setSculpted] = useState<SculptedModel | null>(null);
+    const [shown, setShown] = useState<"quick" | "better">("quick");
     const [failure, setFailure] = useState<GenerationFailureReason | null>(null);
     const [generating, setGenerating] = useState(false);
     /**
@@ -191,18 +212,35 @@ export function ImageTo3dWorkbench({
 
     // Only a result for the picture on screen counts; a new pick hides the old
     // model rather than captioning it with the wrong photograph.
-    const prepared =
-        generated !== null && generated.pickedId === picked?.id ? generated.prepared : null;
+    const current = generated !== null && generated.pickedId === picked?.id ? generated : null;
+    const prepared = current?.prepared ?? null;
     const spec = prepared?.spec ?? null;
+    const sculpture =
+        sculpted !== null && sculpted.subject === current?.subject ? sculpted.sculpture : null;
 
     // Rebuilt for the detail setting only. The height is a uniform scale applied
     // at download, so dragging it never tears down the preview the reader has
     // just finished orbiting.
-    const built = useMemo(
+    const quick = useMemo(
         () => (prepared === null ? null : finishModel(prepared, detail)),
         [prepared, detail],
     );
-    const naturalHeight = built === null ? null : clampHeight(meshHeight(built.mesh));
+    // The same height as the one built from parts, which is the only one of the two that
+    // was told how large the thing is.
+    const better = useMemo(
+        () =>
+            sculpted === null || quick === null || spec === null
+                ? null
+                : finishSculpture(sculpted.sculpture, sculpted.subject, {
+                      detail,
+                      name: spec.name,
+                      heightMm: meshHeight(quick.mesh),
+                  }),
+        [sculpted, quick, spec, detail],
+    );
+    const isBetterShown = shown === "better" && sculpture !== null && better !== null;
+    const built = isBetterShown ? better : quick;
+    const naturalHeight = quick === null ? null : clampHeight(meshHeight(quick.mesh));
     const height = heightOverride ?? naturalHeight ?? MIN_HEIGHT_MM;
     const options: ModelOptions = { height, detail, format };
 
@@ -214,6 +252,7 @@ export function ImageTo3dWorkbench({
         picked !== null &&
         pickFailure === null &&
         challengeReady &&
+        sculptRun.status !== "running" &&
         !generating;
 
     /** A Turnstile token is single-use, so every attempt draws a fresh one. */
@@ -229,6 +268,10 @@ export function ImageTo3dWorkbench({
 
         pickedUrl.current = next?.url ?? null;
         setPicked(next);
+        // Either way the photo being sculpted is gone.
+        cancelSculpting();
+        setSculpted(null);
+        setShown("quick");
     }
 
     function accept(files: readonly File[]) {
@@ -271,7 +314,7 @@ export function ImageTo3dWorkbench({
             return;
         }
 
-        const current = picked;
+        const chosen = picked;
 
         setGenerating(true);
         setFailure(null);
@@ -284,7 +327,7 @@ export function ImageTo3dWorkbench({
         scrollToResult();
 
         try {
-            const upload = await prepareUpload(current.file);
+            const upload = await prepareUpload(chosen.file);
 
             if (upload === null) {
                 setPickFailure("undecodable");
@@ -325,11 +368,15 @@ export function ImageTo3dWorkbench({
             }
 
             const { object, marks } = result;
+            const next = prepareModel({ object, marks, photo, outline });
 
             setGenerated({
-                pickedId: current.id,
-                prepared: prepareModel({ object, marks, photo, outline }),
+                pickedId: chosen.id,
+                prepared: next,
+                subject: sculptSubject(photo, next.subject.outline),
             });
+            setSculpted(null);
+            setShown("quick");
             setHeightOverride(null);
         } catch (caught) {
             setFailure("upstream_unavailable");
@@ -339,6 +386,22 @@ export function ImageTo3dWorkbench({
             setGenerating(false);
             renewChallenge();
         }
+    }
+
+    function sculptBetter() {
+        if (current === null || current.subject === null || sculptRun.status === "running") {
+            return;
+        }
+
+        const { subject } = current;
+
+        // To the bar, which is what the press starts; the model stays above it to look at.
+        scrollToBetter();
+        void startSculpting(sculptRequest(subject), (made) => {
+            setSculpted({ subject, sculpture: made });
+            setShown("better");
+            scrollToResult();
+        });
     }
 
     function patchOptions(patch: Partial<ModelOptions>) {
@@ -436,7 +499,9 @@ export function ImageTo3dWorkbench({
         if (spec !== null && built !== null) {
             return {
                 tone: "success",
-                message: t("statusBuilt", { name: spec.name, count: built.stats.parts }),
+                message: isBetterShown
+                    ? t("statusSculpted", { name: spec.name })
+                    : t("statusBuilt", { name: spec.name, count: built.stats.parts }),
             };
         }
 
@@ -594,63 +659,84 @@ export function ImageTo3dWorkbench({
                             <span className="max-w-[46ch]">{t("empty")}</span>
                         </div>
                     ) : (
-                        <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                            <figure className="flex min-w-0 flex-col gap-1.5">
-                                <ModelPreview
-                                    key={generated?.pickedId}
-                                    model={built}
-                                    className="aspect-4/3 w-full"
-                                />
-                                <figcaption className="text-muted-foreground text-[0.6875rem] leading-[1.4]">
-                                    {t("previewHint")}
-                                </figcaption>
-                            </figure>
+                        <>
+                            <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                                <figure className="flex min-w-0 flex-col gap-1.5">
+                                    <ModelPreview
+                                        key={`${current?.pickedId}-${isBetterShown ? "better" : "quick"}`}
+                                        model={built}
+                                        className="aspect-4/3 w-full"
+                                    />
+                                    <figcaption className="text-muted-foreground text-[0.6875rem] leading-[1.4]">
+                                        {t("previewHint")}
+                                    </figcaption>
+                                </figure>
 
-                            {/* The model in words: what each coloured piece is.
+                                {/* The model in words: what each coloured piece is.
                                 The text equivalent of the canvas beside it, and
                                 the list of names the downloaded file carries. */}
-                            <div className="flex min-w-0 flex-col gap-2">
-                                <p className="text-sm font-medium">
-                                    {t("partsTitle", { name: spec.name })}
-                                </p>
-                                <ul className="ring-border/70 divide-border/70 flex max-h-80 min-w-0 flex-col divide-y overflow-y-auto rounded-xl ring-1 ring-inset">
-                                    {built.mesh.groups.map((group, index) => (
-                                        <li
-                                            key={`${index}-${group.name}`}
-                                            className="flex min-w-0 items-center gap-2.5 px-3 py-2 text-xs"
-                                        >
-                                            {/* The part's colour as the model
+                                <div className="flex min-w-0 flex-col gap-2">
+                                    <p className="text-sm font-medium">
+                                        {t("partsTitle", { name: spec.name })}
+                                    </p>
+                                    <ul className="ring-border/70 divide-border/70 flex max-h-80 min-w-0 flex-col divide-y overflow-y-auto rounded-xl ring-1 ring-inset">
+                                        {built.mesh.groups.map((group, index) => (
+                                            <li
+                                                key={`${index}-${group.name}`}
+                                                className="flex min-w-0 items-center gap-2.5 px-3 py-2 text-xs"
+                                            >
+                                                {/* The part's colour as the model
                                                 read it off the photograph — a
                                                 paint swatch, not a theme colour. */}
-                                            <span
-                                                aria-hidden="true"
-                                                className="ring-border size-3.5 shrink-0 rounded-sm ring-1"
-                                                style={{
-                                                    backgroundColor: `rgb(${group.color.join(" ")})`,
-                                                }}
-                                            />
-                                            <span className="min-w-0 flex-1 truncate">
-                                                {partLabel(group)}
-                                            </span>
-                                            <span className="text-muted-foreground shrink-0">
-                                                {tShapes(`${group.shape}Name`)}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <p className="text-muted-foreground text-[0.6875rem] leading-[1.4]">
-                                    {built.mesh.groups[0].shape === "moulded"
-                                        ? t("mouldedNote")
-                                        : t("partsNote")}
-                                    {/* Said beside the parts, and not only in the
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="ring-border size-3.5 shrink-0 rounded-sm ring-1"
+                                                    style={{
+                                                        backgroundColor: `rgb(${group.color.join(" ")})`,
+                                                    }}
+                                                />
+                                                <span className="min-w-0 flex-1 truncate">
+                                                    {partLabel(group)}
+                                                </span>
+                                                <span className="text-muted-foreground shrink-0">
+                                                    {tShapes(`${group.shape}Name`)}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <p className="text-muted-foreground text-[0.6875rem] leading-[1.4]">
+                                        {isBetterShown
+                                            ? t("sculptedNote")
+                                            : built.mesh.groups[0].shape === "moulded"
+                                              ? t("mouldedNote")
+                                              : t("partsNote")}
+                                        {/* Said beside the parts, and not only in the
                                         article: it is the one measure of a model
                                         that no photo of one side can settle. */}
-                                    {prepared !== null && isStraightOn(prepared)
-                                        ? ` ${t("straightOnNote")}`
-                                        : null}
-                                </p>
+                                        {prepared !== null && isStraightOn(prepared)
+                                            ? ` ${t("straightOnNote")}`
+                                            : null}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
+
+                            {/* For a photo of one side too. Cut along its own outline a rifle
+                            comes out sharper, but a chair is a row of slabs from anywhere
+                            but the front, and only the reader can say which matters. */}
+                            {current !== null && (
+                                <div ref={betterRef} className="min-w-0 scroll-mt-24">
+                                    <BetterShapePanel
+                                        isCutOut={current.subject !== null}
+                                        run={sculptRun}
+                                        shown={isBetterShown ? "better" : "quick"}
+                                        hasBetter={sculpture !== null}
+                                        onStart={sculptBetter}
+                                        onCancel={cancelSculpting}
+                                        onShow={setShown}
+                                    />
+                                </div>
+                            )}
+                        </>
                     )}
                 </div>
 

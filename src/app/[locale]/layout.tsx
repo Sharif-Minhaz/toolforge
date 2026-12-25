@@ -539,6 +539,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
         },
         imageTo3d: {
             workbench: messages.imageTo3d.workbench,
+            better: messages.imageTo3d.better,
             details: messages.imageTo3d.details,
             shapes: messages.imageTo3d.shapes,
             formats: messages.imageTo3d.formats,

@@ -182,10 +182,10 @@ export type MeshGroup = {
     /** The model's own English name for the part — written into files as it is. */
     readonly name: string;
     /**
-     * `moulded` is the whole object rounded out of its outline, and `cut` one part
-     * sawn to its own: neither is a primitive.
+     * `moulded` is the whole object rounded out of its outline, `cut` one part sawn to
+     * its own, and `sculpted` the whole object as a model shaped it: none is a primitive.
      */
-    readonly shape: PartShape | "moulded" | "cut";
+    readonly shape: PartShape | "moulded" | "cut" | "sculpted";
     /** The copy `mirror` added. Same name in the file; the page labels it. */
     readonly mirrored: boolean;
     /** The inside of a hollow part, given its own group for its own colour. */
@@ -218,6 +218,37 @@ export type Mesh = {
      */
     readonly uvs?: Float32Array;
     readonly groups: readonly MeshGroup[];
+};
+
+/**
+ * Where a sculpted model was photographed from: straight ahead of it, `distance` away.
+ *
+ * `zoom` is how many halves of the picture one unit covers at one unit away, and `right`
+ * and `up` how far the model is moved before it is looked at.
+ */
+export type SculptCamera = {
+    readonly distance: number;
+    readonly zoom: number;
+    readonly right: number;
+    readonly up: number;
+};
+
+/** A surface of four-sided faces, with a colour at each vertex. */
+export type SculptedNet = {
+    /** Three to a vertex: right, up and toward the camera, as the photo was taken. */
+    readonly positions: Float32Array;
+    /** Four vertices to a face, anticlockwise seen from outside. */
+    readonly quads: Uint32Array;
+    /** Straight RGB, three bytes to a vertex, as the model imagined it. */
+    readonly colors: Uint8Array;
+};
+
+/** A whole object shaped by TripoSR, before it wears the photo. */
+export type Sculpture = {
+    readonly nets: Record<MeshDetail, SculptedNet>;
+    readonly camera: SculptCamera;
+    /** How far the photo looks down on it, in radians. */
+    readonly tilt: number;
 };
 
 /** A decoded picture, four bytes a pixel — what `getImageData` hands over. */

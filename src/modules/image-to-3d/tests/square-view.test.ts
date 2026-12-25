@@ -20,13 +20,13 @@ type Box = readonly [
     bottom: number,
 ];
 
-function described(height: number, parts: readonly object[]): ObjectPieces {
+function described(size: number | Vector3, parts: readonly object[]): ObjectPieces {
     const read = readObjectPieces(
         JSON.stringify({
             name: "thing",
             kind: "built",
             view: "square",
-            height_cm: height,
+            ...(typeof size === "number" ? { height_cm: size } : { size_cm: size }),
             parts: parts.map((part) => ({ axis: "y", color: "#808080", ...part })),
         }),
     );
@@ -78,12 +78,13 @@ function expectNear(found: readonly number[], wanted: Vector3, within = 0.6) {
 }
 
 /** A cart 100 cm long, 40 wide and 32 high, drawn from its side at 3 pixels to a centimetre. */
-const CART = described(32, [
+const CART_PARTS = [
     { name: "body", shape: "box", size: [40, 20, 100], position: [0, 22, 0] },
     // On the centre line and inside the body, which is where the model puts them.
     { name: "front wheel", shape: "cylinder", axis: "x", size: [6, 16, 16], position: [0, 8, 30] },
     { name: "back wheel", shape: "cylinder", axis: "x", size: [6, 16, 16], position: [0, 8, -30] },
-]);
+];
+const CART = described(32, CART_PARTS);
 const isCart: Rule = (x, y) =>
     isIn(x, y, [50, 150, 350, 210]) ||
     isInCircle(x, y, [110, 222, 24]) ||
@@ -392,6 +393,52 @@ describe("what a flat picture says about depth", () => {
         expect(view.spec.parts).toHaveLength(2);
         expect(mast.size[2]).toBeLessThan(5);
         expect(mast.size[1]).toBeGreaterThan(6);
+    });
+});
+
+describe("how deep the whole of it was said to be", () => {
+    /** Of the body, because the wheels go on the outside of it afterwards. */
+    const depthOf = (size: number | Vector3) => {
+        const [body] = named(look(described(size, CART_PARTS), CART_BOXES, isCart), "body");
+
+        return body.size[0];
+    };
+
+    test("is as deep as its parts may be", () => {
+        expect(Math.abs(depthOf(32) - 40)).toBeLessThan(1);
+        expect(Math.abs(depthOf([20, 32, 100]) - 20)).toBeLessThan(1);
+    });
+
+    test("is found when it was put on the other axis than the parts were", () => {
+        expect(depthOf([100, 32, 20])).toBeCloseTo(depthOf([20, 32, 100]), 6);
+    });
+
+    test("is measured against its length in the photo, not in remembered centimetres", () => {
+        // Said to be half as long as its height in the photo makes it, so that everything
+        // said about its length and depth is doubled.
+        expect(Math.abs(depthOf([15, 32, 50]) - 30)).toBeLessThan(1);
+    });
+
+    test("does not make it deeper, nor touch what is near enough", () => {
+        expect(depthOf([90, 32, 100])).toBeCloseTo(depthOf(32), 6);
+        expect(depthOf([38, 32, 100])).toBeCloseTo(depthOf(32), 6);
+    });
+
+    test("cannot make a sheet of paper of it", () => {
+        expect(depthOf([1, 32, 100])).toBeGreaterThan(10);
+    });
+
+    test("leaves a wheel round, and brings it in with the body", () => {
+        const wheels = (size: number | Vector3) =>
+            named(look(described(size, CART_PARTS), CART_BOXES, isCart), "front wheel");
+        const [before, after] = [wheels(32), wheels([20, 32, 100])];
+
+        expect(after).toHaveLength(before.length);
+        after.forEach(({ size, position }, index) => {
+            expect(Math.abs(size[1] - size[2])).toBeLessThan(0.6);
+            expect(size[1]).toBeCloseTo(before[index].size[1], 6);
+            expect(Math.abs(position[0])).toBeLessThan(Math.abs(before[index].position[0]));
+        });
     });
 });
 

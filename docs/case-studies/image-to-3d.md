@@ -15,6 +15,10 @@ what is borrowed is the split. A vision model reads the picture and answers a
 **description** — named primitives with sizes, positions and colours — and the
 reader's tab builds the mesh from it.
 
+In December 2026 it gained a second way, **Better shape**, for what parts cannot say: a
+model that sculpts the whole object, on a borrowed graphics card and only when pressed. It
+starts at lesson twenty-seven.
+
 ---
 
 ## The pipeline
@@ -32,6 +36,14 @@ browser: prepareModel, once an answer, picks one of four ways to build
            described    parts as they were described, one flat colour each
          finishModel(smoothness) → mesh + picture + the photo's own viewpoint
          → preview, parts list → scaleMesh → writer
+
+Better shape, offered under a finished model:
+browser: sculptSubject   the cut-out without its shadow and pinholes, on grey, 512 px
+         askForVolume    a PNG to our app on Hugging Face, waking it if it was asleep
+Space:   TripoSR → where it is solid, at two finenesses, and its colours, gzipped
+worker:  sculpt          bytes → three grids → surface
+browser: finishSculpture camera from the outline → stand it up → photo on it → scale
+         → the same preview and the same writers
 ```
 
 Nothing after the two answers leaves the tab, so height, smoothness and format never cost
@@ -412,6 +424,100 @@ front. `readSide` scores every side on both, and where things are outweighs how 
 are said to be. Depth is held to what is true of anything in a photo: it can be seen, so it
 is not buried, and it is joined to the rest (`standForward`, `closeUp`).
 
+## Twenty-six — ask for the whole before the parts
+
+A rifle photographed from its side came back as thick as a plank. The model knows how
+thick a rifle is: asked for the whole of it, it said 5 cm. Part by part, in the same
+answer, it gave the receiver 8 and the stock 9. So the answer states `size_cm` before its
+parts, and `thinTo` keeps the parts within that depth. `height_cm` is still read, for
+callers over MCP.
+
+The depth is read against the object's length in the photo, not taken in centimetres, and
+is swapped with the length when the model gave them the other way round than its parts lie.
+Wheels go on the outside of the body afterwards, so a car is a little wider than was said.
+
+## Twenty-seven — some shapes are not a list of parts
+
+A battle tank came back as streaked boxes and a ribbed water tank as a smear. No prompt
+mends that: the answer has nowhere to say it. [TripoSR](https://github.com/VAST-AI-Research/TripoSR)
+(MIT) looks at one photo and answers how solid every point in a cube is.
+
+It was offered for photos from a corner only at first, because a rifle cut along its outline
+is better than a guess at its depth. Then a chair photographed from the front was checked on
+the page: a good front, slabs from every other side, and no button. Most product photos are
+taken from the front, so it is offered under every model, and the reader can switch back.
+
+## Twenty-eight — nobody wants a 500 MB button
+
+The first version ran the model in the reader's browser: 514 MB to fetch, 2.7 GB of memory,
+and two minutes on a laptop without a graphics card. It worked, and it was thrown away
+before it shipped, because nobody waits for that. It now runs on Hugging Face's ZeroGPU,
+which lends a free account a graphics card for as long as a call takes. That is 0.3 seconds
+a photo, and phones can use it.
+
+The app is in [`spaces/image-to-3d/`](../../spaces/image-to-3d/README.md) and has to be
+uploaded to its Space by hand after a change. Three rules of the house:
+
+- **The account has to be more than 30 days old**, or the free hardware is not offered.
+- **Runs are counted against whoever asks.** So the reader's browser asks, and not this
+  site's server: every reader has their own few a day, and the account's own allowance is
+  not touched. Signed out, a connection got six runs in a day before it was refused. The
+  number is not documented, and people behind one address share it.
+- **It sleeps after two days without a visitor.** Being asked wakes it. A sleeping app
+  answers a browser with something that looks like a dead connection, so `askForVolume`
+  asks Hugging Face what stage it is at before it calls it unreachable.
+
+TripoSR's own demo Space is broken because `torchmcubes` no longer compiles. Ours never
+imports it: the app sends back a grid, and the surface is found here.
+
+## Twenty-nine — a refusal that arrives as `null`
+
+Gradio answers a failed call with `event: error` and `data: null`. "You have used up today's
+runs" and "that is not a picture" were the same nothing. The app now catches both and
+answers with a word for each. The quota error is not a `gr.Error`: it is a class of
+Hugging Face's own with its reason in `detail["title"]`, and the first attempt at this
+missed it.
+
+## Thirty — a grid of colours has rings in it
+
+The grid is sent as bytes: under half a megabyte once zipped, and within 0.11 of a cell of the
+exact surface. Its colours were the trouble. TripoSR's change quickly with depth, so blending
+the eight corners round a point gave a different answer wherever the surface passed between
+two layers, and every curved back had rings like a map's. `colorsAt` blends a few layers and
+counts mostly the corners inside the object. With the outside counted in full, the rings
+went and a red teapot turned pink.
+
+## Thirty-one — the model's colours are not the photo's
+
+TripoSR's own colours are a blur. The photo is laid on every face it shows, and the blur is
+used behind. Three things had to be right for that:
+
+- **Where the camera stood.** The model assumes 1.9 away and a view of 40 degrees, and the
+  photo was taken from wherever it was. `fitSculptCamera` moves a camera until the shape's
+  outline lies on the object's. From one starting distance the search stopped on a poor
+  answer, so it lays the two boxes on each other from seven, and goes on from the best.
+- **Which way is up.** A photo looking down gives a model that leans back. `uprightTilt`
+  turns it until the box round it is smallest.
+- **How light the back is.** The tank's unseen side was a paler grey than its front.
+  `matchColours` moves the unseen colours to the lightness the photo has.
+
+## Thirty-two — the sculptor sculpts what it is given
+
+`cutOut` is made for fitting parts, and two of its habits became solid objects here. The
+white letters on a black water tank are the colour of the backdrop, so they were holes
+(`withoutPinholes`). The soft shadow under the army tank came out as a flat plate
+(`withoutFloorShade`).
+
+The shadow rule went wrong in both directions first. Narrow, it took the pale half of the
+shadow and left the dark half. Wide, it took the head off a hammer and the foot off a lamp,
+which are as grey as a shadow. A shadow **fades**: the lightest of the tank's was 0.27 of
+the backdrop's light above the darkest, and the hammer and the lamp were one grey all
+over. When in doubt it leaves the shadow, because a sliver of floor costs less than a part.
+
+`cutOut` had a fault of its own, which the first real photos sent to the Space showed. It let
+a backdrop get as much lighter as it may get darker, so the white seat of a chair on grey was
+more grey, and a white robot lost its face. Shadows are deep and light is not: `LIGHT_DRIFT`.
+
 ## The unit, which is not a bug
 
 STL, OBJ and PLY are unitless and every program assumes millimetres. glTF's
@@ -443,6 +549,15 @@ Measured live on 2026-12-24, thinking off, both questions, up to eight calls at 
 In the tab, on a four-core laptop: the cut-out takes 0.1–0.4 s, `prepareModel` about
 a second, and each change of smoothness 0.1–1.3 s.
 
+Better shape costs no neurons and none of this site's time:
+
+| Step                           | Time                               |
+| ------------------------------ | ---------------------------------- |
+| the graphics card, for a photo | 0.3 s, and 1.6–2.8 s after a rest  |
+| there and back                 | 2–3 s, and up to 17 s after a rest |
+| all three surfaces, in the tab | 1.4–2 s on a two-core i3           |
+| each change of smoothness      | 0.7–0.8 s                          |
+
 The free plan is 10,000 neurons a day **per Cloudflare account**, and it is
 shared with every worker on that account. The Watermark Remover's FLUX call
 alone costs about 1,500. The counters in `constants.ts` — eight a day per
@@ -461,17 +576,16 @@ costs ten times over.
   mirrored, or a flat colour, and the join between the two can show as a jagged
   edge.
 - **From a corner, curves become straight.** An arm that sweeps down into a leg is a bar
-  and a bar.
+  and a bar. Better shape keeps the curve.
 - **From a corner, holes are painted on.** A woven back is a solid panel with a picture of
-  holes.
-- **From straight on, depth is the model's word for it.** Nothing in the photo can correct
-  it: a violin came out 18 cm deep. A cut part is also one depth all over, so a turret is as
-  wide at its roof as at its foot.
-- **A moulded person is thin from the side**, because an outline has no depth in it.
-- **A busy backdrop.** With no cut-out there is no outline: parts are fitted to the
-  boxes alone, and a person or a fruit falls back to a few plain solids.
-- **No general subtraction.** Open vessels are a special case built in code
-  (lesson seven); a hole through a part, a drawer, a window is not expressible.
+  holes. Better shape opens the large ones, such as those between a chair's slats.
+- **Better shape is soft.** Edges are rounded, small things melt together, and the far side
+  is a guess in blurred colour. Where the photo ends and that colour begins, the join shows
+  on anything shiny.
+- **Better shape has a few runs a day**, and one connection shares them. It also needs a
+  cut-out, and a connection.
+- **Better shape cannot be reached over MCP**, from the extension or from a bot. Its runs are
+  counted against whoever asks, and asked from this server they would all be ours.
 
 ## Evaluating a prompt change
 

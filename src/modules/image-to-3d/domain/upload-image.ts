@@ -81,24 +81,51 @@ export async function prepareUpload(file: Blob): Promise<PreparedUpload | null> 
     }
 }
 
-/** The model's picture as the bytes a file carries, or `null` if this browser cannot write it. */
-export async function encodePicture(picture: PhotoPixels): Promise<Uint8Array | null> {
+/** A canvas with these pixels on it. Whoever asks for it hands its memory back. */
+function canvasOf(picture: PhotoPixels): HTMLCanvasElement | null {
     const canvas = createCanvas(picture);
     const context = canvas === null ? null : context2d(canvas);
 
-    if (canvas === null || context === null) {
+    if (context === null) {
+        return null;
+    }
+
+    const pixels = context.createImageData(picture.width, picture.height);
+
+    pixels.data.set(picture.data);
+    context.putImageData(pixels, 0, 0);
+
+    return canvas;
+}
+
+/** The model's picture as the bytes a file carries, or `null` if this browser cannot write it. */
+export async function encodePicture(picture: PhotoPixels): Promise<Uint8Array | null> {
+    const canvas = canvasOf(picture);
+
+    if (canvas === null) {
         return null;
     }
 
     try {
-        const pixels = context.createImageData(picture.width, picture.height);
-
-        pixels.data.set(picture.data);
-        context.putImageData(pixels, 0, 0);
-
         const blob = await toJpeg(canvas, PICTURE_JPEG_QUALITY);
 
         return blob === null ? null : new Uint8Array(await blob.arrayBuffer());
+    } finally {
+        releaseCanvas(canvas);
+    }
+}
+
+/**
+ * The square the sculptor is sent, as a PNG in base64.
+ *
+ * Not a JPEG: the grey round the object has to be exactly that grey, and a JPEG leaves
+ * ripples in it along the outline, which are sculpted.
+ */
+export function encodeSquare(picture: PhotoPixels): string | null {
+    const canvas = canvasOf(picture);
+
+    try {
+        return canvas?.toDataURL("image/png").split(",")[1] ?? null;
     } finally {
         releaseCanvas(canvas);
     }

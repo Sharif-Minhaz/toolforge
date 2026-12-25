@@ -12,7 +12,7 @@ const PAGE_PATH = "/privacy";
  * every build claim a new revision. A UTC timestamp, so no server offset can
  * move it to the day before.
  */
-const LAST_UPDATED = Date.UTC(2026, 11, 12);
+const LAST_UPDATED = Date.UTC(2026, 11, 25);
 
 /** Literal so every message key below is checked against the catalogue. */
 const SECTIONS = [

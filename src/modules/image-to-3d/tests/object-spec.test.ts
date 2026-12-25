@@ -46,6 +46,21 @@ describe("parseObjectSpec", () => {
         expect(spec.parts[0].size).toEqual([8, 10, 8]);
     });
 
+    test("reads how far the whole of it reaches, and takes its height from there", () => {
+        const sized = (size: unknown) => {
+            const read = readObjectPieces(answer([raw()], { size_cm: size }));
+
+            return read.ok ? [read.object.heightCm, read.object.sizeCm] : [];
+        };
+
+        expect(sized([5, -26, 88])).toEqual([26, [5, 26, 88]]);
+        // No use as a box when a side of it is missing; the height is still the height.
+        expect(sized([0, 26, 88])).toEqual([26, null]);
+        // An answer from before it was asked for, or one over MCP.
+        expect(sized(undefined)).toEqual([10, null]);
+        expect(sized("big")).toEqual([10, null]);
+    });
+
     test("names a reply that is not JSON as unreadable, not as an empty object", () => {
         expect(parseObjectSpec('{"name": "mug", "parts": [')).toEqual({
             ok: false,

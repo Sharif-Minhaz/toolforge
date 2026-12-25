@@ -17,8 +17,12 @@ const STEP = 9;
  * How far a backdrop may drift from its colours at the edge. A shadow makes it
  * darker and leaves its hue alone, so brightness gets room and hue gets little:
  * with room for both, white ran into the pale pink on top of a brain.
+ *
+ * Lighter it gets less room. Light falling on a backdrop fades across it, but nothing makes
+ * it white in the middle, and the white seat of a chair on grey was taken for more grey.
  */
 const SHADE_DRIFT = 100;
+const LIGHT_DRIFT = 40;
 const HUE_DRIFT = 9;
 
 /** Edge pixels this alike are one backdrop colour. */
@@ -72,7 +76,8 @@ function isShaded(data: PhotoPixels["data"], pixel: number, colour: Colour): boo
     const dimmed = Math.min(1.2, level / Math.max(1, backdrop));
 
     return (
-        Math.abs(level - backdrop) <= SHADE_DRIFT &&
+        backdrop - level <= SHADE_DRIFT &&
+        level - backdrop <= LIGHT_DRIFT &&
         own.every(
             (channel, index) =>
                 Math.abs(channel - level - (colour[index] - backdrop) * dimmed) <= HUE_DRIFT,
@@ -742,4 +747,144 @@ export function withoutShadow(
     }
 
     return cleared;
+}
+
+/** How much of the backdrop's light is left where a shadow ends, and where it is deepest. */
+const FADED_SHADE = 0.5;
+const DARKEST_SHADE = 0.25;
+
+/**
+ * A soft shadow is at least this much lighter in one place than in another.
+ *
+ * The foot of a lamp can be as grey as a shadow and lie on the floor like one, and is the
+ * same grey all over. A photographed shadow measured 0.27, a drawn lamp and hammer 0.
+ */
+const MIN_FADE = 0.1;
+
+/** And with this little of another hue in it: a shadow on white measured 3, steel 11. */
+const SHADE_TINT = 7;
+
+/** The largest step from one pixel of a soft shadow to the next. */
+const SHADE_STEP = 14;
+
+/** Smaller than this share of the object, a grey patch under it is some of its edge. */
+const MIN_SHADE_SHARE = 0.003;
+
+/**
+ * The object without the soft shadow lying under it, for when no box says where it ends.
+ *
+ * `withoutShadow` leaves what is in a part's box, and the box round a tank's tracks has the
+ * shadow between them in it. This one is found from below: grey, joined to the floor, fading
+ * by small steps, and wider than it is high. The lying is what tells it from the pale side of a cup.
+ */
+export function withoutFloorShade(
+    object: Uint8Array,
+    { width, height, data }: PhotoPixels,
+): Uint8Array {
+    const behind = Array.from(object.keys()).filter(
+        (pixel) => object[pixel] === 0 && pixel % 7 === 0,
+    );
+    const lit = typicalColour(data, behind);
+
+    if (lit === null) {
+        return object;
+    }
+
+    const brightness = lit.reduce((sum, value) => sum + value * value, 0);
+    const shadeOf = (pixel: number) =>
+        colourAt(data, pixel).reduce((sum, value, channel) => sum + value * lit[channel], 0) /
+        Math.max(1, brightness);
+    const isGrey = (pixel: number, darkest: number) => {
+        const colour = colourAt(data, pixel);
+        const shade = shadeOf(pixel);
+
+        return (
+            shade > darkest &&
+            shade < 1.02 &&
+            Math.hypot(...colour.map((value, channel) => value - shade * lit[channel])) < SHADE_TINT
+        );
+    };
+    const shaded = new Uint8Array(object.length);
+    const queue: number[] = [];
+
+    for (let pixel = 0; pixel < object.length - width; pixel += 1) {
+        if (object[pixel] === 1 && object[pixel + width] === 0 && isGrey(pixel, FADED_SHADE)) {
+            shaded[pixel] = 1;
+            queue.push(pixel);
+        }
+    }
+
+    for (let next = 0; next < queue.length; next += 1) {
+        const from = colourAt(data, queue[next]);
+
+        for (const pixel of neighbours(queue[next], width, height)) {
+            const step = Math.hypot(
+                ...colourAt(data, pixel).map((value, channel) => value - from[channel]),
+            );
+
+            if (
+                object[pixel] === 1 &&
+                shaded[pixel] === 0 &&
+                step <= SHADE_STEP &&
+                isGrey(pixel, DARKEST_SHADE)
+            ) {
+                shaded[pixel] = 1;
+                queue.push(pixel);
+            }
+        }
+    }
+
+    const size = object.reduce((sum, bit) => sum + bit, 0);
+    const cleared = Uint8Array.from(object);
+
+    for (const area of regions(width, height, (pixel) => shaded[pixel] === 1)) {
+        const { left, top, right, bottom } = boxRound(area, width);
+        const shades = area.map(shadeOf).sort((one, other) => one - other);
+        const fade =
+            shades[Math.floor((shades.length - 1) * 0.9)] -
+            shades[Math.floor((shades.length - 1) * 0.1)];
+
+        if (
+            area.length > size * MIN_SHADE_SHARE &&
+            right - left >= (bottom - top) * LYING &&
+            fade >= MIN_FADE
+        ) {
+            area.forEach((pixel) => {
+                cleared[pixel] = 0;
+            });
+        }
+    }
+
+    return cleared;
+}
+
+/** Holes up to this share of the object are print on it and not a way through it. */
+const PRINT_SHARE = 0.01;
+
+/**
+ * The object with its small holes filled in.
+ *
+ * White lettering on a black tank is the colour of the white behind it, and `cutOut` takes
+ * it for the backdrop showing through. That is right between two spokes, which
+ * is why it does; a sculpted model has no holes that small to begin with.
+ */
+export function withoutPinholes(
+    object: Uint8Array,
+    { width, height }: Pick<PhotoPixels, "width" | "height">,
+): Uint8Array {
+    const size = object.reduce((sum, bit) => sum + bit, 0);
+    const filled = Uint8Array.from(object);
+
+    for (const area of regions(width, height, (pixel) => object[pixel] === 0)) {
+        const { left, top, right, bottom } = boxRound(area, width);
+        const isEnclosed = left > 0 && top > 0 && right < width && bottom < height;
+
+        if (isEnclosed && area.length <= size * PRINT_SHARE) {
+            area.forEach((pixel) => {
+                filled[pixel] = 1;
+            });
+        }
+    }
+
+    return filled;
 }

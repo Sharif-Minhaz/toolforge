@@ -165,13 +165,13 @@ export const OBJECT_JSON_SCHEMA = {
     schema: {
         type: "object",
         additionalProperties: false,
-        required: ["name", "layout", "view", "kind", "height_cm", "parts"],
+        required: ["name", "layout", "view", "kind", "size_cm", "parts"],
         properties: {
             name: { type: "string" },
             layout: { type: "string" },
             view: { type: "string", enum: [...PHOTO_VIEWS] },
             kind: { type: "string", enum: [...OBJECT_KINDS] },
-            height_cm: { type: "number" },
+            size_cm: vector3,
             parts: {
                 type: "array",
                 minItems: 0,
@@ -204,6 +204,8 @@ Write "kind" next:
 For "figure" and "natural" the outline is taken from the photo itself, so give only its 1 to 6 largest masses, and get the overall width, height and depth right.
 
 The photo is painted onto the finished model. Never make a part for anything that is only colour or a line on a surface: stickers, coloured tiles, printing, patterns, grain, seams, the gaps between boards, buttons. A puzzle cube is one box. A seat made of boards side by side is one block.
+
+Write "size_cm" next: how far the whole object reaches along x, y and z, from "layout". Think of the real thing: a rifle or a guitar is long and only a few centimetres thick, and no photo of its side shows that. The parts together fill this box and never stick out of it.
 
 There are four kinds of part.
 

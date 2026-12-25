@@ -122,6 +122,8 @@ const rawSpecSchema = z.object({
     name: z.string().catch(""),
     kind: z.enum(OBJECT_KINDS).catch("built"),
     view: z.enum(PHOTO_VIEWS).nullable().catch(null),
+    size_cm: vector3Schema.nullable().catch(null),
+    /** What was asked for before `size_cm`, and what a caller over MCP still sends. */
     height_cm: finite.catch(0),
     parts: z.array(z.unknown()),
 });
@@ -523,13 +525,17 @@ export function readObjectPieces(content: string): ParsedObjectPieces {
         return { ok: false, reason: "no_object" };
     }
 
+    const extent = (value: number) => clamp(Math.abs(value), 0, MAX_EXTENT_CM);
+    const [x, y, z] = (parsed.data.size_cm ?? [0, parsed.data.height_cm, 0]).map(extent);
+
     return {
         ok: true,
         object: {
             name: cleanName(parsed.data.name.replaceAll("_", " "), "object"),
             kind: parsed.data.kind,
             view: parsed.data.view,
-            heightCm: clamp(Math.abs(parsed.data.height_cm), 0, MAX_EXTENT_CM),
+            heightCm: y,
+            sizeCm: Math.min(x, y, z) > 0 ? [x, y, z] : null,
             pieces: settleParts(faceFront(mergePairs(standPanels(pieces)))),
         },
     };
@@ -551,7 +557,7 @@ export function finishObjectSpec({
     name,
     heightCm,
     pieces,
-}: Omit<ObjectPieces, "kind" | "view">): ObjectSpec {
+}: Pick<ObjectPieces, "name" | "heightCm" | "pieces">): ObjectSpec {
     return { name, heightCm, parts: tidyVessels(joinBars(pieces)) };
 }
 

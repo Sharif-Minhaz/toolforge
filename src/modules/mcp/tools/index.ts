@@ -117,7 +117,9 @@ import { zakatCalculatorCalculateTool, zakatCalculatorPricesTool } from "./zakat
  *   withheld; building that description into a GLB, OBJ, STL or PLY is pure
  *   code and is `toolforge_image_to_3d_build` below. A model calling over MCP
  *   can look at the picture itself and write the parts, which is what the page
- *   pays a vision model to do.
+ *   pays a vision model to do. The page's Better shape button is withheld
+ *   too: it needs the cut-out a canvas makes, and the graphics card it borrows is
+ *   counted against whoever asks, so from here every caller's runs would be ours.
  *
  *   The Watermark Remover's Gemini-image arithmetic —
  *   `watermark-remover/domain/gemini-image.ts` — is pure and would run here

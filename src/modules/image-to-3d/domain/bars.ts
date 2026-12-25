@@ -411,6 +411,8 @@ export type ObjectPieces = {
     /** How the model says the photo was taken; `null` when it did not say. */
     readonly view: PhotoView | null;
     readonly heightCm: number;
+    /** The whole of it along x, y and z as the model put it, apart from any part's size. */
+    readonly sizeCm: Vector3 | null;
     readonly pieces: readonly ReadPiece[];
 };
 

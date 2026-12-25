@@ -173,6 +173,50 @@ export function standForward(
     });
 }
 
+/** Deeper than was said by less than this share is as deep as was said. */
+const DEPTH_LEEWAY = 1.12;
+
+/** A whole that was put this much thinner than its parts was put wrongly. */
+const MIN_THINNING = 0.3;
+
+/**
+ * Keeps the parts within how deep the whole object was said to be.
+ *
+ * Nothing in the photo shows it, and part by part the model overstates it: a rifle it
+ * called 5 cm thick had a receiver of 8 and a stock of 9 in the same answer. What was
+ * turned or is round stays as deep as it is wide, and only comes nearer the middle.
+ */
+export function thinTo(shapes: readonly Shaped[], deepest: number, facing: 0 | 1 | 2): Shaped[] {
+    const isFlat = ({ kind }: Shaped) => kind === "block" || kind === "disc";
+    const ends = shapes
+        .filter(isFlat)
+        .flatMap(({ middle, depth, mirror }) =>
+            (mirror ? [middle, -middle] : [middle]).flatMap((at) => [
+                at - depth / 2,
+                at + depth / 2,
+            ]),
+        );
+    const share = deepest / (Math.max(...ends) - Math.min(...ends));
+
+    if (ends.length === 0 || share * DEPTH_LEEWAY >= 1) {
+        return [...shapes];
+    }
+
+    const thinner = Math.max(MIN_THINNING, share);
+
+    return shapes.map((shape) => {
+        const depth = isFlat(shape) ? shape.depth * thinner : shape.depth;
+        const size = shape.part.size.map((extent, axis) => (axis === facing ? depth : extent));
+
+        return {
+            ...shape,
+            depth,
+            middle: shape.middle * thinner,
+            part: isFlat(shape) ? { ...shape.part, size: [size[0], size[1], size[2]] } : shape.part,
+        };
+    });
+}
+
 /** Two parts of one name this near each other, as a share of their depth, are in one place. */
 const SAME_DEPTH_SHARE = 0.5;
 
